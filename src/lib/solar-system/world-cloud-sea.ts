@@ -129,6 +129,7 @@ const SEA_HEAD = /* glsl */`
 
 const SEA_FRAG = /* glsl */`
   ${SEA_HEAD}
+  uniform vec3 uFlash;
   void main() {
     vec2 p = vEarthPos.xz / uTile;
     vec2 drift = uWind * uTime / uTile;
@@ -150,6 +151,12 @@ const SEA_FRAG = /* glsl */`
     vec3 V = normalize( cameraPosition - vEarthPos );
     float through = pow( max( dot( -V, uSunDir ), 0.0 ), 5.0 ) * ( 1.0 - k ) * 0.5;
     vec3 lit = col * ( uSunCol * ( 0.35 * max( ndl, 0.0 ) + 0.45 * ( ndl * 0.5 + 0.5 ) + through ) + uSkyCol * ( 0.55 + 0.45 * n.y ) );
+    #ifdef SEA_FLASH
+      // Lightning deep in the deck: a cell lit from inside, brightest
+      // through the thin cloud between the tops.
+      vec2 fd = ( vEarthPos.xz - uFlash.xy ) / 260.0;
+      lit += vec3( 0.75, 0.82, 1.0 ) * uFlash.z * exp( -dot( fd, fd ) ) * ( 1.25 - k );
+    #endif
     gl_FragColor = vec4( air( lit ), 1.0 );
   }`;
 
@@ -223,7 +230,14 @@ export function makeCloudSea(profile: WorldProfile, deck: WorldDeck, lite: boole
   // ── The sea: denser rings near the deck, where the eye is close. ──
   const seaGeom = new THREE.CircleGeometry(SEA_RADIUS, lite ? 48 : 96);
   seaGeom.rotateX(-Math.PI / 2);
-  const seaMat = new THREE.ShaderMaterial({ vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, uniforms: shared });
+  // From `balanced` up, storms flash deep in the deck now and then.
+  const flash = { value: new THREE.Vector3(0, 0, 0) };
+  const seaMat = new THREE.ShaderMaterial({
+    vertexShader: SEA_VERT, fragmentShader: SEA_FRAG, uniforms: { ...shared, uFlash: flash },
+    defines: lite ? {} : { SEA_FLASH: 1 },
+  });
+  let flashWait = 4 + Math.random() * 6;
+  let flashLeft = 0;
   const sea = new THREE.Mesh(seaGeom, seaMat);
   sea.position.y = level;
   sea.name = `${profile.id}-cloud-sea`;
@@ -294,6 +308,19 @@ export function makeCloudSea(profile: WorldProfile, deck: WorldDeck, lite: boole
     update(dt) {
       t += dt;
       shared.uTime.value = t;
+      if (!lite) {
+        if (flashLeft > 0) {
+          flashLeft -= dt;
+          // Two or three sharp pulses, then dark.
+          const p = Math.max(0, flashLeft) * 16;
+          flash.value.z = Math.max(0, Math.sin(p) * Math.sin(p * 2.3)) * 2.2;
+          if (flashLeft <= 0) { flash.value.z = 0; flashWait = 3 + Math.random() * 9; }
+        } else if ((flashWait -= dt) <= 0) {
+          const a = Math.random() * Math.PI * 2; const r = 350 + Math.random() * 1500;
+          flash.value.set(Math.cos(a) * r, Math.sin(a) * r, 0);
+          flashLeft = 0.6;
+        }
+      }
       // The towers go slowly round: the platform turns as it rides the wind.
       towers.rotation.y = t * 0.0025;
     },

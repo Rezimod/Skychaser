@@ -402,7 +402,7 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
   // shadow: that is what keeps a shaded suit readable. ──
   scene.add(new THREE.HemisphereLight(0x11141b, 0x6f6b65, 0.4));
   await step();
-  const sky = makeMoonSky(SUN_DIR, { faint: quality.stars, band: quality.band });
+  const sky = makeMoonSky(SUN_DIR, { faint: quality.stars, band: quality.band }, undefined, !lite);
   await step();
   scene.add(sky.group);
   const earthFill = new THREE.DirectionalLight(0xa9bde0, 0.12);

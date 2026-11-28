@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { cachedTexture } from '@/lib/solar-system/texture-cache';
+import { currentQuality } from '@/game/quality';
+import { makeSpaceSky } from '@/lib/solar-system/space-sky';
+import { spaceSkySize } from '@/lib/solar-system/space-sky-paint';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getSaturnRingStripTexture } from '@/lib/solar-system/saturn-ring-strip';
 import { GeoMoon } from 'astronomy-engine';
@@ -543,46 +546,56 @@ function moonTexture(): THREE.CanvasTexture {
 }
 
 const ATMOSPHERE_VERT = `
-  varying vec3 vNormal;
-  varying vec3 vView;
   varying vec3 vWorldPos;
-  varying vec3 vWorldNrm;
+  varying vec3 vCenter;
+  varying float vScale;
   void main() {
-    vNormal = normalize(normalMatrix * normal);
-    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    vView = normalize(-mvPos.xyz);
     vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
-    vWorldNrm = normalize(mat3(modelMatrix) * normal);
-    gl_Position = projectionMatrix * mvPos;
+    vCenter = modelMatrix[3].xyz;
+    vScale = length(modelMatrix[0].xyz);
+    gl_Position = projectionMatrix * viewMatrix * vec4(vWorldPos, 1.0);
   }
 `;
 
-// Rayleigh-style limb: a fresnel rim that is brightest on the sunlit side
-// and fades around the terminator, with a softer inner glow so the air reads
-// as a layer with depth rather than a ring drawn round the disc, and a warm
-// tint where the light grazes the terminator. The Sun sits at the scene
-// origin.
+// The limb as a column of air: each pixel's ray passes the planet at some
+// height over the ground, and the air it crosses there falls off
+// exponentially with that height, so the glow is brightest at the ground
+// and thins out to nothing at the shell (no drawn edge). It is lit by the
+// sun where that closest point is, past the terminator by a little (the
+// light bends and scatters round), reddened along the way there, and when
+// the planet stands between the camera and the sun the forward-scattering
+// haze lights the whole ring gold: sunrise seen from orbit. The Sun sits at
+// the scene origin.
 const ATMOSPHERE_FRAG = `
   uniform vec3 uColor;
   uniform float uIntensity;
-  uniform float uPower;
-  varying vec3 vNormal;
-  varying vec3 vView;
+  uniform float uR;
+  uniform float uTop;
   varying vec3 vWorldPos;
-  varying vec3 vWorldNrm;
+  varying vec3 vCenter;
+  varying float vScale;
   void main() {
-    float ndv = max(dot(vNormal, vView), 0.0);
-    // The rim peaks just inside the shell's silhouette and fades to nothing
-    // at it, so the air thins out instead of ending in a drawn line.
-    float rim = pow(1.0 - ndv, uPower) * smoothstep(0.0, 0.22, ndv) * 1.8;
-    float body = pow(1.0 - ndv, uPower * 0.45) * 0.24;
-    float sunFacing = dot(normalize(vWorldNrm), normalize(-vWorldPos));
-    float lit = 0.22 + 0.78 * smoothstep(-0.35, 0.4, sunFacing);
-    // Grazing light at the terminator scatters long wavelengths.
-    float dusk = smoothstep(-0.25, 0.05, sunFacing) * (1.0 - smoothstep(0.05, 0.4, sunFacing));
-    vec3 col = mix(uColor, uColor * vec3(1.5, 0.95, 0.55) + vec3(0.25, 0.08, 0.0), dusk * 0.7);
-    float a = (rim + body) * lit;
-    gl_FragColor = vec4(col * a * uIntensity, a);
+    float R = uR * vScale;
+    float top = uTop * vScale;
+    vec3 v = normalize(vWorldPos - cameraPosition);
+    vec3 toC = vCenter - cameraPosition;
+    float tc = max(dot(toC, v), 0.0);
+    vec3 p = cameraPosition + v * tc - vCenter;
+    float h = max(length(p) - R, 0.0);
+    float H = (top - R) * 0.22;
+    float column = exp(-h / H);
+    vec3 sunDir = normalize(-vCenter);
+    float mu = dot(normalize(p), sunDir);
+    float lit = smoothstep(-0.28, 0.25, mu);
+    float dusk = smoothstep(0.45, -0.05, mu) * lit;
+    vec3 col = mix(uColor, vec3(1.0, 0.42, 0.16) * (0.6 + length(uColor) * 0.4), dusk * 0.8);
+    // Forward scattering (Henyey-Greenstein, g 0.7) toward the sun behind the planet.
+    float c = dot(v, sunDir);
+    float k = 1.0 + 0.49 - 1.4 * c;
+    float mie = 0.0408 / (k * sqrt(k)) * smoothstep(-0.2, 0.1, mu + 0.25);
+    vec3 glow = col * lit * 1.25 + vec3(1.0, 0.78, 0.5) * mie * 0.9;
+    float a = column * (1.0 - smoothstep(0.0, 1.0, h / max(top - R, 1e-5)));
+    gl_FragColor = vec4(glow * a * uIntensity, a);
   }
 `;
 
@@ -592,8 +605,10 @@ export function makeAtmosphereShell(planetRadius: number, color: number, scale =
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Vector3(c.r, c.g, c.b) },
-      uIntensity: { value: intensity },
-      uPower: { value: power },
+      // A softer power once read as a thicker air: the same here, a deeper column.
+      uIntensity: { value: intensity * (0.5 + 2.2 / Math.max(power, 1) * 0.35) },
+      uR: { value: planetRadius },
+      uTop: { value: planetRadius * scale },
     },
     vertexShader: ATMOSPHERE_VERT,
     fragmentShader: ATMOSPHERE_FRAG,
@@ -1166,10 +1181,20 @@ function milkyGlowTexture(): THREE.CanvasTexture {
 }
 
 /** Soft luminous ribbon behind the particle band — a textured torus seen
- *  from inside, additive and faint. Sits at the band's inclination. */
+ *  from inside, additive and faint. Sits at the band's inclination. From
+ *  `balanced` up the whole deep sky (space-sky.ts) takes its place: the
+ *  band with its dust, nebulae and far galaxies, at infinity. */
 export function makeMilkyWayGlow(lite: boolean): MilkyWayGlowHandle {
   const group = new THREE.Group();
   group.name = 'milkyWayGlow';
+  const skySize = spaceSkySize(currentQuality().level, lite);
+  if (skySize) {
+    const sky = makeSpaceSky(skySize);
+    // Into the band's frame: its plane is the painting's equator.
+    sky.mesh.rotation.x = 0.42;
+    group.add(sky.mesh);
+    return { group, setFade: sky.setFade, dispose: sky.dispose };
+  }
   const tex = cachedTexture('milky-glow', milkyGlowTexture);
   const geom = new THREE.TorusGeometry(305, 36, lite ? 14 : 24, lite ? 64 : 112);
   const BASE_OPACITY = 0.22;
@@ -1615,6 +1640,48 @@ function auroraCurtainTexture(base: THREE.Color, top: THREE.Color): THREE.Canvas
   return tex;
 }
 
+const AURORA_VERT = `
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  void main() {
+    vUv = uv;
+    vec4 w = modelMatrix * vec4(position, 1.0);
+    vWorldPos = w.xyz;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }
+`;
+
+// Curtains that fold and ripple: rays along the oval, bunched by slow waves
+// that travel round it, a sharp lower edge fading up into the top colour.
+// Strongest on the night side, where they are seen against the dark; the
+// Sun sits at the scene origin.
+const AURORA_FRAG = `
+  uniform float uTime;
+  uniform float uOpacity;
+  uniform vec3 uBase;
+  uniform vec3 uTop;
+  uniform vec3 uPlanet;
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  float h1(float n) { return fract(sin(n) * 43758.5453); }
+  float n1(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }
+  void main() {
+    float x = vUv.x * 6.2831853;
+    float fold = vUv.x * 90.0 + 4.0 * sin(x * 2.0 + uTime * 0.13) + 2.2 * sin(x * 5.0 - uTime * 0.21);
+    float rays = n1(fold + uTime * 0.5) * 0.65 + n1(fold * 3.1 - uTime * 0.9) * 0.35;
+    rays = rays * rays * 2.2;
+    float sheet = 0.35 + 0.65 * smoothstep(0.2, 0.9, n1(vUv.x * 14.0 + uTime * 0.05 + 0.6 * sin(uTime * 0.11)));
+    float v = vUv.y;
+    float base = smoothstep(0.0, 0.07, v) * exp(-v * 2.4);
+    vec3 col = mix(uBase, uTop, smoothstep(0.2, 0.85, v));
+    vec3 up = normalize(vWorldPos - uPlanet);
+    float day = dot(up, normalize(-uPlanet));
+    float dark = 0.2 + 0.8 * smoothstep(0.3, -0.15, day);
+    float a = rays * sheet * base * dark * uOpacity;
+    gl_FragColor = vec4(col * a * 1.6, a);
+  }
+`;
+
 export function makeAurora(
   planetRadius: number,
   opts: {
@@ -1630,23 +1697,45 @@ export function makeAurora(
   const lat = THREE.MathUtils.degToRad(opts.latitudeDeg ?? 70);
   const intensity = opts.intensity ?? 0.55;
   const top = opts.topColor ?? opts.color;
-  const tex = cachedTexture(`aurora:${opts.color}:${top}`, () => auroraCurtainTexture(new THREE.Color(opts.color), new THREE.Color(top)));
+  // From `balanced` up the curtains move in the shader; `performance` keeps the scrolled texture.
+  const animated = !currentQuality().lite;
+  const tex = animated ? null : cachedTexture(`aurora:${opts.color}:${top}`, () => auroraCurtainTexture(new THREE.Color(opts.color), new THREE.Color(top)));
+  const planetPos = new THREE.Vector3();
+  const uniforms = animated ? {
+    uTime: { value: Math.random() * 100 },
+    uOpacity: { value: intensity },
+    uBase: { value: new THREE.Color(opts.color) },
+    uTop: { value: new THREE.Color(top) },
+    uPlanet: { value: planetPos },
+  } : null;
 
   const ringR = planetRadius * Math.cos(lat);
   const baseY = planetRadius * Math.sin(lat);
   const height = planetRadius * 0.16;
-  const mats: THREE.MeshBasicMaterial[] = [];
+  const mats: THREE.Material[] = [];
+  const basic: THREE.MeshBasicMaterial[] = [];
+  const shared = uniforms ? new THREE.ShaderMaterial({
+    uniforms, vertexShader: AURORA_VERT, fragmentShader: AURORA_FRAG,
+    transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+  }) : null;
+  if (shared) mats.push(shared);
   for (const side of [1, -1]) {
     const geom = new THREE.CylinderGeometry(ringR * 0.88, ringR, height, 48, 1, true);
-    const mat = new THREE.MeshBasicMaterial({
-      map: tex,
-      transparent: true,
-      opacity: intensity,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    mats.push(mat);
+    let mat: THREE.Material;
+    if (shared) mat = shared;
+    else {
+      const m = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        opacity: intensity,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      basic.push(m);
+      mats.push(m);
+      mat = m;
+    }
     const curtain = new THREE.Mesh(geom, mat);
     curtain.position.y = side * (baseY + height * 0.4);
     if (side < 0) curtain.rotation.x = Math.PI;
@@ -1661,16 +1750,22 @@ export function makeAurora(
     group,
     update(dtSec: number) {
       t += dtSec;
-      tex.offset.x = t * 0.012; // rays drift along the oval
       const breathe = 0.75 + 0.25 * Math.sin(t * 0.9) * Math.sin(t * 0.37 + 1.2);
-      for (const m of mats) m.opacity = intensity * breathe;
+      if (uniforms) {
+        uniforms.uTime.value += dtSec;
+        uniforms.uOpacity.value = intensity * breathe;
+        group.getWorldPosition(planetPos);
+        return;
+      }
+      if (tex) tex.offset.x = t * 0.012; // rays drift along the oval
+      for (const m of basic) m.opacity = intensity * breathe;
     },
     dispose() {
       for (const m of mats) m.dispose();
       group.children.forEach((ch) => {
         if (ch instanceof THREE.Mesh) ch.geometry.dispose();
       });
-      tex.dispose();
+      tex?.dispose();
     },
   };
 }

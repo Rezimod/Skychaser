@@ -137,6 +137,31 @@ const earthNight: ShaderMutator = (shader) => {
   );
 };
 
+/** Earth, from `balanced` up: the sun's glint off the sea. The water is
+ *  told from the map (dark, and bluer than it is red), and the glint is a
+ *  tight core in a broad sheen, put on after the highlight shoulder so the
+ *  sun's mirror image may bloom. */
+const oceanGlint: ShaderMutator = (shader) => {
+  injectWorldVaryings(shader);
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    /* glsl */ `{
+      vec3 gN = normalize(vWorldNrm);
+      vec3 gL = normalize(-vWorldPos);
+      vec3 gV = normalize(cameraPosition - vWorldPos);
+      float gMu = dot(gN, gL);
+      if (gMu > 0.0) {
+        vec3 a = diffuseColor.rgb;
+        float water = smoothstep(0.01, 0.05, a.b - a.r) * (1.0 - smoothstep(0.08, 0.2, dot(a, vec3(0.3, 0.55, 0.15))));
+        float nh = max(dot(gN, normalize(gL + gV)), 0.0);
+        float glint = pow(nh, 900.0) * 3.0 + pow(nh, 60.0) * 0.22;
+        outgoingLight += vec3(1.0, 0.93, 0.8) * glint * water * smoothstep(0.0, 0.15, gMu);
+      }
+    }
+    #include <opaque_fragment>`,
+  );
+};
+
 /** Worlds with air do not cut from day to night: sunlight scattered round
  *  the limb lights a band past the terminator, reddened by the long path
  *  through the air. Warm on Earth and Mars, gold under Venus's cloud. The
@@ -399,6 +424,7 @@ function applyHooks(id: SolarBodyId, mat: THREE.MeshStandardMaterial, lite: bool
   const mutators: ShaderMutator[] = [];
   if (id !== 'sun') mutators.push(highlightShoulder);
   if (id === 'earth') mutators.push(earthNight);
+  if (id === 'earth' && !lite) mutators.push(oceanGlint);
   const dusk = TWILIGHT[id];
   if (dusk) mutators.push(twilight(...dusk));
   const wind = WIND_FIELD[id];
