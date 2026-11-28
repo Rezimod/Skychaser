@@ -114,10 +114,12 @@ export function attachDesktopControls(
   const [zoomIn, zoomOut] = buttons('zoom');
   let padLive = false;
   let raf = 0;
+  // Paused, or held for photo mode: the controls take nothing.
+  const held = () => session.paused || session.photo;
   const pollPad = () => {
     raf = requestAnimationFrame(pollPad);
     const p = standardPad();
-    if (!p || session.paused) {
+    if (!p || held()) {
       if (padLive) { padLive = false; Object.assign(pad, { thrust: 0, yaw: 0, lookYaw: 0, pitch: 0, roll: 0, boost: false, fire: false, align: false }); sync(); }
       return;
     }
@@ -149,11 +151,12 @@ export function attachDesktopControls(
   const DOUBLE_TAP_MS = 260;
   const onKeyDown = (e: KeyboardEvent) => {
     if (metaChord(e)) { releaseKeys(); return; }
+    if (session.photo) return;
     if (e.code === 'Escape' || e.code === 'KeyX') {
       onExit();
       return;
     }
-    if (session.paused || !HANDLED_KEYS.has(e.code)) return;
+    if (held() || !HANDLED_KEYS.has(e.code)) return;
     e.preventDefault();
     // Held first, repeat or not: controls re-attached after a pause start
     // with nothing pressed, and a key still down only sends repeats.
@@ -196,7 +199,7 @@ export function attachDesktopControls(
     sync();
   }
   const onMouseMove = (e: MouseEvent) => {
-    if (!session.active || session.paused) return;
+    if (!session.active || held()) return;
     if (!document.pointerLockElement && e.target instanceof Element && e.target.closest('button')) return;
     // Right button held: the pointer walks the camera around the hull
     // instead of steering, so the ship can be looked at from any angle.
@@ -211,7 +214,7 @@ export function attachDesktopControls(
     input.mouseDY += e.movementY * (s.invertY ? -s.sensitivity : s.sensitivity);
   };
   const onMouseDown = (e: MouseEvent) => {
-    if (e.button !== 2 || session.paused) return;
+    if (e.button !== 2 || held()) return;
     input.orbiting = true;
     input.orbitYaw = 0;
     input.orbitPitch = 0;
@@ -224,7 +227,7 @@ export function attachDesktopControls(
   };
   const onContextMenu = (e: MouseEvent) => e.preventDefault();
   const onWheel = (e: WheelEvent) => {
-    if (session.paused) return;
+    if (held()) return;
     e.preventDefault();
     zoomFlightCamera(input, e.deltaY > 0 ? 1 : -1);
   };
@@ -245,7 +248,7 @@ export function attachDesktopControls(
     } else if (lockHeld) {
       lockHeld = false;
       onBlur();
-      if (!session.paused) onExit();
+      if (!held()) onExit();
     }
   };
   raf = requestAnimationFrame(pollPad);

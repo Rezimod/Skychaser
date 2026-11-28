@@ -608,10 +608,50 @@ describe('cockpit and radio', () => {
     expect(ship.group.visible).toBe(false);
     // The eye sits inside the hull, not behind it.
     expect(camera.position.distanceTo(ship.group.position)).toBeLessThan(0.003);
+    // C walks on through the cinematic views and comes back round to the chase.
+    for (const v of ['low', 'side', 'flyby', 'chase']) {
+      session.input.viewToggle = true;
+      step(1);
+      expect(session.telemetry.view).toBe(v);
+      expect(ship.group.visible).toBe(true);
+    }
+  });
+
+  it('the cinematic views keep the hull in sight, and the fly-by is parked ahead', () => {
+    session.input.thrust = 1;
+    seconds(2);
+    for (const v of ['cockpit', 'low', 'side']) {
+      session.input.viewToggle = true;
+      seconds(1.2);
+      expect(session.telemetry.view).toBe(v);
+    }
+    const fwd = new THREE.Vector3();
+    camera.getWorldDirection(fwd);
+    const toShip = ship.group.position.clone().sub(camera.position).normalize();
+    expect(fwd.dot(toShip)).toBeGreaterThan(0.6);
     session.input.viewToggle = true;
     step(1);
-    expect(session.telemetry.view).toBe('chase');
-    expect(ship.group.visible).toBe(true);
+    expect(session.telemetry.view).toBe('flyby');
+    // Parked: the camera holds still while the ship flies at it.
+    const parked = camera.position.clone();
+    const ahead = parked.clone().sub(ship.group.position).dot(new THREE.Vector3(0, 0, 1).applyQuaternion(ship.group.quaternion));
+    expect(ahead).toBeGreaterThan(0);
+    step(5);
+    expect(camera.position.distanceTo(parked)).toBeLessThan(parked.distanceTo(ship.group.position) * 0.05);
+  });
+
+  it('photo mode holds the ship where it is', () => {
+    session.input.thrust = 1;
+    seconds(1);
+    const at = ship.group.position.clone();
+    const frame = session.telemetry.frame;
+    session.photo = true;
+    seconds(1);
+    expect(ship.group.position.distanceTo(at)).toBe(0);
+    expect(session.telemetry.frame).toBe(frame);
+    session.photo = false;
+    seconds(0.5);
+    expect(ship.group.position.distanceTo(at)).toBeGreaterThan(0);
   });
 
   it('an inhabited world opens a channel, speaks four lines, then signs off', () => {

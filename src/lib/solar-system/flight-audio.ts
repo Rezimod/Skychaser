@@ -56,6 +56,8 @@ export interface FlightAudio {
   sonicBoom: () => void;
   /** Hold everything while the deck is paused. */
   setPaused: (paused: boolean) => void;
+  /** 0..1: the slow-motion low-pass — the whole mix goes under water and back. */
+  muffle: (k: number) => void;
   dispose: () => void;
 }
 
@@ -67,6 +69,9 @@ const HIT_GAP = 0.2;
 export function makeFlightAudio(): FlightAudio {
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
+  /** The mix's low-pass, wide open unless a slow-motion moment closes it. */
+  let lowpass: BiquadFilterNode | null = null;
+  let muffleK = 0;
   let noise: AudioBuffer | null = null;
   /** The drive's wind-up, while it is sounding. */
   let chargeVoice: { stop: () => void } | null = null;
@@ -93,7 +98,11 @@ export function makeFlightAudio(): FlightAudio {
       ctx = new AudioContext();
       master = ctx.createGain();
       master.gain.value = soundLevel() * MASTER_GAIN;
-      master.connect(ctx.destination);
+      lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 20000;
+      master.connect(lowpass);
+      lowpass.connect(ctx.destination);
     }
     hold.apply();
     if (!noise) {
@@ -459,6 +468,15 @@ export function makeFlightAudio(): FlightAudio {
         src.stop(t0 + 0.62);
       });
     },
+    muffle(k) {
+      // Quantised, so a held moment is not retuned every frame.
+      const q = Math.round(Math.min(1, Math.max(0, k)) * 20) / 20;
+      if (q === muffleK) return;
+      muffleK = q;
+      if (!lowpass || !ctx) return;
+      // 20 kHz open, about 500 Hz at the bottom of the dip, on a log curve.
+      lowpass.frequency.setTargetAtTime(20000 * Math.pow(500 / 20000, q), ctx.currentTime, 0.04);
+    },
     setPaused(next) {
       if (paused === next) return;
       paused = next;
@@ -477,6 +495,7 @@ export function makeFlightAudio(): FlightAudio {
       closeAudio(ctx);
       ctx = null;
       master = null;
+      lowpass = null;
       noise = null;
     },
   };

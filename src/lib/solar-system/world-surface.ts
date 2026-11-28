@@ -415,6 +415,9 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
   if (earth) cosmonaut.setProfile(earthGait());
   scene.add(cosmonaut.group);
   const crowd = opts.room ? makeRemoteCrew(scene, world, lite, !!profile.breathable) : null;
+  // Photo mode walks around the crew while they are out; otherwise a spot ahead of the camera.
+  const photoAt = new THREE.Vector3();
+  host.setPhotoSubject(() => (cosmonaut.group.visible ? photoAt.copy(cosmonaut.position).setY(cosmonaut.position.y + 1.1) : null), 3);
   const { x: padX, z: padZ } = landingPad(profile);
   // The crew's own ship comes down; the lander only when no hull is named.
   await step();

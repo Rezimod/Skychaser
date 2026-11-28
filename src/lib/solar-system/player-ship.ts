@@ -20,7 +20,9 @@ import { softSpriteTexture } from '@/lib/solar-system/soft-sprite';
 import { makeCrashFx } from '@/lib/solar-system/crash-fx';
 import { makeShipFx } from '@/lib/solar-system/ship-fx';
 import { makeFlightAudio } from '@/lib/solar-system/flight-audio';
-import { makeCameraRig, prefersReducedMotion, type CameraFrame } from '@/lib/solar-system/flight-camera';
+import { makeCameraRig, nextFlightView, prefersReducedMotion, type CameraFrame, type CineShot, type FlightView } from '@/lib/solar-system/flight-camera';
+import { slowMo } from '@/game/slow-mo';
+import { getSettings } from '@/game/settings';
 import { buildCosmonaut, buildCruiser, buildEndurance, buildKestrel, buildXfoil, PLUME_TIME, type ShipKind, type ShipParts } from '@/lib/solar-system/ship-mesh';
 import { applySkin, type SkinId } from '@/lib/solar-system/ship-skins';
 import { shapeMouse } from '@/lib/solar-system/flight-input';
@@ -35,7 +37,7 @@ import {
 import { makeArmory, type LockState } from '@/lib/solar-system/armory';
 import { makeWeaponFx } from '@/lib/solar-system/weapon-fx';
 import { currentQuality } from '@/game/quality';
-import { approachPose, approachProfileFor, APPROACH_SECONDS, descentBurn, entryHeat, type ApproachPhase, type ApproachProfile } from '@/lib/solar-system/flight-approach';
+import { approachPose, approachProfileFor, APPROACH_SECONDS, legsFor, descentBurn, entryHeat, type ApproachPhase, type ApproachProfile } from '@/lib/solar-system/flight-approach';
 
 export type { ShipKind } from '@/lib/solar-system/ship-mesh';
 export { zoomFlightCamera, clearFlightInput } from '@/lib/solar-system/flight-input';
@@ -53,7 +55,8 @@ const LIGHT_KM_S = 299_792.458;
 
 export type SpeedMode = 'cruise' | 'fast' | 'ultra' | 'jump';
 export type Pilot = 'ship' | 'eva';
-export type ViewMode = 'chase' | 'cockpit';
+/** The pilot's view: the chase rig, the cockpit, and the cinematic views (flight-camera.ts). */
+export type ViewMode = FlightView;
 export type JumpPhase = 'none' | 'charge' | 'travel';
 export type FlightAlert =
   | ''
@@ -270,7 +273,7 @@ export interface FlightInput {
   foilsToggle: boolean;
   /** One-shot: leave the ship in the suit, or climb back aboard. */
   eject: boolean;
-  /** One-shot: chase camera ↔ cockpit. */
+  /** One-shot: the next view — chase, cockpit, low, side, fly-by. */
   viewToggle: boolean;
   /** One-shot: flight assist on ↔ off. */
   assistToggle: boolean;
@@ -466,6 +469,8 @@ export interface FlightSession {
   /** Set by the overlay; the canvas spawns / tears down the ship on change. */
   active: boolean;
   paused: boolean;
+  /** Photo mode holds the ship where it is, with the scene still drawn. */
+  photo: boolean;
   /** Chosen in the hangar before launch. */
   shipKind: ShipKind;
   /** The livery (ship-skins.ts); a change is painted on in flight. */
@@ -532,6 +537,7 @@ export function createFlightSession(opts: { combat?: boolean; armed?: boolean } 
   return {
     active: false,
     paused: false,
+    photo: false,
     shipKind: 'kestrel',
     shipSkin: 'factory',
     combat: opts.combat ?? true,
@@ -1191,13 +1197,19 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     tel.hitMarker = 1;
     if (!killed) {
       weaponFx.flicker(e.group, e.radius * 2.6);
+      // A hit is felt as well as seen: a tick in the rig.
+      rig.kick(0.06);
       return;
     }
     tel.kills += 1;
     tel.killMarker = 1;
     weaponFx.explode(e.group.position, e.radius * 1.2);
-    audio.blast(e.radius > 0.003);
+    const big = e.radius > 0.003 || e.kind === 'mothership' || e.kind === 'gunship';
+    audio.blast(big);
     shakeFrom(e.group.position, e.radius * 2);
+    // The lens punches in on a kill, and a big one is held in slow motion.
+    rig.surge(big ? -0.35 : -0.15);
+    if (big) slowMo.trigger(e.kind === 'mothership' ? 'boss' : 'kill');
   };
 
   /** A kick of the camera for something going off nearby, by how big it
@@ -1318,6 +1330,7 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     b.destroyed = true;
     audio.boom();
     rig.kick(1.2);
+    slowMo.trigger('boss');
     tel.jumpFlash = 0.9;
     orderId = '';
     orderDoneHold = ORDER_DONE_HOLD;
@@ -1427,7 +1440,9 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
 
   const updateCamera = (dt: number, camera: THREE.PerspectiveCamera, fovTarget: number, bodies: readonly FlightBody[] = []) => {
     const a = actor();
-    camFrame.view = crashT >= 0 ? 'crash' : view === 'cockpit' && pilot === 'ship' ? 'cockpit' : 'chase';
+    // The arrival flies its own choreography on the chase rig; the suit has no cockpit.
+    camFrame.view = crashT >= 0 ? 'crash' : arrival ? 'chase' : view === 'cockpit' ? (pilot === 'ship' ? 'cockpit' : 'chase') : view;
+    camFrame.cine = arrival ? arrivalShot() : null;
     camFrame.position = a.position;
     camFrame.quaternion = a.quaternion;
     camFrame.speedFrac = eff.max > 0 ? vel.length() / eff.max : 0;
@@ -1611,6 +1626,7 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     if (!body || pilot !== 'ship' || crashT >= 0 || jumpPhase !== 'none') return;
     arrival = body;
     arrivalClock = 0;
+    cineArmed = false;
     arrivalProfile = approachProfileFor(id, body.atmosphere);
     arrivalHeat = 0;
     arrivalBurn = 0;
@@ -1685,6 +1701,63 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     }
   };
 
+  /** The landing's establishing shot: through the first leg the camera
+   *  stands off to the side of the run, wide, with the ship coming in and
+   *  the base's side of the world in frame; then it hands back to the
+   *  chase choreography above. Only the camera: the run itself is the same. */
+  const cineShot: CineShot = { position: new THREE.Vector3(), look: new THREE.Vector3(), fov: 60, weight: 0 };
+  const cineBase = new THREE.Vector3();
+  const cineSide = new THREE.Vector3();
+  const cineRun = new THREE.Vector3();
+  let cineArmed = false;
+  const arrivalShot = (): CineShot | null => {
+    const body = arrival;
+    if (!body || !getSettings().cineLanding || reducedMotion) return null;
+    const legs = legsFor(arrivalProfile);
+    const first = legs[0]?.seconds ?? 0;
+    const t = arrivalClock;
+    if (first <= 0 || t >= first) { cineArmed = false; return null; }
+    if (!cineArmed) {
+      // Fixed once per arrival: where the base is, and a spot off the run.
+      cineArmed = true;
+      cineBase.copy(arrivalTo).multiplyScalar(body.radius).add(body.position);
+      const run = cineRun.copy(cineBase).sub(group.position);
+      const len = Math.max(run.length(), body.radius);
+      cineSide.crossVectors(run, arrivalFrom);
+      if (cineSide.lengthSq() < 1e-16) cineSide.set(0, 1, 0).cross(run);
+      if (cineSide.lengthSq() < 1e-16) cineSide.set(1, 0, 0);
+      cineSide.normalize();
+      cineShot.position.copy(group.position).lerp(cineBase, 0.55)
+        .addScaledVector(cineSide, Math.min(len * 0.45, body.radius * 3.2));
+    }
+    // The ship and the base both in the frame; the lens wide.
+    cineShot.look.copy(group.position).lerp(cineBase, 0.35);
+    cineShot.fov = 62;
+    // In over a fifth of a second, out across the last second of the leg.
+    cineShot.weight = Math.min(1, t / 0.2) * (1 - THREE.MathUtils.smoothstep(t, first - 1, first));
+    return cineShot;
+  };
+
+  /** A hostile craft that came within a hull's breadth or two at speed and
+   *  went by without touching: the moment is held in slow motion. Read at
+   *  the closest point of the pass, once per pass. */
+  const missGap = new WeakMap<AlienHandle['enemies'][number], number>();
+  const nearMisses = (enemies: AlienHandle['enemies']) => {
+    const hullR = shipParts.length * 0.5;
+    const fast = eff.max > 0 && vel.length() > eff.max * 0.45;
+    for (const e of enemies) {
+      const d = e.group.position.distanceTo(group.position);
+      const close = hullR * 2.5 + e.radius * 1.5;
+      const was = missGap.get(e);
+      // Closing: keep the nearest so far. Opening again after a close pass: that was the miss.
+      if (d < close) missGap.set(e, was === undefined ? d : Math.min(was, d));
+      else if (was !== undefined) {
+        missGap.delete(e);
+        if (fast && was > hullR + e.radius && e.hostile !== false && e.hp > 0) slowMo.trigger('nearMiss');
+      }
+    }
+  };
+
   const holdTelemetry = (camera: THREE.PerspectiveCamera, dt: number) => {
     tel.speed = tel.speedKmS = tel.speedC = tel.speedFrac = 0;
     tel.throttle = 0;
@@ -1732,9 +1805,10 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
       audio.confirm();
     },
     update(dt, timeSec, camera, aliens, world) {
-      audio.setPaused(session.paused);
+      audio.setPaused(session.paused || session.photo);
       if (shipParts.skin !== session.shipSkin) applySkin(shipParts, session.shipSkin);
-      if (session.paused) return;
+      if (session.paused || session.photo) return;
+      audio.muffle(slowMo.muffle());
       // One step is never longer than a tenth of a second, whatever the
       // caller was doing between frames.
       dt = Math.min(0.1, Math.max(0, dt));
@@ -1901,8 +1975,8 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
       }
       if (input.viewToggle) {
         input.viewToggle = false;
-        view = view === 'chase' ? 'cockpit' : 'chase';
-        rig.snap();
+        view = nextFlightView(view);
+        // The rig blends between the outside views and cuts where it must.
       }
       if (input.assistToggle) {
         input.assistToggle = false;
@@ -2863,6 +2937,7 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
       tel.jumpPhase = jumpPhase;
       tel.jumpT = jumpPhase === 'charge' ? jumpT / JUMP_CHARGE : jumpPhase === 'travel' ? Math.min(1, jumpT / JUMP_TRAVEL) : 0;
       tel.shake = rig.shake();
+      if (pilot === 'ship' && jumpPhase === 'none' && !arrival) nearMisses(enemies);
       tel.respawnIn = 0;
       tel.canBoard = pilot === 'eva' && evaG.position.distanceTo(group.position) < BOARD_RANGE;
       tel.docked = !!dockedTo;
