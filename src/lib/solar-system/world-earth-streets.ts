@@ -286,7 +286,9 @@ export function makeStreets(data: EarthData, heightAt: (x: number, z: number) =>
   geometries.push(broad, cone);
   // Leaf clumps on balanced and up, from the ground's noise (made with the terrain, before the streets).
   const clumps = !lite && !!groundUniforms.uGroundNoise.value;
-  const leafMat = withHaze(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, metalness: 0 }), `leaves${clumps ? '-clumps' : ''}`, false, clumps ? injectFoliage : undefined);
+  const triplanar = clumps && currentQuality().level !== 'balanced';
+  const leafMat = withHaze(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, metalness: 0 }),
+    `leaves${clumps ? (triplanar ? '-clumps3' : '-clumps1') : ''}`, false, clumps ? (shader) => injectFoliage(shader, triplanar) : undefined);
   materials.push(leafMat);
   const treeCells = new Map<string, { broad: THREE.Matrix4[]; broadCol: THREE.Color[]; conifer: THREE.Matrix4[]; conCol: THREE.Color[] }>();
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const up = new THREE.Vector3(0, 1, 0);

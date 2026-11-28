@@ -34,7 +34,7 @@ export interface GroundTier {
 const TIERS: Record<QualityLevel, GroundTier> = {
   // A phone's frame is already spent: exactly what it drew before.
   performance: { detail: 0, ringStep: { city: 4, valley: 3, caucasus: 3 }, forestTrees: 0, forestFar: 0, noiseSize: 0 },
-  balanced: { detail: 1, ringStep: { city: 3, valley: 3, caucasus: 3 }, forestTrees: 45000, forestFar: 5200, noiseSize: 256 },
+  balanced: { detail: 1, ringStep: { city: 3, valley: 3, caucasus: 3 }, forestTrees: 24000, forestFar: 4500, noiseSize: 256 },
   high: { detail: 2, ringStep: { city: 2, valley: 2, caucasus: 2 }, forestTrees: 90000, forestFar: 6500, noiseSize: 256 },
   ultra: { detail: 2, ringStep: { city: 2, valley: 2, caucasus: 2 }, forestTrees: 150000, forestFar: 8000, noiseSize: 512 },
 };
@@ -248,9 +248,13 @@ const COLOUR = (detail: number) => `
     gNat = smoothstep( 0.08, 0.18, gT.a );
     float gForest = clamp( ( gT.a - 0.2 ) / 0.8, 0.0, 1.0 );
     float gDist = length( vEarthPos - cameraPosition );
-    vec4 gN1 = texture2D( uGroundNoise, vEarthPos.xz / 2900.0 );
     vec4 gN2 = texture2D( uGroundNoise, vEarthPos.xz / 410.0 + 0.37 );
-    vec4 gN3 = texture2D( uGroundNoise, vEarthPos.xz / 330.0 + 0.71 );
+    ${detail >= 2 ? `
+    vec4 gN1 = texture2D( uGroundNoise, vEarthPos.xz / 2900.0 );
+    vec4 gN3 = texture2D( uGroundNoise, vEarthPos.xz / 330.0 + 0.71 );` : `
+    // Balanced (a flagship phone): one noise read, its channels standing in for the other scales.
+    vec4 gN1 = gN2.gbar;
+    vec4 gN3 = gN2.argb;`}
     float gSlope = length( gNw.xz ) / max( gNw.y, 0.05 );
     float gNorth = -gNw.z;
     // ── Wild ground ──
@@ -333,14 +337,18 @@ export function seasonFor(date: Date): number {
 
 /** Leaf clumps on the walk area's trees: the crown noise projected three ways
  *  onto the crown, fading to its mean before it can shimmer. Balanced and up. */
-export function injectFoliage(shader: THREE.WebGLProgramParametersWithUniforms) {
+export function injectFoliage(shader: THREE.WebGLProgramParametersWithUniforms, triplanar: boolean) {
   shader.uniforms.uGroundNoise = groundUniforms.uGroundNoise;
-  shader.fragmentShader = 'uniform sampler2D uGroundNoise;\n' + shader.fragmentShader
+  shader.fragmentShader = (triplanar ? '#define FOLIAGE_TRIPLANAR\n' : '') + 'uniform sampler2D uGroundNoise;\n' + shader.fragmentShader
     .replace('#include <color_fragment>', `#include <color_fragment>
     {
       vec3 fW = abs( normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ) );
       vec3 fP = vEarthPos * 0.11;
-      float fLeaf = ( texture2D( uGroundNoise, fP.xz ).b * fW.y + texture2D( uGroundNoise, fP.xy + 0.31 ).b * fW.z + texture2D( uGroundNoise, fP.zy + 0.67 ).b * fW.x ) / ( fW.x + fW.y + fW.z );
+      #ifdef FOLIAGE_TRIPLANAR
+        float fLeaf = ( texture2D( uGroundNoise, fP.xz ).b * fW.y + texture2D( uGroundNoise, fP.xy + 0.31 ).b * fW.z + texture2D( uGroundNoise, fP.zy + 0.67 ).b * fW.x ) / ( fW.x + fW.y + fW.z );
+      #else
+        float fLeaf = texture2D( uGroundNoise, fP.xz + fP.y * 0.7 ).b;
+      #endif
       fLeaf = mix( fLeaf, 0.5, smoothstep( 60.0, 260.0, length( vEarthPos - cameraPosition ) ) );
       diffuseColor.rgb *= 0.6 + 0.8 * fLeaf;
     }`);
