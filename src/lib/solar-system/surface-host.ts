@@ -14,6 +14,7 @@ import { compileFor, releaseCompilePolls, settleWithin, skipShaderChecks, upload
 import { makeSlicer } from '@/game/slice';
 import { makeLoopGuard } from '@/game/gpu-recovery';
 import { serviceStill } from '@/game/frame-tap';
+import { photo, type PhotoHost } from '@/game/photo-mode';
 import { projectSunDirection, type SunScreen } from '@/lib/solar-system/post-flare';
 import { getSettings } from '@/game/settings';
 import { softSpriteTexture } from '@/lib/solar-system/soft-sprite';
@@ -67,6 +68,8 @@ export interface SurfaceHost {
   /** Draw through the post chain, inside the frame accounting. */
   render: (dt: number) => void;
   setPaused: (on: boolean) => void;
+  /** What photo mode walks around (the cosmonaut), and how far off it frames it, metres. Null: a spot ahead of the camera. */
+  setPhotoSubject: (subject: (() => THREE.Vector3 | null) | null, scale?: number) => void;
   /** Development: draw calls per scene layer. */
   probe: (within?: string) => Record<string, number>;
   /** Stop, unhook, remove the canvas; `release` runs once the compile has settled, before the renderer goes. */
@@ -238,7 +241,9 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
     perf.begin(now);
     rendered = false;
     try {
-      frameFn(dt);
+      // Photo mode: the scene holds still and only the camera moves.
+      if (photo.frame(photoHost)) host.render(dt);
+      else frameFn(dt);
       guard.ok();
     } catch (e) {
       guard.fail(e);
@@ -281,6 +286,25 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
   let compiling: Promise<unknown> = Promise.resolve();
   let compileSettled = true;
   const extras: { scene: THREE.Scene; camera: THREE.Camera }[] = [];
+  let photoSubject: (() => THREE.Vector3 | null) | null = null;
+  let photoScale = 3;
+  const photoAhead = new THREE.Vector3();
+  const photoHost: PhotoHost = {
+    kind: 'surface',
+    camera,
+    canvas: renderer.domElement,
+    post,
+    available: () => ready && !paused && docVisible && !contextLost && !disposed && !!frameFn,
+    subject: () => {
+      const s = photoSubject?.();
+      if (s) return s;
+      camera.getWorldDirection(photoAhead);
+      return photoAhead.multiplyScalar(photoScale * 2).add(camera.position);
+    },
+    scale: () => photoScale,
+    freeze: () => { /* the loop above draws without the scene's step while photo mode has it */ },
+  };
+  const unregisterPhoto = photo.register(photoHost);
   const host: SurfaceHost = {
     renderer, scene, camera, sun, lightPool, post, perf, mount, quality, lite,
     get ready() { return ready; },
@@ -349,8 +373,13 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
       if (on && raf) { cancelAnimationFrame(raf); raf = 0; }
       if (!on) resume();
     },
+    setPhotoSubject(subject, scale = 3) {
+      photoSubject = subject;
+      photoScale = scale;
+    },
     probe: (within) => probeCalls(renderer, post.scene(), () => post.render(0), within),
     dispose(release) {
+      unregisterPhoto();
       disposed = true;
       unregisterLook();
       if (raf) cancelAnimationFrame(raf);

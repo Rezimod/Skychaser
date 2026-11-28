@@ -62,6 +62,15 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
         <input id="gs-fov" type="range" min={FOV_RANGE[0]} max={FOV_RANGE[1]} step={1} value={s.fov}
           onChange={(e) => updateSettings({ fov: Number(e.target.value) })} />
       </div>
+      <div className="game-setting game-setting--row">
+        <label htmlFor="gs-slowmo">{t('settingsPanel.slowMo')}</label>
+        <input id="gs-slowmo" type="checkbox" checked={s.slowMo} onChange={(e) => updateSettings({ slowMo: e.target.checked })} />
+      </div>
+      <p className="game-setting__note">{t('settingsPanel.slowMoNote')}</p>
+      <div className="game-setting game-setting--row">
+        <label htmlFor="gs-cine">{t('settingsPanel.cineLanding')}</label>
+        <input id="gs-cine" type="checkbox" checked={s.cineLanding} onChange={(e) => updateSettings({ cineLanding: e.target.checked })} />
+      </div>
       <div className="game-setting">
         <label htmlFor="gs-vol">{t('settingsPanel.volume')} <b>{Math.round(s.volume * 100)}%</b></label>
         <input id="gs-vol" type="range" min={0} max={1} step={0.05} value={s.volume}

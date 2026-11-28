@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowDownToLine, Atom, Check, ChevronsUp, Crosshair, Eye, Globe, HelpCircle, LogOut, Menu, Minus, Moon,
-  Orbit, Pause, Play, Plus, Radio, Rocket, RotateCcw, Ruler, Satellite, Shield, Smartphone, Sparkles, Star, Volume2, VolumeX, X, Zap,
+  Aperture, ArrowDownToLine, Atom, Check, ChevronsUp, Crosshair, Eye, Globe, HelpCircle, LogOut, Menu, Minus, Moon,
+  Orbit, Pause, Play, Plus, Radio, Rocket, RotateCcw, Ruler, Satellite, Shield, Smartphone, Sparkles, Star, Video, Volume2, VolumeX, X, Zap,
 } from 'lucide-react';
+import { photo } from '@/game/photo-mode';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { attachDesktopControls, clearFlightInput, makeFlickDodge } from '@/lib/solar-system/flight-input';
@@ -58,8 +59,8 @@ interface PlayerShipProps {
 }
 const SHIPS: ShipKind[] = ['kestrel', 'xfoil', 'cruiser', 'endurance'];
 const BARS = ['shield', 'energy', 'boost'] as const;
-const KEY_ROWS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r18', 'r17', 'r6', 'r10', 'r12', 'r13', 'r7', 'r15', 'r8', 'r16', 'r11', 'r14', 'r9'] as const;
-const TOUCH_ROWS = ['t1', 't2', 't3', 't16', 't17', 't11', 't6', 't15', 't12', 't14', 't5'] as const;
+const KEY_ROWS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r18', 'r17', 'r6', 'r10', 'r12', 'r13', 'r7', 'r15', 'r8', 'r19', 'r16', 'r11', 'r14', 'r9'] as const;
+const TOUCH_ROWS = ['t1', 't2', 't3', 't16', 't17', 't11', 't6', 't15', 't18', 't12', 't14', 't5'] as const;
 const HELP_SEEN = 'stellar_explore_help';
 /** The arrival has been watched once; from now on it can be skipped from the first second. */
 const ARRIVAL_SEEN = 'stellar_explore_arrival';
@@ -211,6 +212,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   const landStateRef = useRef<HTMLSpanElement>(null);
   const landFillRef = useRef(-1);
   const dockRef = useRef<HTMLButtonElement>(null);
+  const viewNameRef = useRef<HTMLSpanElement>(null);
   const dockTextRef = useRef<HTMLSpanElement>(null);
   const railRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -574,7 +576,15 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       prop(root, '--tidal', (hole === 'pull' || hole === 'fall' ? tel.tidal : hole === 'dark' ? 1 : 0).toFixed(2));
       prop(root, '--void', (hole === 'dark' ? 1 : hole === 'fall' ? Math.max(0, tel.swallowT - 0.78) / 0.22 : 0).toFixed(2));
       prop(root, '--streak', (hole === 'dark' ? Math.sin(tel.swallowT * Math.PI) : 0).toFixed(3));
-      if (root && root.dataset.view !== tel.view) root.dataset.view = tel.view;
+      if (root && root.dataset.view !== tel.view) {
+        // A new view says its name for a moment (not the first frame's).
+        if (root.dataset.view) {
+          text(viewNameRef.current, t(`views.${tel.view}`));
+          viewNameRef.current?.setAttribute('data-show', String(now));
+        }
+        root.dataset.view = tel.view;
+      }
+      if (viewNameRef.current && viewNameRef.current.dataset.show && now - Number(viewNameRef.current.dataset.show) > 1400) delete viewNameRef.current.dataset.show;
       let status = '';
       if (hole === 'spat') status = t('spaghettified');
       else if (hole === 'fall' || hole === 'dark') status = t('noReturn');
@@ -1076,6 +1086,13 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
             <button type="button" className="flight-hud__round" {...tapKey(() => { setMenu((m) => !m); setHelp(false); })} aria-expanded={menu} aria-haspopup="menu" aria-label={t('menu')} title={t('menu')}>
               {menu ? <X size={19} aria-hidden /> : <Menu size={19} aria-hidden />}
             </button>
+            {/* The camera: the next view (C), and photo mode (P). */}
+            <button type="button" className="flight-hud__round flight-hud__cam" {...tapKey(() => { session.input.viewToggle = true; })} disabled={keysOff || arrival !== null} aria-label={t('viewNext')} title={t('viewNext')}>
+              <Video size={18} aria-hidden />
+            </button>
+            <button type="button" className="flight-hud__round flight-hud__photo" {...tapKey(() => { setMenu(false); photo.request(); })} disabled={keysOff || arrival !== null} aria-label={t('photo')} title={t('photo')}>
+              <Aperture size={18} aria-hidden />
+            </button>
             {menu && (
               <div className="flight-hud__menu" role="menu" aria-label={t('menu')}>
                 <button type="button" role="menuitem" onClick={() => { (paused ? resume : pause)(); setMenu(false); }}>
@@ -1135,6 +1152,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
               {(touch ? TOUCH_ROWS : KEY_ROWS).map((k) => <p key={k}>{t(`keys.${k}`)}</p>)}
             </div>
           )}
+          <span ref={viewNameRef} className="flight-hud__view-name" aria-live="polite" />
           <div ref={markerRef} className="flight-hud__marker" hidden><span ref={markerNameRef} /></div>
           <div ref={toastRef} className="flight-hud__toast" role="status" aria-live="polite" hidden />
           <div ref={calloutRef} className="flight-hud__callout" role="status" aria-live="polite" hidden />

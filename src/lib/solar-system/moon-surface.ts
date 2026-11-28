@@ -489,6 +489,9 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
   cosmonaut.settle();
   scene.add(cosmonaut.group);
   const crowd = opts.room ? makeRemoteCrew(scene, 'moon', lite, false) : null;
+  // Photo mode walks around the crew while they are out; otherwise a spot ahead of the camera.
+  const photoAt = new THREE.Vector3();
+  host.setPhotoSubject(() => (cosmonaut.group.visible ? photoAt.copy(cosmonaut.position).setY(cosmonaut.position.y + 1.1) : null), 3);
   base.pois.push(...sinkhole.pois);
   base.colliders.push(...sinkhole.roverColliders, ...sinkhole.walkColliders);
   base.walkColliders.push(...sinkhole.walkColliders);
