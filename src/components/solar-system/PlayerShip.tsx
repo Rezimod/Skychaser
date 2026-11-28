@@ -129,6 +129,8 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   const [menu, setMenu] = useState(false);
   /** First flight under a thumb: the three things to know, in a strip. */
   const [coach, setCoach] = useState(false);
+  /** The strip is owed, and comes up once the launch screen is off the glass (not behind it). */
+  const coachDue = useRef(false);
   /** The deck hidden for the view alone: only the eye stays, and the pad
    *  keeps working where it was. */
   const [immersive, setImmersive] = useState(false);
@@ -293,7 +295,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
     // launch can run before the touch test has rendered.)
     try {
       if (!localStorage.getItem(HELP_SEEN)) {
-        if (window.matchMedia('(pointer: coarse)').matches) setCoach(true);
+        if (window.matchMedia('(pointer: coarse)').matches) coachDue.current = true;
         else setHelp(true);
         localStorage.setItem(HELP_SEEN, '1');
       }
@@ -413,6 +415,11 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       window.removeEventListener('pointerdown', skip);
     };
   }, [arrival, session]);
+  useEffect(() => {
+    if (launch !== 'off' || !active || !coachDue.current) return;
+    coachDue.current = false;
+    setCoach(true);
+  }, [launch, active]);
   useEffect(() => {
     if (!coach) return;
     const id = window.setTimeout(() => setCoach(false), 9000);

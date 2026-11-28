@@ -1230,7 +1230,7 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
 
 /* The pause menu on its side: what is being played and the livery on the
    left, the keys on the right — Resume is on the first screen, never below it. */
-@media (orientation: landscape) and (max-height: 860px) and (min-width: 700px) {
+@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (max-height: 860px) and (min-width: 700px) {
   .game-pause .game-menu__panel {
     width: min(100%, 780px);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);

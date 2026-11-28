@@ -3768,3 +3768,13 @@
 .flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__readings { display: flex; gap: 12px; margin-top: 3px; }
 .flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='land'] .flight-hud__head { max-width: min(330px, calc(50cqw - 100px)); }
 .flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='port'] .flight-hud__head { max-width: calc(100cqw - 90px); }
+/* Put against the right edge (left-handed), the heading reads from the right. */
+.flight-hud[data-hud-layout='on'] .flight-hud__head[data-hud-ax='1'] { justify-items: end; text-align: right; padding-left: 0; padding-right: 12px; }
+.flight-hud[data-hud-layout='on'] .flight-hud__head[data-hud-ax='1']::before { left: auto; right: 0; }
+.moon-hud[data-hud-layout='on'] .moon-hud__topleft[data-hud-ax='1'] { justify-items: end; }
+/* "Back to base" under the gems tally (top right), not over it. */
+.moon-hud[data-hud-layout='on'] .moon-hud__gobase { right: var(--edge-right); top: calc(var(--edge-top) + 96px); }
+.moon-hud[data-hud-layout='on'][data-hud-orient='port'] .moon-hud__gobase { top: calc(var(--edge-top) + 148px); }
+/* The drill's gauges, on its side: left of the thumb cluster, not over the action key. */
+.moon-hud[data-hud-layout='on'][data-hud-orient='land'] .moon-hud__drill { right: calc(var(--edge-right) + 172px); }
+.moon-hud[data-hud-layout='on'][data-hud-orient='land'][data-hud-hand='left'] .moon-hud__drill { right: auto; left: calc(var(--edge-left) + 172px); }
