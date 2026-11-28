@@ -1190,7 +1190,7 @@ export function makeMilkyWayGlow(lite: boolean): MilkyWayGlowHandle {
   const level = currentQuality().level;
   const skySize = spaceSkySize(level, lite);
   if (skySize) {
-    const sky = makeSpaceSky(skySize, 0.3, skyDetail(level));
+    const sky = makeSpaceSky(skySize, 0.22, skyDetail(level));
     // Into the band's frame: its plane is the painting's equator.
     sky.mesh.rotation.x = 0.42;
     group.add(sky.mesh);
