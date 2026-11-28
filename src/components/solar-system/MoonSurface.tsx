@@ -40,9 +40,11 @@ interface MoonSurfaceProps {
   /** Built behind the arrival (or being left for orbit) and not on screen:
    *  it draws, but takes no keys, pointer or touch. */
   standby?: boolean;
-  /** Arriving straight from the flight deck's dive: begin at the top of the
-   *  atmosphere (or the braking burn on an airless world), not in orbit. */
-  startAt?: 'entry';
+  /** Arriving straight from the flight deck's dive: `base` with the crew
+   *  already out at the base (the quick landing); `entry` (the long landing
+   *  in the settings) at the top of the atmosphere, or the braking burn on
+   *  an airless world, not in orbit. */
+  startAt?: 'entry' | 'base';
   /** Where the build is; the shell's loading screen follows it and this one stays hidden. */
   onProgress?: (stage: 'build' | 'compile' | 'ready') => void;
   /** The mouse was let go of (Esc under pointer lock): the shell should pause. */
@@ -609,11 +611,12 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
   const standbyRef = useRef(standby);
   standbyRef.current = standby;
   const beginEntry = () => {
-    if (enteredRef.current || startAtRef.current !== 'entry' || standbyRef.current) return;
+    if (enteredRef.current || !startAtRef.current || standbyRef.current) return;
     const h = handleRef.current;
     if (!h) return;
     enteredRef.current = true;
-    h.skipToEntry();
+    if (startAtRef.current === 'base') h.landAtBase();
+    else h.skipToEntry();
   };
   useEffect(beginEntry, [startAt, standby, glGeneration]);
   // Hidden (built ahead in standby, or being left) it holds its last frame:

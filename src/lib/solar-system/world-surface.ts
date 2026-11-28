@@ -56,6 +56,7 @@ import type { OrbitalTelemetry } from '@/lib/solar-system/orbital-descent';
 import { haze } from '@/lib/solar-system/world-earth-haze';
 import { makeFlightAudio } from '@/lib/solar-system/flight-audio';
 import { getSettings, onSettingsChange } from '@/game/settings';
+import { ARRIVE_SETTLE_DIST, ARRIVE_SETTLE_PITCH, ARRIVE_SETTLE_S, QUICK_ASCENT_S } from '@/lib/solar-system/auto-land';
 import { EARTH_CHASE, earthGait } from '@/lib/solar-system/world-earth-gait';
 import { makeRemoteCrew, writeSurfacePose } from '@/lib/multiplayer/remote-crew';
 import type { RoomLink } from '@/lib/multiplayer/room-link';
@@ -185,6 +186,9 @@ export interface WorldSurfaceHandle {
   where: () => { x: number; z: number; y: number };
   /** Straight to the ground (tests, benches, the resume after a lost GPU). */
   skipDescent: () => void;
+  /** The quick landing's arrival: the crew already out at the base, the
+   *  camera settling in from a little higher and further back. */
+  landAtBase: () => void;
   /** Development: from orbit straight to the powered descent, or to the top of the entry. */
   skipOrbit: () => void;
   skipToEntry: () => void;
@@ -222,6 +226,7 @@ const EGRESS_HOLD = 2.2;
 const EXIT_AFTER = 0.8;
 /** Seconds of the lander's own climb before the flight back to orbit takes it. */
 const ASCENT_HANDOFF = 6;
+
 const STEP = 1 / 120;
 const MAX_STEPS = 12;
 /** The first-contact record, kept on the device. */
@@ -555,6 +560,8 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
   let exertion = 0;
   let egressHold = 0;
   let entryHandoff = false;
+  /** The crew step out into the arrival's settle rather than a plain cut. */
+  let arriveSettle = false;
   /** The descent camera's lean into the drift, rad. */
   let descentRoll = 0;
   const walk: WalkInput = { moveX: 0, moveZ: 0, jump: false, run: false, crouch: false, work: false };
@@ -675,7 +682,9 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
         if (lander.telemetry.throttle > 0.3 && lander.telemetry.altitude < 25) camera.position.y += Math.sin(t * 41) * 0.03 * lander.telemetry.throttle;
         // Clear of the ground: the climb becomes the flight back to orbit.
         // Proxima b has no flight to orbit here: the climb is the end of it.
-        if (climb > ASCENT_HANDOFF && flight) { flight.beginAscent(); telemetry.orbital = flight.telemetry; }
+        // The quick take-off: a few seconds of the climb, and back up to the ship.
+        if (!getSettings().longLanding && climb > QUICK_ASCENT_S) telemetry.ascended = true;
+        else if (climb > ASCENT_HANDOFF && flight) { flight.beginAscent(); telemetry.orbital = flight.telemetry; }
         else if (climb > 7.5 && !flight) telemetry.ascended = true;
       }
     } else if (telemetry.phase !== 'surface') {
@@ -753,6 +762,7 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
           cosmonaut.yaw = cam.yaw + Math.PI;
           cosmonaut.settle();
           setView('chase');
+          if (arriveSettle) { arriveSettle = false; cam.settle(ARRIVE_SETTLE_S, ARRIVE_SETTLE_DIST, ARRIVE_SETTLE_PITCH); }
           banner('arrived');
           audio.bleep();
         }
@@ -991,6 +1001,14 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
       telemetry.phase = 'touchdown';
       telemetry.grade = 'feather';
       egressHold = 0.2;
+    },
+    landAtBase() {
+      if (telemetry.phase === 'surface') return;
+      handle.skipDescent();
+      // Out on the very next step, the camera snapped onto the pad first.
+      egressHold = 0;
+      entryHandoff = true;
+      arriveSettle = true;
     },
     skipOrbit() { if (telemetry.phase === 'orbit') flight?.skip(); },
     skipToEntry() { if (telemetry.phase === 'orbit' && flight) { flight.skipToEntry(); dived = true; } },

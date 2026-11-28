@@ -9,7 +9,7 @@ import { photo } from '@/game/photo-mode';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { attachDesktopControls, clearFlightInput, makeFlickDodge } from '@/lib/solar-system/flight-input';
-import { APPROACH_LEGS, APPROACH_SECONDS, approachProfileFor, COOL_RADII, siteRadiusKm, titleCard, WARM_RADII } from '@/lib/solar-system/flight-approach';
+import { APPROACH_LEGS, APPROACH_SECONDS, approachProfileFor, COOL_RADII, DIVE_CUT_AT, siteRadiusKm, titleCard, WARM_RADII } from '@/lib/solar-system/flight-approach';
 import { assetsFor, SURFACE_GROUPS } from '@/lib/solar-system/surface-assets';
 import { prefetchModels, prefetchDone } from '@/game/models';
 import { type FlightSession, type ShipKind } from '@/lib/solar-system/player-ship';
@@ -382,16 +382,39 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   const warmRef = useRef<LandingSite | null>(null);
   /** The world the surface has been asked to build for, while the ship dives at it. */
   const standbyRef = useRef<LandingSite | null>(null);
-  /** Into the air of a world: no autopilot, no key. The surface's files
-   *  start down, the deck lets go of the ship, and the game hands over to
-   *  the surface, which picks the flight up at the top of its entry. */
-  const enterAir = (site: LandingSite): boolean => {
+  /** The world the dive has cut to: the game has gone to its surface. */
+  const cutRef = useRef<LandingSite | null>(null);
+  /** The cut: the dive is most of the way in, and the game goes to the
+   *  surface (the crew already down at the base). The rest of the dive plays
+   *  under the cross-fade; the deck is held once it is done (below). False
+   *  when the game cannot go now: the dive holds and this is asked again. */
+  const cutToSurface = (site: LandingSite): boolean => {
     if (!onLandRef.current(site)) return false;
     prefetchModels(assetsFor(site, session.shipKind));
     standbyRef.current = null;
-    holdDeck();
+    cutRef.current = site;
     return true;
   };
+  // A surface has the screen: the flight is held — once the dive has come to
+  // its stop, so the last of it plays under the fade; at once if the flight
+  // is no longer being flown at all (a phone lets the orrery go at the cut).
+  useEffect(() => {
+    if (!landed) return;
+    let lastFrame = -1;
+    let still = 0;
+    const tryHold = (): boolean => {
+      if (!session.active || session.paused) return true;
+      const tel = session.telemetry;
+      still = tel.frame === lastFrame ? still + 1 : 0;
+      lastFrame = tel.frame;
+      if (tel.approachPhase === 'dive' && still < 3) return false;
+      holdDeck();
+      return true;
+    };
+    if (tryHold()) return;
+    const id = window.setInterval(() => { if (tryHold()) window.clearInterval(id); }, 60);
+    return () => window.clearInterval(id);
+  }, [landed, session, holdDeck]);
   /** Down, or skipped: the deck hands the crew over to the surface. */
   const arrived = () => {
     const site = arrivalRef.current;
@@ -590,6 +613,8 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       else if (hole === 'fall' || hole === 'dark') status = t('noReturn');
       else if (tel.crashed) status = t('respawn', { n: Math.ceil(tel.respawnIn) });
       else if (tel.docked) status = t('dockedAt', { body: name(tel.dockedTo) });
+      // In a world's landing zone too fast: slow down and it lands by itself.
+      else if (tel.landCue === 'slow') status = t('landSlow');
       else if (tel.alert) status = t(`alerts.${tel.alert}`, { target: t(`systems.${tel.targetName}`), system });
       else if (tel.supply) status = t('supplying');
       else if (tel.pilot === 'eva') status = t(tel.canBoard ? 'evaBoardTouch' : 'evaOut');
@@ -599,7 +624,13 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       // in the surface's own scene, from the top of the entry. Flying into
       // the ground instead is a wreck.
       const ceiling = LANDING_SITES[tel.nearId];
-      const flyable = tel.pilot === 'ship' && !tel.crashed && tel.jumpPhase === 'none' && !tel.docked && !session.paused;
+      const flyable = tel.pilot === 'ship' && !tel.crashed && tel.jumpPhase === 'none' && !tel.docked && !session.paused && tel.approachPhase === '';
+      // The dive (flown in slowly, or the Land key): most of the way in, cut
+      // to the surface — the crew already standing at the base.
+      const diving = tel.approachPhase === 'dive' || tel.approachPhase === 'done';
+      const diveSite = diving && LANDING_SITES[tel.approachId] !== undefined ? tel.approachId as LandingSite : null;
+      if (!diving) cutRef.current = null;
+      else if (diveSite && !cutRef.current && !session.paused && (tel.approachPhase === 'done' || tel.approachT >= DIVE_CUT_AT) && cutToSurface(diveSite)) return;
       const site = ceiling !== undefined ? (tel.nearId as LandingSite) : null;
       const ready = !!site && tel.nearAltKm < ceiling;
       const canLand = ready && flyable;
@@ -622,7 +653,8 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       }
       if (session.input.landRequest) {
         session.input.landRequest = false;
-        if (canLand && site && !arrivalRef.current && enterAir(site)) return;
+        // One press: the same dive the zone flies, from wherever the ship is in range.
+        if (canLand && site && !arrivalRef.current) session.input.diveRequest = site;
       }
       // Pulled away again: whatever was being built for it can go.
       if (standbyRef.current && (!site || site !== standbyRef.current || tel.nearAltKm > ceiling * 1.5)) {
@@ -633,12 +665,15 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       if (landKey) {
         landKey.hidden = !site || !flyable;
         landKey.dataset.ready = String(ready);
-        const label = `${tel.nearId}:${ready}:${touch}`;
+        const slow = tel.landCue === 'slow';
+        if (landKey.dataset.cue !== tel.landCue) landKey.dataset.cue = tel.landCue;
+        const label = `${tel.nearId}:${ready}:${touch}:${slow}`;
         if (!landKey.hidden) landSiteRef.current = tel.nearId as LandingSite;
         if (!landKey.hidden && landLabelRef.current !== label && site) {
           landLabelRef.current = label;
           text(landTextRef.current, t(`landOn.${tel.nearId}`));
-          text(landStateRef.current, ready ? t(touch ? 'landTap' : 'landPress') : t('landDescend', { n: fmt(ceiling) }));
+          // In the zone too fast: the one thing to do is slow down — then it lands by itself.
+          text(landStateRef.current, slow ? t('landSlow') : ready ? t(touch ? 'landTap' : 'landPress') : t('landDescend', { n: fmt(ceiling) }));
         }
         // How far down to landing range, on a log scale: full in range.
         if (!landKey.hidden && ceiling) {
@@ -727,7 +762,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       const toast = toastRef.current;
       if (toast) {
         const showing = !compact ? '' : status || (now < popUntil ? popText : '');
-        const tone = status ? (tel.crashed || WARN_ALERTS.has(tel.alert) ? 'warn' : OK_ALERTS.has(tel.alert) || tel.docked ? 'ok' : 'info') : popTone;
+        const tone = status ? (tel.crashed || tel.landCue === 'slow' || WARN_ALERTS.has(tel.alert) ? 'warn' : OK_ALERTS.has(tel.alert) || tel.docked ? 'ok' : 'info') : popTone;
         if (toast.hidden !== !showing) toast.hidden = !showing;
         if (showing) {
           text(toast, showing);

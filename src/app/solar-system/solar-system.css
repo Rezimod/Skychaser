@@ -1675,6 +1675,32 @@
 @media (prefers-reduced-motion: reduce) {
   .game-world__still, .game-world__still-img { animation: none; }
 }
+/* The quick landing's cut, held while a surface that was not ready yet
+   finishes building (GameWorld): one line and a thin bar low on the glass,
+   over the frozen flight or the veil. Fades in late, so a ready surface
+   never flashes it. */
+.game-world__cut-progress {
+  position: absolute;
+  left: 50%;
+  bottom: max(18%, calc(env(safe-area-inset-bottom) + 48px));
+  z-index: 31;
+  width: min(260px, calc(100% - 32px));
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  pointer-events: none;
+  color: rgba(244, 248, 255, 0.9);
+  font: 500 11px/1.3 var(--font-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  animation: game-veil-in 0.4s ease-out 0.6s forwards;
+}
+.game-world__cut-progress > b { display: block; width: 100%; height: 2px; background: rgba(255, 255, 255, 0.18); border-radius: 1px; overflow: hidden; }
+.game-world__cut-progress > b > i { display: block; height: 100%; background: #f4f8ff; transform-origin: 0 50%; transition: transform 0.4s ease-out; }
 .moon-surface__canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 .moon-surface__canvas:active { cursor: grabbing; }
 .moon-hud {

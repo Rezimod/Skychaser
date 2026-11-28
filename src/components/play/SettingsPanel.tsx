@@ -68,8 +68,8 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
       </div>
       <p className="game-setting__note">{t('settingsPanel.slowMoNote')}</p>
       <div className="game-setting game-setting--row">
-        <label htmlFor="gs-cine">{t('settingsPanel.cineLanding')}</label>
-        <input id="gs-cine" type="checkbox" checked={s.cineLanding} onChange={(e) => updateSettings({ cineLanding: e.target.checked })} />
+        <label htmlFor="gs-cine">{t('settingsPanel.longLanding')}</label>
+        <input id="gs-cine" type="checkbox" checked={s.longLanding} onChange={(e) => updateSettings({ longLanding: e.target.checked })} />
       </div>
       <div className="game-setting">
         <label htmlFor="gs-vol">{t('settingsPanel.volume')} <b>{Math.round(s.volume * 100)}%</b></label>

@@ -1508,6 +1508,7 @@
       "soundOff": "Sound off",
       "landReady": "Ready to land",
       "landPress": "Press L to land",
+      "landSlow": "Slow down to land",
       "landTap": "Tap to land",
       "landDescend": "Descend below {n} km",
       "arrival": {
@@ -4746,7 +4747,7 @@
       "qualityGoverned": "Lowered to {level} to hold the frame rate. Pick a preset to keep your own.",
       "slowMo": "Slow-motion moments",
       "slowMoNote": "Big kills, a boss going down and near misses slow time for a moment. Never in a multiplayer room.",
-      "cineLanding": "Cinematic landing camera"
+      "longLanding": "Full landing cinematic (slow: orbit, descent and climb)"
     },
     "controlsPanel": {
       "surface": "On the surface",
