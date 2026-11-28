@@ -1113,3 +1113,5 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
   .photo-mode__capture { left: auto; right: calc(max(16px, env(safe-area-inset-right)) + 256px); transform: none; bottom: max(10px, env(safe-area-inset-bottom)); }
   .photo-mode__hint { display: none; }
 }
+.photo-mode[data-armed='false'] { pointer-events: none; }
+.photo-mode[data-armed='false'] * { pointer-events: none !important; }

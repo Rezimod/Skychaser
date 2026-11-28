@@ -30,6 +30,9 @@ export function PhotoMode({ playing, turned }: PhotoModeProps) {
   const [panel, setPanel] = useState(true);
   const [note, setNote] = useState<'' | 'saved' | 'failed'>('');
   const [touch, setTouch] = useState(false);
+  // The tap that opened photo mode is still coming up: it must not land on
+  // the panel's keys (the exit sits where the HUD's photo key was).
+  const [armed, setArmed] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ d: number; x: number; y: number } | null>(null);
   const turnedRef = useRef(turned);
@@ -103,7 +106,10 @@ export function PhotoMode({ playing, turned }: PhotoModeProps) {
     const onLock = () => { if (document.pointerLockElement) unlockPointer(); };
     document.addEventListener('pointerlockchange', onLock);
     document.body.dataset.photo = '1';
+    setArmed(false);
+    const arm = window.setTimeout(() => setArmed(true), 450);
     return () => {
+      window.clearTimeout(arm);
       document.removeEventListener('pointerlockchange', onLock);
       delete document.body.dataset.photo;
     };
@@ -164,7 +170,7 @@ export function PhotoMode({ playing, turned }: PhotoModeProps) {
   );
 
   return (
-    <div className="photo-mode" data-panel={panel} data-touch={touch}>
+    <div className="photo-mode" data-panel={panel} data-touch={touch} data-armed={armed}>
       <div className="photo-mode__glass" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         onWheel={(e) => { e.stopPropagation(); photo.zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1); }}
         onContextMenu={(e) => e.preventDefault()} aria-hidden />

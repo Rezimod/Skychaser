@@ -56,7 +56,7 @@ describe('photo mode state machine', () => {
     vi.spyOn(performance, 'now').mockImplementation(() => t);
     photo.request();
     expect(photo.pending()).toBe(true);
-    t += 2500;
+    t += 6500;
     photo.frame(host);
     state.available = true;
     photo.frame(host);

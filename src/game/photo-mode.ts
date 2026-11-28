@@ -50,7 +50,7 @@ const PITCH_MAX = 1.45;
 /** Radians of orbit per pixel of drag. */
 const ORBIT_PER_PX = 0.006;
 /** How long a request waits for a scene to take it, ms. */
-const REQUEST_MS = 2000;
+const REQUEST_MS = 6000;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
