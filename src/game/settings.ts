@@ -19,6 +19,8 @@ export interface GameSettings {
   slowMo: boolean;
   /** The automatic landing cuts between camera angles (the landing itself is the same). */
   cineLanding: boolean;
+  /** Short buzzes under the thumb (fire, a hit, touchdown) where the device has a motor. */
+  haptics: boolean;
 }
 
 const KEY = 'stellar_explore_settings';
@@ -35,7 +37,7 @@ const clamp = (v: unknown, [lo, hi]: [number, number], fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback;
 
 export function defaultSettings(touch = false): GameSettings {
-  return { quality: 'auto', sensitivity: 1, invertY: false, fov: touch ? DEFAULT_FOV_TOUCH : DEFAULT_FOV, volume: 1, slowMo: true, cineLanding: true };
+  return { quality: 'auto', sensitivity: 1, invertY: false, fov: touch ? DEFAULT_FOV_TOUCH : DEFAULT_FOV, volume: 1, slowMo: true, cineLanding: true, haptics: true };
 }
 
 function read(): GameSettings {
@@ -54,6 +56,7 @@ function read(): GameSettings {
       volume: soundVolume(),
       slowMo: v.slowMo !== false,
       cineLanding: v.cineLanding !== false,
+      haptics: v.haptics !== false,
     };
   } catch {
     return d;

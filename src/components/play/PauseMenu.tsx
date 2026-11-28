@@ -1,7 +1,7 @@
 'use client';
 
-import type { CSSProperties } from 'react';
-import { Aperture, Gem, Home, Keyboard, LogOut, Play, RotateCcw, Settings, Trophy, Users } from 'lucide-react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { Aperture, Gem, Home, Keyboard, LogOut, Play, RotateCcw, Settings, SlidersHorizontal, Trophy, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { game } from '@/game/state';
 import type { GameMode } from '@/game/mode';
@@ -12,6 +12,8 @@ interface PauseMenuProps {
   onResume: () => void;
   /** Photo mode: the game comes back and holds still for the camera. */
   onPhoto?: () => void;
+  /** The touch layout editor, over the paused scene. */
+  onCustomize?: () => void;
   /** How this game is being played: shown at the top, and it decides the keys. */
   mode: GameMode;
   /** Back to the title, to pick another mode (a room is left on the way). */
@@ -23,8 +25,10 @@ interface PauseMenuProps {
 const n = (i: number) => ({ '--n': i }) as CSSProperties;
 
 /** Over the frozen scene, softened: no starfield, one card of glass. */
-export function PauseMenu({ onResume, onPhoto, mode, onTitle, room }: PauseMenuProps) {
+export function PauseMenu({ onResume, onPhoto, onCustomize, mode, onTitle, room }: PauseMenuProps) {
   const t = useTranslations('play');
+  const [touch, setTouch] = useState(false);
+  useEffect(() => { setTouch(window.matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0); }, []);
   let i = 0;
   return (
     <div className="game-menu game-pause" role="dialog" aria-label={t('paused')}>
@@ -43,6 +47,7 @@ export function PauseMenu({ onResume, onPhoto, mode, onTitle, room }: PauseMenuP
           {mode === 'story' && <button type="button" className="game-menu__item" style={n(i++)} onClick={() => game.openOverlay('missions')}><Trophy size={18} aria-hidden /><span>{t('story.panelTitle')}</span></button>}
           <button type="button" className="game-menu__item" style={n(i++)} onClick={() => game.openOverlay('leaderboard')}><Gem size={18} aria-hidden /><span>{t('leaderboard.title')}</span></button>
           <button type="button" className="game-menu__item" style={n(i++)} onClick={() => game.openOverlay('settings')}><Settings size={18} aria-hidden /><span>{t('settings')}</span></button>
+          {touch && onCustomize && <button type="button" className="game-menu__item" style={n(i++)} onClick={onCustomize}><SlidersHorizontal size={18} aria-hidden /><span>{t('hudEditor.open')}</span></button>}
           <button type="button" className="game-menu__item" style={n(i++)} onClick={() => game.openOverlay('controls')}><Keyboard size={18} aria-hidden /><span>{t('controls')}</span></button>
           <button type="button" className="game-menu__item" style={n(i++)} onClick={game.restart}><RotateCcw size={18} aria-hidden /><span>{t('restart')}</span></button>
           {mode === 'multi'

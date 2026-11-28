@@ -13,6 +13,9 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* The browser's own gestures off the whole document: no pull-to-refresh, no
+   rubber band (they are read off the root element, not the body). */
+html:has(> .game-body) { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .game-shell {
   position: fixed;
   inset: 0;
@@ -1115,3 +1118,319 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
 }
 .photo-mode[data-armed='false'] { pointer-events: none; }
 .photo-mode[data-armed='false'] * { pointer-events: none !important; }
+
+/* ══ Mobile: full screen, the hints that go with it, and the layout editor ══ */
+/* No double-tap zoom, no grey flash, no callout on anything in the game. */
+.game-shell, .game-shell button { -webkit-tap-highlight-color: transparent; }
+/* The menus' keys take a tap and nothing else (no double-tap zoom). The
+   deck's own keys keep `touch-action: none`: a held key must never become a pan. */
+:is(.game-menu, .home-hint, .turn-hint) :is(button, [role='button']) { touch-action: manipulation; }
+/* Photo mode under a thumb: 44 px keys, chips a finger can hit. */
+@media (pointer: coarse) {
+  .photo-mode__icon { width: 44px; height: 44px; }
+  .photo-mode__chip { min-height: 40px; padding: 0 12px; }
+}
+
+/* The title's fullscreen key: top right, inside the safe area. */
+.game-title__full {
+  position: absolute;
+  z-index: 3;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--menu-line, rgba(132, 170, 222, 0.22));
+  border-radius: 999px;
+  background: rgba(6, 12, 24, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #eef3fc;
+  font: 500 13px/1 var(--font-body, system-ui), sans-serif;
+  cursor: pointer;
+}
+.game-title__full::before { content: none; }
+.game-title__full:focus-visible { outline: 2px solid var(--seafoam, #5eead4); outline-offset: 2px; }
+@media (max-width: 420px) { .game-title__full span { display: none; } .game-title__full { padding: 0; } }
+
+/* The iPhone's one way to full screen, and the turn-your-phone line: one
+   strip at the bottom, over everything, gone by itself. */
+.home-hint, .turn-hint {
+  position: absolute;
+  z-index: 260;
+  left: 50%;
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(520px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  border-radius: 16px;
+  background: rgba(6, 10, 22, 0.92);
+  color: #eef3fc;
+  font: 500 13px/1.4 var(--font-body, system-ui), sans-serif;
+  animation: game-card 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.home-hint p, .turn-hint p { margin: 0; }
+.home-hint b { color: var(--seafoam, #5eead4); font-weight: 600; }
+.home-hint__icon, .turn-hint__icon { flex: none; color: var(--seafoam, #5eead4); }
+.home-hint button, .turn-hint button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(214, 228, 246, 0.86);
+  cursor: pointer;
+}
+.home-hint button::before, .turn-hint button::before { content: none; }
+/* The turn hint sits high on an upright phone: the thumbs own the bottom. */
+.turn-hint { bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 64px); }
+
+/* Settings: a whole-width key (Customize controls). */
+.game-setting__wide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  border-radius: 12px;
+  background: rgba(94, 234, 212, 0.08);
+  color: #eef3fc;
+  font: 600 14px/1.2 var(--font-body, system-ui), sans-serif;
+  cursor: pointer;
+}
+.game-setting__wide::before { content: none; }
+.game-setting__wide svg { color: var(--seafoam, #5eead4); }
+
+/* The pause menu on its side: what is being played and the livery on the
+   left, the keys on the right — Resume is on the first screen, never below it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .game-pause .game-menu__panel {
+    width: min(100%, 780px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+    justify-items: stretch;
+    gap: 10px 20px;
+  }
+  .game-pause .game-menu__panel > :not(.game-menu__list) { grid-column: 1; }
+  .game-pause .game-pause__title, .game-pause .game-pause__mode { justify-self: start; }
+  .game-pause .game-menu__list { grid-column: 2; grid-row: 1 / span 5; align-self: center; }
+}
+.game-shell[data-rotate='cw'] .game-pause .game-menu__panel {
+  width: min(100%, 780px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  justify-items: stretch;
+  gap: 10px 20px;
+  padding: 16px;
+}
+.game-shell[data-rotate='cw'] .game-pause .game-menu__panel > :not(.game-menu__list) { grid-column: 1; }
+.game-shell[data-rotate='cw'] .game-pause .game-menu__list { grid-column: 2; grid-row: 1 / span 5; grid-template-columns: 1fr 1fr; gap: 6px; }
+.game-shell[data-rotate='cw'] .game-pause .game-menu__item--primary { grid-column: 1 / -1; }
+
+/* Story mode under a thumb, on its side: below the deck's top row (the
+   status pill is top centre there), not over it. */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  .story-comms, .story-chip { top: calc(max(12px, env(safe-area-inset-top)) + 66px); }
+}
+.game-shell[data-rotate='cw'] :is(.story-comms, .story-chip) { top: 78px; }
+/* … and the deck's own popup steps down under it. */
+@media (pointer: coarse) {
+  .flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='land'] .flight-hud__toast { top: calc(var(--edge-top) + 124px); }
+  .flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='land'] .flight-hud__comms { top: calc(var(--edge-top) + 164px); }
+  .flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='port'] .flight-hud__toast { top: calc(var(--edge-top) + 176px); }
+  .flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='port'] .flight-hud__comms { top: calc(var(--edge-top) + 236px); }
+}
+
+/* ── Customize controls: the HUD's stand-ins over the dimmed scene ── */
+.hud-editor {
+  --edge-top: max(12px, env(safe-area-inset-top));
+  --edge-right: max(12px, env(safe-area-inset-right));
+  --edge-bottom: max(12px, env(safe-area-inset-bottom));
+  --edge-left: max(12px, env(safe-area-inset-left));
+  position: absolute;
+  inset: 0;
+  z-index: 220;
+  overflow: hidden;
+  background: rgba(3, 6, 14, 0.62);
+  color: #eef3fc;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: var(--font-body, system-ui), sans-serif;
+}
+@media (min-width: 600px) and (min-height: 600px) {
+  .hud-editor {
+    --edge-top: max(20px, env(safe-area-inset-top));
+    --edge-right: max(20px, env(safe-area-inset-right));
+    --edge-bottom: max(20px, env(safe-area-inset-bottom));
+    --edge-left: max(20px, env(safe-area-inset-left));
+  }
+}
+/* Over the title there is no scene to dim: the title's own sky. */
+.game-shell[data-state='title'] .hud-editor {
+  background:
+    radial-gradient(120% 90% at 70% 110%, rgba(30, 72, 140, 0.4), rgba(5, 8, 18, 0) 60%),
+    linear-gradient(180deg, #0a1024, #050812);
+}
+.game-shell[data-rotate='cw'] .hud-editor {
+  --edge-top: max(12px, env(safe-area-inset-right));
+  --edge-right: max(12px, env(safe-area-inset-bottom));
+  --edge-bottom: max(12px, env(safe-area-inset-left));
+  --edge-left: max(12px, env(safe-area-inset-top));
+}
+.hud-editor__stage { position: absolute; inset: 0; }
+.hud-editor__safe {
+  visibility: visible;
+  border: 1px dashed rgba(94, 234, 212, 0.28);
+  border-radius: 10px;
+}
+.hud-editor__ctl {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 6px;
+  transform-origin: 0 0;
+  border: 1.5px solid rgba(186, 214, 240, 0.55);
+  border-radius: 12px;
+  background: rgba(14, 26, 48, 0.78);
+  color: #eef3fc;
+  font: 600 10px/1.1 var(--font-body, system-ui), sans-serif;
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+}
+.hud-editor__ctl[data-round='true'] { border-radius: 50%; }
+.hud-editor__ctl span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-editor__ctl[data-round='true'] span { font-size: 9px; }
+.hud-editor[data-labels='off'] .hud-editor__ctl[data-round='true'] span { display: none; }
+.hud-editor__ctl svg { flex: none; color: var(--seafoam, #5eead4); }
+.hud-editor__ctl[data-picked='true'] { border-color: var(--terracotta, #ffb347); box-shadow: 0 0 0 3px rgba(255, 179, 71, 0.3); cursor: grabbing; z-index: 2; }
+.hud-editor__ctl[data-clash='true'] { border-color: #ff7a6a; background: rgba(80, 18, 18, 0.7); }
+.hud-editor__ctl:focus-visible { outline: 2px solid var(--seafoam, #5eead4); outline-offset: 2px; }
+
+.hud-editor__panel {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(340px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px;
+  border: 1px solid rgba(132, 170, 222, 0.3);
+  border-radius: 16px;
+  background: rgba(8, 14, 28, 0.94);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.8);
+}
+.hud-editor__grip {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(132, 170, 222, 0.18);
+  background: rgba(8, 14, 28, 0.98);
+  cursor: move;
+  touch-action: none;
+}
+.hud-editor__grip svg { flex: none; color: rgba(186, 206, 230, 0.6); }
+.hud-editor__title { font: 600 12px/1.2 var(--font-display, system-ui), sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.hud-editor__where { margin-left: auto; font: 500 11px/1 var(--font-mono, ui-monospace), monospace; color: rgba(186, 206, 230, 0.72); white-space: nowrap; }
+.hud-editor__row { display: flex; gap: 6px; }
+.hud-editor__chip {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid rgba(122, 162, 216, 0.25);
+  border-radius: 10px;
+  background: rgba(6, 12, 24, 0.82);
+  color: #eaf2fd;
+  font: 500 12px/1.1 var(--font-body, system-ui), sans-serif;
+  cursor: pointer;
+}
+.hud-editor__chip::before, .hud-editor__btn::before { content: none; }
+.hud-editor__chip[aria-pressed='true'] { border-color: var(--terracotta, #ffb347); color: var(--terracotta, #ffb347); background: rgba(255, 179, 71, 0.08); }
+.hud-editor__sel { display: grid; gap: 6px; }
+.hud-editor__picked { margin: 0; font: 600 13px/1.2 var(--font-body, system-ui), sans-serif; color: var(--terracotta, #ffb347); }
+.hud-editor__hint { margin: 0; font: 500 12px/1.4 var(--font-body, system-ui), sans-serif; color: rgba(186, 206, 230, 0.8); }
+.hud-editor__slider { display: grid; gap: 2px; font: 500 12px/1.2 var(--font-body, system-ui), sans-serif; color: rgba(186, 214, 240, 0.9); }
+.hud-editor__slider > span { display: flex; justify-content: space-between; }
+.hud-editor__slider b { font: 500 12px/1.2 var(--font-mono, ui-monospace), monospace; color: var(--terracotta, #ffb347); }
+.hud-editor__slider input { width: 100%; min-height: 32px; accent-color: var(--terracotta, #ffb347); touch-action: pan-x; }
+.hud-editor__check { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 13px/1.2 var(--font-body, system-ui), sans-serif; cursor: pointer; }
+.hud-editor__check input { width: 20px; height: 20px; accent-color: var(--terracotta, #ffb347); }
+.hud-editor__warn { display: flex; align-items: center; gap: 6px; margin: 0; font: 500 12px/1.3 var(--font-body, system-ui), sans-serif; color: #ffb4a8; }
+.hud-editor__actions { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; }
+.hud-editor__btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid rgba(122, 162, 216, 0.25);
+  border-radius: 10px;
+  background: rgba(6, 12, 24, 0.82);
+  color: #eaf2fd;
+  font: 500 13px/1 var(--font-body, system-ui), sans-serif;
+  cursor: pointer;
+}
+.hud-editor__btn--save { border-color: var(--terracotta, #ffb347); background: rgba(255, 179, 71, 0.16); color: #ffd9a6; font-weight: 600; }
+/* A short screen: the panel's rows go side by side, so it covers less of the deck. */
+@media (max-height: 500px) {
+  .hud-editor__panel { width: min(400px, calc(100% - 24px)); gap: 6px; }
+  .hud-editor__chip, .hud-editor__btn { min-height: 44px; }
+}
+.hud-editor__cols { display: grid; gap: 8px; }
+.hud-editor__col { display: grid; gap: 8px; align-content: start; min-width: 0; }
+/* Short and wide (a phone on its side): two columns, so the panel covers a band, not the glass. */
+@media (max-height: 500px) and (min-width: 600px) {
+  .hud-editor__panel { width: min(580px, calc(100% - 24px)); }
+  .hud-editor__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .hud-editor__hint { font-size: 11px; }
+}
+.hud-editor__fold {
+  flex: none;
+  width: 44px;
+  height: 40px;
+  min-height: 0;
+  margin-right: -10px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: rgba(214, 228, 246, 0.86);
+  cursor: pointer;
+}
+.hud-editor__fold::before { content: none; }
+.hud-editor__panel[data-folded='true'] :is(.hud-editor__cols, .hud-editor__warn) { display: none; }
+.hud-editor__panel[data-folded='true'] { width: min(340px, calc(100% - 24px)); }
+/* While a control is dragged the panel all but goes, and lets the finger through. */
+.hud-editor__panel[data-dragging='true'] { opacity: 0.12; pointer-events: none; transition: opacity 0.15s ease; }
