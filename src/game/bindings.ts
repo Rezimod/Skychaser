@@ -29,7 +29,7 @@ export interface Binding<A extends string> {
 
 export type FootAction =
   | 'move' | 'look' | 'zoom' | 'jump' | 'jet' | 'sprint' | 'walk' | 'crouch' | 'interact'
-  | 'headlamp' | 'view' | 'shoulder' | 'map' | 'gears' | 'sound';
+  | 'headlamp' | 'view' | 'shoulder' | 'map' | 'gears' | 'sound' | 'photo';
 
 export const FOOT_BINDINGS: readonly Binding<FootAction>[] = [
   { action: 'move', keys: ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'], keyLabel: 'W A S D', pad: ['leftStick'], padLabel: 'LS', touch: true },
@@ -48,10 +48,12 @@ export const FOOT_BINDINGS: readonly Binding<FootAction>[] = [
   { action: 'map', keys: ['Tab'], keyLabel: 'Tab', pad: [PAD.VIEW], padLabel: 'View', touch: true, moonOnly: true },
   { action: 'gears', keys: ['Digit1', 'Digit2', 'Digit3', 'Digit4'], keyLabel: '1 2 3 4', pad: [PAD.RIGHT], padLabel: '→', touch: true, moonOnly: true },
   { action: 'sound', keys: ['KeyM'], keyLabel: 'M', pad: [], padLabel: '' },
+  // Taken by photo mode itself (components/play/PhotoMode), on foot and in flight.
+  { action: 'photo', keys: ['KeyP'], keyLabel: 'P', pad: [], padLabel: '', touch: true },
 ];
 
 export type FlightAction =
-  | 'thrust' | 'turn' | 'look' | 'roll' | 'boost' | 'fire' | 'weapon' | 'align' | 'view' | 'zoom';
+  | 'thrust' | 'turn' | 'look' | 'roll' | 'boost' | 'fire' | 'weapon' | 'align' | 'view' | 'zoom' | 'photo';
 
 /** The ship's keys are its own (flight-input handles the rest of the deck); these are the ones a gamepad also flies. */
 export const FLIGHT_BINDINGS: readonly Binding<FlightAction>[] = [
@@ -64,7 +66,9 @@ export const FLIGHT_BINDINGS: readonly Binding<FlightAction>[] = [
   // Next weapon; Shift+B the one before. The touch deck has its own key.
   { action: 'weapon', keys: ['KeyB'], keyLabel: 'B', pad: [PAD.B], padLabel: 'B', touch: true },
   { action: 'align', keys: ['KeyG'], keyLabel: 'G', pad: [PAD.X], padLabel: 'X' },
+  // Walks the views: chase, cockpit, low, side, fly-by.
   { action: 'view', keys: ['KeyC'], keyLabel: 'C', pad: [PAD.Y], padLabel: 'Y' },
+  { action: 'photo', keys: ['KeyP'], keyLabel: 'P', pad: [], padLabel: '', touch: true },
   { action: 'zoom', keys: ['Minus', 'Equal', 'BracketLeft', 'BracketRight'], keyLabel: '- =', pad: [PAD.UP, PAD.DOWN], padLabel: '↑ ↓' },
 ];
 

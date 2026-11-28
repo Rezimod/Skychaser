@@ -3,9 +3,10 @@
 import { BuildAborted, makeSlicer } from '@/game/slice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Camera, ChevronsDown, ChevronsUp, Drill, Flame, Flashlight, Gauge, HelpCircle,
+  Aperture, Camera, ChevronsDown, ChevronsUp, Drill, Flame, Flashlight, Gauge, HelpCircle,
   LogIn, Menu, Package, Rocket, Trophy, Volume2, VolumeX, Wind, X,
 } from 'lucide-react';
+import { photo } from '@/game/photo-mode';
 import { useTranslations } from 'next-intl';
 import { makeMoonSurface, type MoonSurfaceHandle } from '@/lib/solar-system/moon-surface';
 import type { ShipKind } from '@/lib/solar-system/ship-mesh';
@@ -858,6 +859,9 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
 
         {/* ── Top right: the menu. ── */}
         <div className="moon-hud__top">
+          <button type="button" className="moon-hud__round moon-hud__photo" onClick={() => { setMenu(false); photo.request(); }} aria-label={t('photo')} title={t('photo')}>
+            <Aperture size={18} aria-hidden />
+          </button>
           <button type="button" className="moon-hud__round" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-haspopup="menu" aria-label={t('menu')} title={t('menu')}>
             {menu ? <X size={19} aria-hidden /> : <Menu size={19} aria-hidden />}
           </button>

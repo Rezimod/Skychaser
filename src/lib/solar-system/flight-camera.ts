@@ -5,11 +5,92 @@
 // impact. Every response is written as an exponential approach in dt, so the
 // feel is the same at 30 and 144 fps. The cockpit eye reuses the same
 // acceleration cue as a small head lag.
+//
+// The cinematic views (C) share the rig: a low chase under the hull, a
+// tracking shot off the wing, and a fly-by that parks the camera ahead on the
+// line of flight and lets the ship go past, the way a film would. A change
+// of view blends from where the camera was rather than cutting, and the
+// landing's establishing shot (`cine`) is laid over whichever view is up.
 
 import * as THREE from 'three';
 import { fovOffset } from '@/game/settings';
 
-export type CameraView = 'chase' | 'cockpit' | 'crash';
+/** The views the pilot picks with C, in the order C walks them. */
+export const FLIGHT_VIEWS = ['chase', 'cockpit', 'low', 'side', 'flyby'] as const;
+export type FlightView = (typeof FLIGHT_VIEWS)[number];
+export type CameraView = FlightView | 'crash';
+
+/** The view after `v` on the C key. */
+export function nextFlightView(v: FlightView): FlightView {
+  const i = FLIGHT_VIEWS.indexOf(v);
+  return FLIGHT_VIEWS[(i + 1) % FLIGHT_VIEWS.length];
+}
+
+/** Where each outside view sits, as multiples of the rest distance and
+ *  height: back along the tail, up, out to the side; how far ahead it looks;
+ *  how much of the bank it takes; and what it does to the lens (degrees). */
+interface ViewProfile { back: number; up: number; side: number; look: number; lift: number; bankShare: number; fov: number }
+const PROFILES: Record<'chase' | 'low' | 'side', ViewProfile> = {
+  chase: { back: 1, up: 1, side: 0, look: 1, lift: 0, bankShare: 0.35, fov: 0 },
+  // Down under the line of the hull, looking up past it: the ship looms.
+  low: { back: 0.72, up: -0.18, side: 0, look: 0.8, lift: 0.45, bankShare: 0.6, fov: 4 },
+  // Off the starboard wing, a little ahead of the tail, tracking.
+  side: { back: 0.2, up: 0.45, side: 1.1, look: 0.35, lift: 0, bankShare: 0.2, fov: -2 },
+};
+/** How long a change of view takes to blend, s. */
+export const VIEW_BLEND = 0.9;
+
+/** Slow at both ends: the blend leaves and arrives without a jolt. */
+export function easeInOut(t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+}
+
+/** A camera pose between two, relative to the actor: the place lerped, the turn slerped. */
+export function blendPose(
+  fromRel: THREE.Vector3, fromQ: THREE.Quaternion, toRel: THREE.Vector3, toQ: THREE.Quaternion, k: number,
+  outRel: THREE.Vector3, outQ: THREE.Quaternion,
+): void {
+  const e = easeInOut(k);
+  outRel.copy(fromRel).lerp(toRel, e);
+  outQ.copy(fromQ).slerp(toQ, e);
+}
+
+/** The fly-by's next spot: ahead on the line of flight, off to one side,
+ *  far enough that the pass takes about `leadSeconds` at the speed flown. */
+export function flybyPark(
+  position: THREE.Vector3, velocity: THREE.Vector3, fwd: THREE.Vector3, right: THREE.Vector3, up: THREE.Vector3,
+  camBack: number, side: number, out: THREE.Vector3, leadSeconds = 2.4,
+): THREE.Vector3 {
+  const v = velocity.length();
+  const lead = Math.max(camBack * 5, v * leadSeconds);
+  if (v > 1e-9) out.copy(velocity).divideScalar(v);
+  else out.copy(fwd);
+  return out.multiplyScalar(lead).add(position)
+    .addScaledVector(right, camBack * 1.3 * side)
+    .addScaledVector(up, camBack * 0.45);
+}
+
+/** The ship has gone by (or turned away): time to park again. */
+export function flybyPassed(park: THREE.Vector3, position: THREE.Vector3, velocity: THREE.Vector3, camBack: number, leadSeconds = 2.4): boolean {
+  const v = velocity.length();
+  const lead = Math.max(camBack * 5, v * leadSeconds);
+  const dx = park.x - position.x, dy = park.y - position.y, dz = park.z - position.z;
+  const d = Math.hypot(dx, dy, dz);
+  if (d > lead * 3) return true;
+  if (v < 1e-9) return false;
+  // How far the spot is still ahead along the line of flight; well behind is passed.
+  return (dx * velocity.x + dy * velocity.y + dz * velocity.z) / v < -lead * 0.9;
+}
+
+/** A shot laid over the view (the landing's establishing shot): where the
+ *  camera stands, what it looks at, its lens, and how much of it is used. */
+export interface CineShot {
+  position: THREE.Vector3;
+  look: THREE.Vector3;
+  fov: number;
+  weight: number;
+}
 
 export interface CameraFrame {
   view: CameraView;
@@ -44,6 +125,8 @@ export interface CameraFrame {
   entry: number;
   /** Where the camera looks while the wreck burns. */
   crashLook: THREE.Vector3;
+  /** A shot to lay over the view, or null. */
+  cine?: CineShot | null;
 }
 
 export interface CameraRig {
@@ -111,6 +194,37 @@ export function makeCameraRig(): CameraRig {
   let back = 0;
   let clock = 0;
   let lastView: CameraView = 'chase';
+  // The turn swing rides a soft spring, so a hard turn carries the rig a
+  // touch past the outside and lets it settle back.
+  let swingYaw = 0;
+  let swingYawV = 0;
+  let swingPitch = 0;
+  let swingPitchV = 0;
+  // The blend from the last view's pose to the new one.
+  let blendT = 1;
+  const blendRel = new THREE.Vector3();
+  const blendQ = new THREE.Quaternion();
+  const toRel = new THREE.Vector3();
+  const toQ = new THREE.Quaternion();
+  let relJump = false;
+  // The fly-by's parked spot, and which side the next one goes.
+  const park = new THREE.Vector3();
+  let parked = false;
+  let parkSide = 1;
+  const lookM = new THREE.Matrix4();
+  const cineQ = new THREE.Quaternion();
+  const spring = (x: number, v: number, target: number, dt: number): [number, number] => {
+    // Under-damped (ζ≈0.6): the overshoot is a few percent, never a wobble.
+    const w = 7;
+    const z = 0.6;
+    const n = Math.max(1, Math.ceil(dt * 120));
+    const h = dt / n;
+    for (let i = 0; i < n; i++) {
+      v += (w * w * (target - x) - 2 * z * w * v) * h;
+      x += v * h;
+    }
+    return [x, v];
+  };
 
   /** Shortest way round to the commanded orbit angle. */
   const toward = (from: number, to: number, k: number) => {
@@ -124,8 +238,20 @@ export function makeCameraRig(): CameraRig {
     update(dt, f, camera) {
       clock += dt;
       if (f.view !== lastView) {
+        // Between two of the following views the camera blends across; into
+        // or out of the cockpit (the hull appears or goes), the fly-by (a
+        // blend would pass through the hull) and the wreck it cuts.
+        const outside = (v: CameraView) => v === 'chase' || v === 'low' || v === 'side';
+        if (outside(f.view) && outside(lastView) && !snap) {
+          blendRel.copy(camera.position).sub(f.position);
+          blendQ.copy(camera.quaternion);
+          blendT = 0;
+          relJump = true;
+        } else {
+          snap = true;
+        }
+        parked = false;
         lastView = f.view;
-        snap = true;
       }
       fwd.set(0, 0, 1).applyQuaternion(f.quaternion);
       up.set(0, 1, 0).applyQuaternion(f.quaternion);
@@ -138,6 +264,14 @@ export function makeCameraRig(): CameraRig {
       prevVFwd = vFwd;
       const norm = f.accelRef > 0 ? THREE.MathUtils.clamp(raw / f.accelRef, -1.5, 1.5) : 0;
       accel += (norm - accel) * (1 - Math.exp(-dt * 5));
+
+      if (snap) {
+        swingYaw = f.angular.y; swingYawV = 0;
+        swingPitch = f.angular.x; swingPitchV = 0;
+      } else {
+        [swingYaw, swingYawV] = spring(swingYaw, swingYawV, f.angular.y, dt);
+        [swingPitch, swingPitchV] = spring(swingPitch, swingPitchV, f.angular.x, dt);
+      }
 
       impulse *= Math.exp(-dt * 2.4);
       // A landing frame (spawn, respawn, view change) starts clean.
@@ -169,7 +303,26 @@ export function makeCameraRig(): CameraRig {
         camera.up.copy(camUp);
         look.copy(eye).addScaledVector(fwd, f.lookAhead).addScaledVector(right, -f.angular.y * f.lookAhead * 0.05);
         camera.lookAt(look);
+      } else if (f.view === 'flyby') {
+        // Parked ahead on the line of flight: the ship comes at the lens and
+        // goes by, then the camera cuts to the next spot ahead.
+        if (snap || !parked || flybyPassed(park, f.position, f.velocity, f.camBack)) {
+          flybyPark(f.position, f.velocity, fwd, right, up, f.camBack, parkSide, park);
+          parkSide = -parkSide;
+          parked = true;
+          camUp.copy(up);
+        } else {
+          camUp.lerp(up, 1 - Math.exp(-dt * 2));
+          if (camUp.lengthSq() < 1e-12) camUp.copy(up);
+          camUp.normalize();
+        }
+        rel.copy(park).sub(f.position);
+        camPos.copy(park);
+        camera.position.copy(camPos);
+        camera.up.copy(camUp);
+        camera.lookAt(f.position);
       } else {
+        const P = PROFILES[f.view === 'low' || f.view === 'side' ? f.view : 'chase'];
         // Rest distance grows with speed; thrust pulls the rig back, braking
         // pushes it in on the tail.
         // A surge (regime change, boost lighting) throws it back for a beat.
@@ -179,9 +332,9 @@ export function makeCameraRig(): CameraRig {
         back += (backTarget - back) * (1 - Math.exp(-dt * 3.5));
         // Turning swings the rig to the outside and lets it fall on a climb.
         const swing = f.camBack * 0.35;
-        offset.copy(fwd).multiplyScalar(-back)
-          .addScaledVector(up, f.camUp - f.angular.x * swing * 0.5)
-          .addScaledVector(right, f.angular.y * swing);
+        offset.copy(fwd).multiplyScalar(-back * P.back)
+          .addScaledVector(up, f.camUp * P.up - swingPitch * swing * 0.5)
+          .addScaledVector(right, f.camBack * P.side + swingYaw * swing);
         // Sideslip: with the nose off the line of flight (assist off, or a
         // hard turn at speed) the rig hangs back along the old line, so the
         // drift is seen. Dimensionless — the slip angle, not the speed —
@@ -203,9 +356,10 @@ export function makeCameraRig(): CameraRig {
           pitchQ.setFromAxisAngle(orbitRight, orbitPitch);
           offset.applyQuaternion(yawQ).applyQuaternion(pitchQ);
         }
-        if (snap) {
+        if (snap || relJump) {
           rel.copy(offset);
-          camUp.copy(up);
+          if (snap) camUp.copy(up);
+          relJump = false;
         } else {
           // Smoothed in the actor's frame: translation is followed exactly
           // (speed reads through the pull-back and the lens, not through
@@ -214,7 +368,7 @@ export function makeCameraRig(): CameraRig {
           const rate = 6 + 5 * Math.min(1, f.speedFrac);
           rel.lerp(offset, 1 - Math.exp(-dt * rate));
           // The camera takes a share of the airframe's bank.
-          rollQ.setFromAxisAngle(fwd, f.bank * 0.35);
+          rollQ.setFromAxisAngle(fwd, f.bank * P.bankShare);
           bankedUp.copy(up).applyQuaternion(rollQ);
           camUp.lerp(bankedUp, 1 - Math.exp(-dt * 5));
           // Antiparallel ups can meet at zero mid-roll; the camera keeps its last good one.
@@ -225,9 +379,32 @@ export function makeCameraRig(): CameraRig {
         camera.position.copy(camPos);
         camera.up.copy(camUp);
         look.copy(f.position)
-          .addScaledVector(fwd, f.lookAhead * (1 - orbiting))
-          .addScaledVector(right, -f.angular.y * f.lookAhead * 0.12 * (1 - orbiting));
+          .addScaledVector(fwd, f.lookAhead * P.look * (1 - orbiting))
+          .addScaledVector(up, f.camUp * P.lift * (1 - orbiting))
+          .addScaledVector(right, -swingYaw * f.lookAhead * 0.12 * (1 - orbiting));
         camera.lookAt(look);
+      }
+
+      // A change of view: from the pose the last one left, across to this one.
+      if (blendT < 1 && !snap && (f.view === 'chase' || f.view === 'low' || f.view === 'side')) {
+        blendT = Math.min(1, blendT + dt / VIEW_BLEND);
+        toRel.copy(camera.position).sub(f.position);
+        toQ.copy(camera.quaternion);
+        blendPose(blendRel, blendQ, toRel, toQ, blendT, toRel, toQ);
+        camera.position.copy(f.position).add(toRel);
+        camera.quaternion.copy(toQ);
+      } else if (snap) {
+        blendT = 1;
+      }
+
+      // The landing's establishing shot, laid over the view.
+      const shot = f.cine;
+      if (shot && shot.weight > 0.001 && f.view !== 'crash') {
+        const w = Math.min(1, shot.weight);
+        lookM.lookAt(shot.position, shot.look, camUp);
+        cineQ.setFromRotationMatrix(lookM);
+        camera.position.lerp(shot.position, easeInOut(w));
+        camera.quaternion.slerp(cineQ, easeInOut(w));
       }
 
       if (amp > 0.002) {
@@ -240,8 +417,10 @@ export function makeCameraRig(): CameraRig {
 
       // The lens opens with speed and boost; a surge punches it wider for
       // a beat (a regime change reads as the drive taking hold).
-      const fovTarget = f.fov + fovOffset() + (f.boost ? 9 : 0) * (reduced ? 0.5 : 1)
-        + 5 * Math.min(1, f.speedFrac) ** 2 + 4 * f.entry + 7 * surgeK * motionK;
+      const viewFov = f.view === 'flyby' ? -14 : f.view === 'low' || f.view === 'side' ? PROFILES[f.view].fov : 0;
+      let fovTarget = f.fov + fovOffset() + viewFov + (f.boost ? 9 : 0) * (reduced ? 0.5 : 1)
+        + 7 * Math.min(1, f.speedFrac) ** 2 + 4 * f.entry + 7 * surgeK * motionK;
+      if (shot && shot.weight > 0.001) fovTarget += (shot.fov - fovTarget) * easeInOut(Math.min(1, shot.weight));
       if (snap || fov === 0) fov = fovTarget;
       fov += (fovTarget - fov) * (1 - Math.exp(-dt * 3.2));
       if (Math.abs(fov - camera.fov) > 0.01) {

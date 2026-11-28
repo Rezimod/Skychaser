@@ -28,6 +28,8 @@ import { LeaderboardPanel } from './LeaderboardPanel';
 import dynamic from 'next/dynamic';
 import { TitleScreen } from './TitleScreen';
 import { PauseMenu } from './PauseMenu';
+import { PhotoMode } from './PhotoMode';
+import { photo } from '@/game/photo-mode';
 import { SettingsPanel } from './SettingsPanel';
 import { ControlsPanel } from './ControlsPanel';
 import { MissionsPanel } from './MissionsPanel';
@@ -217,6 +219,8 @@ export default function GameShell() {
     // deck, which also listens for it, never sees it twice.
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'Escape') return;
+      // Photo mode takes its own Esc (components/play/PhotoMode).
+      if (photo.get().active) return;
       const s = game.get();
       if (s.overlay !== 'none') game.closeOverlay();
       else if (s.state === 'loading') { game.unseam(); setStuck(true); }
@@ -279,6 +283,11 @@ export default function GameShell() {
     void enterFullscreen();
     game.resume();
   };
+  /** From the pause menu: back into play, and photo mode on its first frame. */
+  const photoFromPause = () => {
+    photo.request();
+    game.resume();
+  };
   const inWorld = state !== 'boot' && state !== 'title' && state !== 'exiting';
   const from = playedScene.current;
   const fromSurface = from !== null && from !== 'orbit';
@@ -323,9 +332,10 @@ export default function GameShell() {
       {multiPlaying && state === 'playing' && roomPanel && (
         <ExploreRoomPanel room={room} pilot={pilot} onClose={() => setRoomPanel(false)} />
       )}
+      {inWorld && <PhotoMode playing={state === 'playing'} turned={turned} />}
       {state === 'title' && overlay === 'none' && <TitleScreen onStart={start} onMultiplayer={online ? openLobby : undefined} />}
       {state === 'paused' && overlay === 'none' && (
-        <PauseMenu onResume={resume} mode={mode} onTitle={toTitle} room={mode === 'multi' && room.code ? { code: room.code, count: room.roster.length } : null} />
+        <PauseMenu onResume={resume} onPhoto={photoFromPause} mode={mode} onTitle={toTitle} room={mode === 'multi' && room.code ? { code: room.code, count: room.roster.length } : null} />
       )}
       {overlay === 'lobby' && (
         <MultiplayerLobby room={room} pilot={pilot} onClose={closeLobby}

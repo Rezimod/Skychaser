@@ -115,7 +115,7 @@ describe('settings', () => {
     updateSettings({ sensitivity: 9, fov: 10, invertY: true, volume: 0.4 });
     expect(getSettings()).toMatchObject({ sensitivity: 3, fov: 45, invertY: true, volume: 0.4 });
     const stored = JSON.parse(localStorage.getItem('stellar_explore_settings')!);
-    expect(stored).toEqual({ v: 1, quality: 'auto', sensitivity: 3, invertY: true, fov: 45 });
+    expect(stored).toEqual({ v: 1, quality: 'auto', sensitivity: 3, invertY: true, fov: 45, slowMo: true, cineLanding: true });
     expect(soundVolume()).toBe(0.4);
     resetSettings();
     expect(getSettings()).toEqual(defaultSettings());

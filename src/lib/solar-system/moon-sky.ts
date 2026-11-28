@@ -17,6 +17,8 @@ import * as THREE from 'three';
 import { EclipticGeoMoon, Libration, SiderealTime, SunPosition } from 'astronomy-engine';
 import { BRIGHT_STARS } from '@/lib/sky/stars';
 import { softSpriteTexture } from '@/lib/solar-system/soft-sprite';
+import { makeSpaceSky, skyDetail, type SpaceSkyHandle } from '@/lib/solar-system/space-sky';
+import { currentQuality } from '@/game/quality';
 
 /** Selenographic place of the base, degrees: the south polar region, on the Earth-facing side. */
 export const BASE_SITE = { lat: -76, lon: 0 };
@@ -124,6 +126,45 @@ const EQ_TO_GAL = new THREE.Matrix3().set(
   -0.867666149, -0.1980763734, 0.4559837762,
 );
 
+/** The painted deep sky's frame (space-sky-paint: the galactic plane at
+ *  y = 0, the centre toward +x) turned into the scene for this date. */
+export function galacticBasis(frame: SkyFrame, out = new THREE.Matrix4()): THREE.Matrix4 {
+  const back = EQ_TO_GAL.clone().transpose();
+  // The painter's y is galactic north and its z galactic −y: a proper
+  // rotation (a mirror would turn the sphere inside out for culling).
+  const axis = (gx: number, gy: number, gz: number) => {
+    const eq = new THREE.Vector3(gx, gy, gz).applyMatrix3(back);
+    return frame.fromEcliptic(...eqToEcl(eq.x, eq.y, eq.z), new THREE.Vector3()).normalize();
+  };
+  return out.makeBasis(axis(1, 0, 0), axis(0, 0, 1), axis(0, -1, 0));
+}
+
+/** Earth from the Moon, from `balanced` up: the night side's city lights,
+ *  the sun's glint off the sea and a warm band at the terminator. The sun
+ *  is given in view space (uSunView), as the rim shader has it. */
+function dressEarth(mat: THREE.MeshStandardMaterial, night: { value: THREE.Texture | null }, sunView: { value: THREE.Vector3 }) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = night;
+    shader.uniforms.uSunView = sunView;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uNight;\nuniform vec3 uSunView;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float eMu = dot(normal, uSunView);
+        #ifdef USE_MAP
+          totalEmissiveRadiance += texture2D(uNight, vMapUv).rgb * vec3(1.0, 0.8, 0.55) * smoothstep(0.08, -0.18, eMu) * 0.9;
+        #endif
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.45, 0.2) * smoothstep(-0.18, 0.0, eMu) * (1.0 - smoothstep(0.0, 0.25, eMu)) * 0.5;`)
+      .replace('#include <opaque_fragment>', `{
+          vec3 a = diffuseColor.rgb;
+          float water = smoothstep(0.01, 0.05, a.b - a.r) * (1.0 - smoothstep(0.08, 0.2, dot(a, vec3(0.3, 0.55, 0.15))));
+          float nh = max(dot(normal, normalize(uSunView + normalize(vViewPosition))), 0.0);
+          outgoingLight += vec3(1.0, 0.92, 0.78) * (pow(nh, 700.0) * 2.5 + pow(nh, 120.0) * 0.12) * water * smoothstep(0.0, 0.2, dot(normal, uSunView));
+        }
+        #include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => 'moon-sky-earth';
+}
+
 const StarShader = {
   uniforms: { uFade: { value: 1 }, uPx: { value: 1 } },
   vertexShader: `attribute float size; attribute vec3 color; uniform float uFade; uniform float uPx; varying vec3 vC;
@@ -202,7 +243,8 @@ export interface MoonSkyHandle {
   dispose: () => void;
 }
 
-export function makeMoonSky(sunDir: THREE.Vector3, stars: { faint: number; band: number }, date = new Date()): MoonSkyHandle {
+/** `rich` (balanced and up): the painted deep sky behind the stars, and Earth's night lights and sea glint. */
+export function makeMoonSky(sunDir: THREE.Vector3, stars: { faint: number; band: number }, date = new Date(), rich = false): MoonSkyHandle {
   const group = new THREE.Group();
   group.name = 'moon-sky';
   let frame = skyFrame(date);
@@ -238,6 +280,22 @@ export function makeMoonSky(sunDir: THREE.Vector3, stars: { faint: number; band:
   earth.add(new THREE.Mesh(atmoGeom, atmoMat));
   let cancelled = false;
   const loader = new THREE.TextureLoader();
+  const night = { value: null as THREE.Texture | null };
+  let deep: SpaceSkyHandle | null = null;
+  if (rich) {
+    dressEarth(earthMat, night, atmoMat.uniforms.uSun);
+    // A black night map until the real one is in: the shader never changes.
+    loader.load('/solar-system/planets/earth-night.jpg', (tex) => {
+      if (cancelled) { tex.dispose(); return; }
+      tex.colorSpace = THREE.SRGBColorSpace;
+      night.value = tex;
+    });
+    // The Milky Way's glow and dust, and the nebulae, at their true places.
+    deep = makeSpaceSky([1024, 512], 0.14, skyDetail(currentQuality().level));
+    galacticBasis(frame, deep.mesh.matrix);
+    deep.mesh.matrixAutoUpdate = false;
+    group.add(deep.mesh);
+  }
   loader.load('/solar-system/planets/earth-1k.jpg', (tex) => {
     if (cancelled) { tex.dispose(); return; }
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -271,6 +329,7 @@ export function makeMoonSky(sunDir: THREE.Vector3, stars: { faint: number; band:
       const want = Math.max(0.12, 1 - sunIn * 0.85 - earthIn * 0.35);
       fade += (want - fade) * (1 - Math.exp(-dt * 3));
       starMat.uniforms.uFade.value = fade;
+      deep?.setFade(fade);
       starMat.uniforms.uPx.value = pixelRatio;
       atmoMat.uniforms.uSun.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
       clouds.rotation.y += dt * 0.0006;
@@ -291,7 +350,8 @@ export function makeMoonSky(sunDir: THREE.Vector3, stars: { faint: number; band:
       points.geometry.dispose(); starMat.dispose();
       sunSprite.material.dispose(); sunHalo.material.dispose();
       earthGeom.dispose(); cloudGeom.dispose(); atmoGeom.dispose();
-      earthMat.map?.dispose(); cloudMat.map?.dispose();
+      earthMat.map?.dispose(); cloudMat.map?.dispose(); night.value?.dispose();
+      deep?.dispose();
       earthMat.dispose(); cloudMat.dispose(); atmoMat.dispose();
     },
   };

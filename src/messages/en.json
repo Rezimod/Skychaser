@@ -1426,7 +1426,7 @@
         "r17": "Aliens — some greet you and leave gifts, some attack: shoot the hostiles, fly through the green crystals to repair",
         "r6": "1 / 2 / 3 — cruise, fast, ultra · or the gear key on the deck",
         "r7": "T — next target · G — hold to align",
-        "r8": "F — wings · C — cockpit · Esc — pause",
+        "r8": "F — wings · C — camera: chase, cockpit, low, side, fly-by · Esc — pause",
         "t1": "Left stick — thrust and turn; release to coast · flick it twice to one side to dodge",
         "t16": "Fire key — shoot raiders, drones, mines and wrecks; green crystals repair the ship",
         "t2": "Right of the screen — drag anywhere to look and steer, like a mouse",
@@ -1452,7 +1452,9 @@
         "r16": "+ / − or [ ] — pull the camera in and out · wheel does the same",
         "t15": "Near a planet or moon, tap Land and the ship lands itself — fly into the ground and it blows up",
         "r18": "B — next weapon (Shift+B back): pulse cannon; homing missiles — hold a hostile ahead until it locks; plasma — hold Space to charge, let go to fire",
-        "t17": "Weapon key, above the fire key — pulse cannon, homing missiles, plasma (hold fire to charge, let go to shoot)"
+        "t17": "Weapon key, above the fire key — pulse cannon, homing missiles, plasma (hold fire to charge, let go to shoot)",
+        "r19": "P — photo mode: the game holds still; drag to look around the ship, wheel to zoom, Capture saves a picture",
+        "t18": "Camera key, top right — chase, cockpit, low, side, fly-by · the photo key under it — photo mode"
       },
       "dockedAt": "Docked at {body} — push forward to leave",
       "supplying": "Taking on fuel and stores",
@@ -1574,7 +1576,16 @@
           "descriptors": "Ice giant · Fastest winds · Floating station",
           "temp": "−201 °C"
         }
-      }
+      },
+      "views": {
+        "chase": "Chase",
+        "cockpit": "Cockpit",
+        "low": "Low chase",
+        "side": "Side tracking",
+        "flyby": "Fly-by"
+      },
+      "viewNext": "Next camera",
+      "photo": "Photo mode"
     },
     "moon": {
       "place": "Stellar Base · Moon",
@@ -2013,7 +2024,8 @@
       },
       "descend": "Down",
       "landAtBase": "Land at base",
-      "goBase": "Back to base"
+      "goBase": "Back to base",
+      "photo": "Photo mode"
     },
     "loading": {
       "title": "Opening the solar system",
@@ -2671,9 +2683,11 @@
         "interact": "The amber key — tap to use, hold to work",
         "view": "Camera — top right: shoulder, helmet, wide",
         "map": "The objective card — tap it for the expedition log",
-        "gears": "The gear key — the rover's speed"
+        "gears": "The gear key — the rover's speed",
+        "photo": "Photo — top right: the game holds still, drag to look, pinch to zoom"
       },
-      "lampOn": "Headlamp on"
+      "lampOn": "Headlamp on",
+      "photo": "photo mode: the game holds still, the camera is yours"
     },
     "build": {
       "title": "Build",
@@ -4729,7 +4743,10 @@
       "en": "English",
       "ka": "ქართული",
       "reset": "Reset to defaults",
-      "qualityGoverned": "Lowered to {level} to hold the frame rate. Pick a preset to keep your own."
+      "qualityGoverned": "Lowered to {level} to hold the frame rate. Pick a preset to keep your own.",
+      "slowMo": "Slow-motion moments",
+      "slowMoNote": "Big kills, a boss going down and near misses slow time for a moment. Never in a multiplayer room.",
+      "cineLanding": "Cinematic landing camera"
     },
     "controlsPanel": {
       "surface": "On the surface",
@@ -4977,6 +4994,34 @@
       "title": "Something in the game broke",
       "body": "The world could not carry on. Start again from orbit, or go back to the title.",
       "retry": "Start again from orbit"
+    },
+    "photoMode": "Photo mode",
+    "photo": {
+      "title": "Photo mode",
+      "hint": "Drag to orbit · wheel to zoom · W A S D Q E to move · P or Esc to leave",
+      "hintTouch": "Drag to orbit · pinch to zoom · two fingers to move",
+      "fov": "Field of view",
+      "roll": "Roll",
+      "filter": "Look",
+      "filters": {
+        "natural": "Natural",
+        "golden": "Golden",
+        "noir": "Noir",
+        "vivid": "Vivid",
+        "dream": "Dream",
+        "retro": "Retro"
+      },
+      "exposure": "Exposure",
+      "focus": "Focus",
+      "aperture": "Depth of field",
+      "capture": "Capture",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "failed": "Could not save the picture",
+      "reset": "Reset view",
+      "hidePanel": "Hide the panel",
+      "showPanel": "Show the panel",
+      "exit": "Leave photo mode"
     }
   },
   "exploreSite": {

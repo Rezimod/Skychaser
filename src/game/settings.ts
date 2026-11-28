@@ -15,6 +15,10 @@ export interface GameSettings {
   fov: number;
   /** Master volume, 0..1. Kept with the sound switch so the synths read one number. */
   volume: number;
+  /** Slow-motion moments in flight: big kills, a boss, near misses. Never in a room. */
+  slowMo: boolean;
+  /** The automatic landing cuts between camera angles (the landing itself is the same). */
+  cineLanding: boolean;
 }
 
 const KEY = 'stellar_explore_settings';
@@ -31,7 +35,7 @@ const clamp = (v: unknown, [lo, hi]: [number, number], fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback;
 
 export function defaultSettings(touch = false): GameSettings {
-  return { quality: 'auto', sensitivity: 1, invertY: false, fov: touch ? DEFAULT_FOV_TOUCH : DEFAULT_FOV, volume: 1 };
+  return { quality: 'auto', sensitivity: 1, invertY: false, fov: touch ? DEFAULT_FOV_TOUCH : DEFAULT_FOV, volume: 1, slowMo: true, cineLanding: true };
 }
 
 function read(): GameSettings {
@@ -48,6 +52,8 @@ function read(): GameSettings {
       invertY: v.invertY === true,
       fov: clamp(v.fov, FOV_RANGE, d.fov),
       volume: soundVolume(),
+      slowMo: v.slowMo !== false,
+      cineLanding: v.cineLanding !== false,
     };
   } catch {
     return d;

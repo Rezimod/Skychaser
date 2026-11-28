@@ -14,10 +14,13 @@ import { compileFor, releaseCompilePolls, settleWithin, skipShaderChecks, upload
 import { makeSlicer } from '@/game/slice';
 import { makeLoopGuard } from '@/game/gpu-recovery';
 import { serviceStill } from '@/game/frame-tap';
+import { photo, type PhotoHost } from '@/game/photo-mode';
 import { projectSunDirection, type SunScreen } from '@/lib/solar-system/post-flare';
 import { getSettings } from '@/game/settings';
 import { softSpriteTexture } from '@/lib/solar-system/soft-sprite';
 import { currentQuality, onQualityChange, pixelRatioFor, stepQualityDown, type QualityProfile } from '@/game/quality';
+import { installLookHook, registerLook, type LookScene } from '@/lib/solar-system/post-look';
+import { QA_HOOKS } from '@/game/qa';
 
 /** Seconds since the last frame, at most a tenth. 0 when no time has passed:
  *  a coarse clock (a privacy-hardened browser rounds performance.now to a
@@ -35,6 +38,8 @@ export interface SurfaceHostOptions {
   far: number;
   /** The GPU took the context away; the owner should rebuild the scene. */
   onContextLost?: () => void;
+  /** Which look the post chain gives this world (post-look.ts). */
+  look?: LookScene;
 }
 
 export interface SurfaceHost {
@@ -63,6 +68,8 @@ export interface SurfaceHost {
   /** Draw through the post chain, inside the frame accounting. */
   render: (dt: number) => void;
   setPaused: (on: boolean) => void;
+  /** What photo mode walks around (the cosmonaut), and how far off it frames it, metres. Null: a spot ahead of the camera. */
+  setPhotoSubject: (subject: (() => THREE.Vector3 | null) | null, scale?: number) => void;
   /** Development: draw calls per scene layer. */
   probe: (within?: string) => Record<string, number>;
   /** Stop, unhook, remove the canvas; `release` runs once the compile has settled, before the renderer goes. */
@@ -144,7 +151,9 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
   const shadowU = new THREE.Vector3();
   const shadowV = new THREE.Vector3();
 
-  const post = makeMoonPost(renderer, scene, camera, quality);
+  const post = makeMoonPost(renderer, scene, camera, quality, opts.look ?? 'world');
+  const unregisterLook = registerLook(post);
+  if (QA_HOOKS) installLookHook();
   // The Sun the post chain flares from is this light: its direction is the
   // sprite's in every sky, and at infinity a direction is all the flare
   // needs. Its strength follows the light's own — Earth's key light is the
@@ -157,6 +166,7 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
     sunDir.normalize();
     projectSunDirection(sunDir, camera, sunScreen);
     const strength = THREE.MathUtils.clamp(sun.intensity / Math.max(1e-3, opts.sun.intensity), 0, 1);
+    post.setSunLight(sunDir.y, strength);
     post.setSun(sunScreen.x, sunScreen.y, sunScreen.visible, sunScreen.edge * strength);
   };
   const pinned = process.env.NODE_ENV !== 'production' && new URLSearchParams(window.location.search).has('fixedpx');
@@ -231,7 +241,9 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
     perf.begin(now);
     rendered = false;
     try {
-      frameFn(dt);
+      // Photo mode: the scene holds still and only the camera moves.
+      if (photo.frame(photoHost)) host.render(dt);
+      else frameFn(dt);
       guard.ok();
     } catch (e) {
       guard.fail(e);
@@ -274,6 +286,25 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
   let compiling: Promise<unknown> = Promise.resolve();
   let compileSettled = true;
   const extras: { scene: THREE.Scene; camera: THREE.Camera }[] = [];
+  let photoSubject: (() => THREE.Vector3 | null) | null = null;
+  let photoScale = 3;
+  const photoAhead = new THREE.Vector3();
+  const photoHost: PhotoHost = {
+    kind: 'surface',
+    camera,
+    canvas: renderer.domElement,
+    post,
+    available: () => ready && !paused && docVisible && !contextLost && !disposed && !!frameFn,
+    subject: () => {
+      const s = photoSubject?.();
+      if (s) return s;
+      camera.getWorldDirection(photoAhead);
+      return photoAhead.multiplyScalar(photoScale * 2).add(camera.position);
+    },
+    scale: () => photoScale,
+    freeze: () => { /* the loop above draws without the scene's step while photo mode has it */ },
+  };
+  const unregisterPhoto = photo.register(photoHost);
   const host: SurfaceHost = {
     renderer, scene, camera, sun, lightPool, post, perf, mount, quality, lite,
     get ready() { return ready; },
@@ -342,9 +373,15 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
       if (on && raf) { cancelAnimationFrame(raf); raf = 0; }
       if (!on) resume();
     },
+    setPhotoSubject(subject, scale = 3) {
+      photoSubject = subject;
+      photoScale = scale;
+    },
     probe: (within) => probeCalls(renderer, post.scene(), () => post.render(0), within),
     dispose(release) {
+      unregisterPhoto();
       disposed = true;
+      unregisterLook();
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       perf.dispose();

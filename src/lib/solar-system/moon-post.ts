@@ -9,10 +9,13 @@
 // anti-aliasing has to live: MSAA samples on the target, by preset. Bloom is
 // a blur, so it runs at half resolution and can be dropped altogether.
 //
-// The whole chain: Render → god rays (HDR) → Bloom → lens flare (HDR) →
-// Output (tone map) → grade (LDR) → Film. The three Sun-and-grade passes
-// come from post-flare.ts, shared with flight, and each preset switches
-// them on or off; off, they are skipped by the composer and cost nothing.
+// The whole chain: Render → AO (HDR, `high` up) → [depth of field] → god
+// rays (HDR) → Bloom → lens flare (HDR) → Output (tone map) → grade (LDR,
+// with the lens) → Film. The three Sun-and-grade passes come from
+// post-flare.ts, shared with flight, the depth passes from post-scene.ts,
+// and each preset switches them on or off; off, they are skipped by the
+// composer and cost nothing. The look (post-look.ts) picks the tone curve
+// and the grade for the world and where its Sun stands.
 //
 // Under a sky that reaches orbit, the Render step is three draws into the
 // one target (`setLayers`): the sky layer through its own camera, the planet
@@ -28,19 +31,14 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { bloomFor, makeGodRaysPass, makeGradePass, makeLensFlarePass } from '@/lib/solar-system/post-flare';
-import type { QualityLevel } from '@/game/quality';
+import type { QualityProfile } from '@/game/quality';
+import { DOF_DEFAULT, makeLookControl, mergeDof, toneMappingOf, type DofSettings, type LookScene } from '@/lib/solar-system/post-look';
+import { AOPass, makeDof, syncDepthTextures } from '@/lib/solar-system/post-scene';
+import type { LookApi } from '@/lib/solar-system/post-processing';
 
 /** What the post chain takes from a quality preset. */
-export interface PostQuality {
-  level: QualityLevel;
-  bloom: boolean;
-  bloomScale: number;
-  msaa: number;
-  lite: boolean;
-  flare: boolean;
-  godRays: boolean;
-  grade: boolean;
-}
+export type PostQuality = Pick<QualityProfile,
+  'level' | 'bloom' | 'bloomScale' | 'msaa' | 'lite' | 'flare' | 'godRays' | 'grade' | 'ao' | 'lensFx' | 'chroma' | 'sharpen'>;
 
 /** The two extra draws under the surface scene: its sky, then the planet. */
 export interface PostLayers {
@@ -98,7 +96,11 @@ class SurfaceRenderPass extends Pass {
   }
 }
 
-export interface MoonPostHandle {
+export interface MoonPostHandle extends LookApi {
+  /** Which look the world takes (post-look.ts). */
+  setLookScene: (scene: LookScene) => void;
+  /** The key light's height (sin of its altitude) and its strength against the full Sun. */
+  setSunLight: (elevation: number, light: number) => void;
   render: (dt: number) => void;
   setSize: (w: number, h: number) => void;
   /** 0 chase camera, 1 inside the helmet. */
@@ -132,11 +134,12 @@ const FilmShader = {
     uGrain: { value: 0.045 },
     uBack: { value: 0 },
     uBlack: { value: 0 },
+    uVignette: { value: 0.14 },
   },
   vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform float uTime; uniform float uHelmet; uniform float uGrain;
-    uniform float uBack; uniform float uBlack;
+    uniform float uBack; uniform float uBlack; uniform float uVignette;
     varying vec2 vUv;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uTime) * 43758.5453); }
     void main() {
@@ -168,13 +171,13 @@ const FilmShader = {
         col *= 1.0 - uBack * 0.04 * (0.5 + 0.5 * sin(vUv.y * 900.0));
       }
       float vig = 1.0 - smoothstep(0.35, 1.05, sqrt(r2) * (1.15 + uHelmet * 0.55 + uBack * 0.25));
-      col *= mix(0.86 - uBack * 0.2, 1.0, vig);
+      col *= mix(1.0 - uVignette - uBack * 0.2, 1.0, vig);
       col *= 1.0 - uBlack;
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
 
-export function makeMoonPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, quality: PostQuality): MoonPostHandle {
+export function makeMoonPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, quality: PostQuality, lookScene: LookScene = 'world'): MoonPostHandle {
   const size = renderer.getSize(new THREE.Vector2());
   const pr = renderer.getPixelRatio();
   // `ultra` asks for 8 samples; the context may not have them, and three
@@ -185,20 +188,31 @@ export function makeMoonPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   let q = quality;
   let bl = bloomFor(q.level, 'surface');
   const renderPass = new SurfaceRenderPass(scene, camera);
+  const persp = camera as THREE.PerspectiveCamera;
+  const ao = new AOPass(persp, q.ao || 0.5);
+  ao.enabled = q.ao > 0;
   const godRays = makeGodRaysPass(q.level, q.godRays);
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x * q.bloomScale, size.y * q.bloomScale), bl.strength, bl.radius, bl.threshold);
   bloom.enabled = q.bloom;
   const flare = makeLensFlarePass(q.level, q.flare);
   const grade = makeGradePass(q.grade);
+  grade.setBloomSource(bloom.renderTargetsVertical[3].texture, bloom.renderTargetsHorizontal[0].texture);
+  // The film pass draws the grain and the vignette here.
+  const look = makeLookControl(grade, lookScene, q, true);
+  look.setBloom(q.bloom);
   const film = new ShaderPass(FilmShader);
   const output = new OutputPass();
   composer.addPass(renderPass);
+  composer.addPass(ao);
   composer.addPass(godRays.pass);
   composer.addPass(bloom);
   composer.addPass(flare.pass);
   composer.addPass(output);
   composer.addPass(grade.pass);
   composer.addPass(film);
+  syncDepthTextures(composer, q.ao > 0);
+  const dof = makeDof(composer, scene, persp, 2);
+  let dofState: DofSettings = { ...DOF_DEFAULT };
   let time = 0;
   let helmet = 0;
   let helmetTarget = 0;
@@ -214,13 +228,22 @@ export function makeMoonPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     render(dt) {
       time += dt;
       helmet += (helmetTarget - helmet) * (1 - Math.exp(-dt * 6));
+      const l = look.update();
       film.uniforms.uTime.value = time % 100;
       film.uniforms.uHelmet.value = helmet;
-      film.uniforms.uGrain.value = q.lite ? 0.03 : 0.045;
+      // The film's grain and vignette as they always were, unless the look says otherwise.
+      const over = look.override;
+      film.uniforms.uGrain.value = over?.grain ?? (q.lite ? 0.03 : 0.045);
+      film.uniforms.uVignette.value = over?.vignette !== undefined ? over.vignette * 0.4 : 0.14;
       film.uniforms.uBack.value = back;
       bloom.strength = bl.strength + back * 0.3;
       bloom.threshold = bl.threshold - back * 0.05;
+      const tm = toneMappingOf(l.tone);
+      if (renderer.toneMapping !== tm) renderer.toneMapping = tm;
+      const exposure = renderer.toneMappingExposure;
+      renderer.toneMappingExposure = exposure * Math.pow(2, l.ev);
       composer.render(dt);
+      renderer.toneMappingExposure = exposure;
     },
     setSun(x, y, visible, strength) {
       godRays.setSun(x, y, visible, strength);
@@ -228,7 +251,7 @@ export function makeMoonPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     },
     setSize,
     setHelmet(k) { helmetTarget = k; },
-    setScene(next) { renderPass.scene = next; },
+    setScene(next) { renderPass.scene = next; dof.setScene(next); },
     setLayers(layers) { renderPass.layers = layers; },
     scene: () => renderPass.scene,
     setBackrooms(k) { back = k; },
@@ -244,6 +267,11 @@ export function makeMoonPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       flare.setEnabled(q.flare);
       flare.setQuality(q.level);
       grade.setEnabled(q.grade);
+      ao.enabled = q.ao > 0;
+      if (q.ao > 0) ao.setScale(q.ao);
+      look.setQuality(q);
+      look.setBloom(q.bloom);
+      syncDepthTextures(composer, q.ao > 0);
       // The targets keep their sample count from creation: drop them and
       // they come back at the new one on the next frame.
       for (const rt of [composer.renderTarget1, composer.renderTarget2]) {
@@ -251,8 +279,19 @@ export function makeMoonPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
         rt.dispose();
       }
     },
+    setLookScene(s) { look.setScene(s); },
+    setSunLight(elevation, light) { look.setSun(elevation, light); },
+    setLook(over) { look.setOverride(over); },
+    setDof(req) {
+      dofState = req === null ? { ...DOF_DEFAULT } : mergeDof(dofState, req);
+      dof.apply(dofState);
+    },
+    look: () => look.update(),
+    dof: () => dofState,
     dispose() {
-      renderPass.dispose(); godRays.dispose(); bloom.dispose(); flare.dispose(); grade.dispose(); film.dispose(); output.dispose(); composer.dispose();
+      renderPass.dispose(); ao.dispose(); dof.dispose(); godRays.dispose(); bloom.dispose(); flare.dispose(); grade.dispose(); film.dispose(); output.dispose();
+      syncDepthTextures(composer, false);
+      composer.dispose();
     },
   };
 }

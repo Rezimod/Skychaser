@@ -19,6 +19,7 @@
 // three's own vWorldPosition.
 
 import * as THREE from 'three';
+import { currentQuality } from '@/game/quality';
 
 export const FAR_START = 11000;
 export const FAR_END = 29000;
@@ -61,19 +62,39 @@ const FOG = `
     vec3 eRay = vEarthPos - cameraPosition;
     float eDist = length( eRay );
     vec3 eDir = eRay / max( eDist, 1e-3 );
-    float eThin = 0.3 + 0.7 * exp( -max( 0.0, vEarthPos.y - uHazeBase ) / 1500.0 );
+    #ifdef HAZE_RICH
+      // The air's density averaged along the whole ray, not read at its far
+      // end: looking down from a hill the valley's haze lies in the valley,
+      // and the ridges above it stand out clear.
+      float eA = max( 0.0, cameraPosition.y - uHazeBase ) / 1500.0;
+      float eB = max( 0.0, vEarthPos.y - uHazeBase ) / 1500.0;
+      float eDh = eB - eA;
+      float eAvg = abs( eDh ) > 1e-3 ? ( exp( -eA ) - exp( -eB ) ) / eDh : exp( -eA );
+      float eThin = 0.3 + 0.7 * eAvg;
+    #else
+      float eThin = 0.3 + 0.7 * exp( -max( 0.0, vEarthPos.y - uHazeBase ) / 1500.0 );
+    #endif
     float eT = exp( -eDist * uHazeBeta * uHazeLift * eThin );
-    float eSun = pow( max( dot( eDir, uHazeSunDir ), 0.0 ), 7.0 );
+    float eCos = max( dot( eDir, uHazeSunDir ), 0.0 );
+    float eSun = pow( eCos, 7.0 );
     vec3 eAir = mix( uHazeColor, uHazeSunColor, eSun );
+    #ifdef HAZE_RICH
+      // The bright forward lobe round a low sun: the golden glow a long
+      // lens finds in the haze toward it.
+      eAir += uHazeSunColor * pow( eCos, 48.0 ) * 0.45 * smoothstep( 0.45, 0.05, uHazeSunDir.y );
+    #endif
     gl_FragColor.rgb = gl_FragColor.rgb * eT + eAir * ( 1.0 - eT );
   }
 `;
 
 /** Patch a shader (from onBeforeCompile) with the air, and optionally the fold. */
+/** The richer air (the ray's mean density, the glow round a low sun): `balanced` and up. */
+export const hazeRich = () => !currentQuality().lite;
+
 export function injectHaze(shader: THREE.WebGLProgramParametersWithUniforms, far = false) {
   Object.assign(shader.uniforms, haze);
   shader.vertexShader = (far ? '#define EARTH_FAR\n' : '') + VERT_HEAD + shader.vertexShader.replace('#include <project_vertex>', PROJECT);
-  shader.fragmentShader = FRAG_HEAD + shader.fragmentShader.replace('#include <fog_fragment>', FOG);
+  shader.fragmentShader = (hazeRich() ? '#define HAZE_RICH\n' : '') + FRAG_HEAD + shader.fragmentShader.replace('#include <fog_fragment>', FOG);
 }
 
 /** Give a material the air. `key` must name everything else its onBeforeCompile does. */
@@ -82,6 +103,6 @@ export function withHaze<M extends THREE.Material>(material: M, key: string, far
     injectHaze(shader, far);
     extra?.(shader);
   };
-  material.customProgramCacheKey = () => `earth-haze|${far ? 'far' : 'near'}|${key}`;
+  material.customProgramCacheKey = () => `earth-haze|${far ? 'far' : 'near'}|${hazeRich() ? 'rich' : 'lite'}|${key}`;
   return material;
 }

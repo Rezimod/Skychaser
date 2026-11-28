@@ -3628,3 +3628,23 @@
 }
 .moon-surface[data-phase='surface'][data-far='true'] .moon-hud__gobase { display: inline-flex; }
 .moon-surface[data-immersive='true'] .moon-hud__basekey { display: none !important; }
+
+/* The camera keys under the menu, and the name of a new view for a moment. */
+.flight-hud__view-name {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, 6px);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(6, 10, 22, 0.55);
+  color: #e8ecf6;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.flight-hud__view-name[data-show] { opacity: 1; transform: translate(-50%, 0); }
+.flight-hud__view-name:empty { display: none; }
