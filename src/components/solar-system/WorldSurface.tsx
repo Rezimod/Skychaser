@@ -323,6 +323,8 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
           if (landThrRef.current) landThrRef.current.style.height = `${Math.round(l.throttle * 100)}%`;
           show(assistRef.current, l.assist);
           show(plaqueRef.current, tel.phase === 'touchdown');
+          // A take-off in the arrival's first seconds: its welcome goes with the crew.
+          show(bannerRef.current, false);
           if (tel.phase === 'touchdown') {
             text(plaqueGradeRef.current, tt(`grades.${tel.grade || 'good'}`));
             text(plaqueSpeedRef.current, tt('landing.touchdown', { n: l.touchdown.toFixed(2) }));
