@@ -381,7 +381,7 @@ function makeEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget
 export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions = {}): Promise<MoonSurfaceHandle> {
   const isMobile = window.matchMedia('(max-width: 768px)').matches;
   // One hard sun; the host owns it, its shadow box and the light pool.
-  const host = makeSurfaceHost(mount, { clearColor: 0x000000, exposure: 1.08, sun: { color: 0xfff8ee, intensity: 3.6 }, near: 0.05, far: 4000, onContextLost: opts.onContextLost });
+  const host = makeSurfaceHost(mount, { clearColor: 0x000000, exposure: 1.08, sun: { color: 0xfff8ee, intensity: 3.6 }, near: 0.05, far: 4000, onContextLost: opts.onContextLost, look: 'moon' });
   const { renderer, scene, camera, lightPool, post, perf, lite, quality } = host;
   // Between steps the frame goes back to the browser; a build abandoned
   // there lets go of the context and of what it had made so far.

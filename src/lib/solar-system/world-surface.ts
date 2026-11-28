@@ -26,6 +26,7 @@ import { makeLander, type LanderTelemetry } from '@/lib/solar-system/moon-lander
 import type { ShipKind } from '@/lib/solar-system/ship-mesh';
 import type { PerfSample } from '@/lib/solar-system/moon-perf';
 import { makeSurfaceHost } from '@/lib/solar-system/surface-host';
+import { lookSceneForWorld } from '@/lib/solar-system/post-look';
 import { onQualityChange } from '@/game/quality';
 import { makeKit } from '@/lib/solar-system/moon-kit';
 import { makeCameraRig, type ChaseTarget, type ChaseTuning } from '@/lib/solar-system/moon-camera';
@@ -246,6 +247,7 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
   const host = makeSurfaceHost(mount, {
     clearColor: profile.sky.fog, exposure: 1.05, sun: { color: profile.sun.color, intensity: profile.sun.intensity },
     near: isEarth ? 0.1 : 0.05, far: isEarth ? 30000 : 4000, onContextLost: opts.onContextLost,
+    look: lookSceneForWorld(profile.id),
   });
   const { renderer, scene, camera, sun, lightPool, post, perf, lite, quality } = host;
   // Between steps the frame goes back to the browser; a build abandoned

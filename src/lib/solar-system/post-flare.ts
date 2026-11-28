@@ -426,7 +426,15 @@ export class LensFlarePass extends SunPass {
 /** The grade, applied after the tone map on display-ready values: exposure
  *  and contrast, lift / gamma / gain, a split tone that cools the shadows
  *  and warms the highlights, and saturation. The defaults are the reference
- *  frames: clean whites, blue-black shadows, a warm Sun. */
+ *  frames: clean whites, blue-black shadows, a warm Sun.
+ *
+ *  The lens rides in the same pass, each part behind a define so a preset
+ *  without it compiles the bare grade (one tap, as before): colour fringing
+ *  toward the corners (CHROMA, two more taps), a light unsharp mask
+ *  (SHARPEN, four), dirt on the glass lit by bloom's widest mip and an
+ *  anamorphic streak from its narrowest horizontal blur (LENS, STREAK —
+ *  taps of textures an eighth the size of the frame), a cos⁴ vignette
+ *  and fine grain. */
 export const GradeShader = {
   name: 'ColourGrade',
   uniforms: {
@@ -440,44 +448,254 @@ export const GradeShader = {
     uShadowTint: { value: new THREE.Vector3(-0.05, 0.02, 0.08) },
     uHighlightTint: { value: new THREE.Vector3(0.06, 0.02, -0.04) },
     uSplit: { value: 0.5 },
+    uTexel: { value: new THREE.Vector2(1, 1) },
+    uAspect: { value: 1 },
+    uTime: { value: 0 },
+    uChroma: { value: 0 },
+    uSharpen: { value: 0 },
+    uDirt: { value: 0 },
+    uStreak: { value: 0 },
+    uVignette: { value: 0 },
+    uGrain: { value: 0 },
+    tDirt: { value: null as THREE.Texture | null },
+    tBloomWide: { value: null as THREE.Texture | null },
+    tBloomStreak: { value: null as THREE.Texture | null },
   },
   vertexShader: VERTEX,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse; uniform float uExposure; uniform float uContrast; uniform float uSaturation;
     uniform vec3 uLift; uniform vec3 uGamma; uniform vec3 uGain; uniform vec3 uShadowTint; uniform vec3 uHighlightTint;
     uniform float uSplit;
+    uniform vec2 uTexel; uniform float uAspect; uniform float uTime;
+    uniform float uChroma; uniform float uSharpen; uniform float uDirt; uniform float uStreak; uniform float uVignette; uniform float uGrain;
+    uniform sampler2D tDirt; uniform sampler2D tBloomWide; uniform sampler2D tBloomStreak;
     varying vec2 vUv;
     void main() {
-      vec3 c = texture2D(tDiffuse, vUv).rgb * uExposure;
+      vec2 cc = vUv - 0.5;
+      #ifdef CHROMA
+        // Red out, blue in, by the square of the distance from the centre.
+        vec2 off = cc * dot(cc, cc) * uChroma;
+        vec3 src = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      #else
+        vec3 src = texture2D(tDiffuse, vUv).rgb;
+      #endif
+      #ifdef SHARPEN
+        vec3 ring = texture2D(tDiffuse, vUv + vec2(uTexel.x, 0.0)).rgb + texture2D(tDiffuse, vUv - vec2(uTexel.x, 0.0)).rgb
+                  + texture2D(tDiffuse, vUv + vec2(0.0, uTexel.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.0, uTexel.y)).rgb;
+        src = max(src + (src - ring * 0.25) * uSharpen, 0.0);
+      #endif
+      #ifdef LENS
+        // The bright sources light the dirt on the glass wherever their glow reaches.
+        vec2 duv = cc * vec2(uAspect, 1.0) * 0.55 + 0.5;
+        vec3 lens = texture2D(tBloomWide, vUv).rgb * texture2D(tDirt, duv).rgb * uDirt;
+        #ifdef STREAK
+          // A long, thin, cool line through each: bloom's first horizontal
+          // blur, smeared further across, falling off with distance.
+          vec3 st = texture2D(tBloomStreak, vUv).rgb;
+          for (int i = 1; i <= 8; i++) {
+            float o = float(i) * 0.028;
+            float w = exp(-float(i) * 0.38);
+            st += (texture2D(tBloomStreak, vUv + vec2(o, 0.0)).rgb + texture2D(tBloomStreak, vUv - vec2(o, 0.0)).rgb) * w;
+          }
+          lens += vec3(0.42, 0.66, 1.0) * dot(st, vec3(0.2126, 0.7152, 0.0722)) * uStreak * 0.25;
+        #endif
+        src += 1.0 - exp(-lens);
+      #endif
+      vec3 c = src * uExposure;
       c = (c - 0.5) * uContrast + 0.5;
       c = max(c * uGain + uLift, 0.0);
       c = pow(c, 1.0 / uGamma);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       // Shadows take the cool tint, the mids the warm one; the top stop is
-      // left alone so a white stays white.
-      float sw = 1.0 - smoothstep(0.0, 0.45, l);
+      // left alone so a white stays white, and the bottom so a black stays black.
+      float sw = smoothstep(0.0, 0.06, l) * (1.0 - smoothstep(0.06, 0.5, l));
       float hw = smoothstep(0.35, 0.8, l) * (1.0 - smoothstep(0.85, 1.0, l));
       c += (uShadowTint * sw + uHighlightTint * hw) * uSplit;
       l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, uSaturation);
+      #ifdef VIGNETTE
+        // The natural fall-off of a wide lens, cos⁴ of the field angle.
+        float fa = min(1.5, length(cc * vec2(uAspect, 1.0)) * 1.1);
+        float cf = cos(fa);
+        c *= mix(1.0, cf * cf * cf * cf, uVignette);
+      #endif
+      #ifdef GRAIN
+        // Fine and luminance-weighted: most in the mids, little in the black.
+        vec2 gp = gl_FragCoord.xy + fract(uTime * 7.31) * vec2(113.7, 71.3);
+        float n = fract(sin(dot(gp, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+        c += n * uGrain * smoothstep(0.0, 0.25, l) * (1.2 - l);
+      #endif
       gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
     }`,
 };
 
+/** Which parts of the lens the grade compiles. */
+export interface GradeLens {
+  chroma: boolean;
+  sharpen: boolean;
+  /** Dirt lit by the bloom (needs the bloom running). */
+  dirt: boolean;
+  /** The anamorphic streak (needs the bloom running). */
+  streak: boolean;
+  vignette: boolean;
+  grain: boolean;
+}
+
+const NO_LENS: GradeLens = { chroma: false, sharpen: false, dirt: false, streak: false, vignette: false, grain: false };
+
+/** The grade as a pass: the shader, a clock for the grain, the frame's size for the taps. */
+export class GradePass extends ShaderPass {
+  private time = 0;
+  private lensKey = '';
+
+  constructor() {
+    super(GradeShader);
+  }
+
+  /** Switch the lens defines; a change recompiles once, the same key does nothing. */
+  setLens(l: GradeLens) {
+    const key = `${+l.chroma}${+l.sharpen}${+l.dirt}${+l.streak}${+l.vignette}${+l.grain}`;
+    if (key === this.lensKey) return;
+    this.lensKey = key;
+    const d = this.material.defines;
+    const set = (name: string, on: boolean) => { if (on) d[name] = ''; else delete d[name]; };
+    set('CHROMA', l.chroma);
+    set('SHARPEN', l.sharpen);
+    set('LENS', l.dirt || l.streak);
+    set('STREAK', l.streak);
+    set('VIGNETTE', l.vignette);
+    set('GRAIN', l.grain);
+    this.material.needsUpdate = true;
+  }
+
+  get lens(): string { return this.lensKey; }
+
+  override setSize(width: number, height: number) {
+    this.uniforms.uTexel.value.set(1 / Math.max(1, width), 1 / Math.max(1, height));
+    this.uniforms.uAspect.value = Math.max(1, width) / Math.max(1, height);
+  }
+
+  override render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget, deltaTime: number, maskActive: boolean) {
+    this.time = (this.time + (deltaTime || 0)) % 1000;
+    this.uniforms.uTime.value = this.time;
+    super.render(renderer, writeBuffer, readBuffer, deltaTime, maskActive);
+  }
+}
+
+/** The grade's numbers, as the look (post-look.ts) writes them. */
+export interface GradeValues {
+  contrast: number;
+  saturation: number;
+  lift: readonly number[];
+  gamma: readonly number[];
+  gain: readonly number[];
+  shadowTint: readonly number[];
+  highlightTint: readonly number[];
+  split: number;
+  vignette: number;
+  grain: number;
+  chroma: number;
+  dirt: number;
+  streak: number;
+  sharpen: number;
+}
+
 export interface GradeHandle {
-  pass: ShaderPass;
+  pass: GradePass;
   setEnabled: (on: boolean) => void;
+  /** Uniforms only: safe every frame. */
+  setValues: (v: GradeValues) => void;
+  setLens: (l: GradeLens) => void;
+  /** Bloom's mips the dirt and the streak read; null when bloom is off. */
+  setBloomSource: (wide: THREE.Texture | null, streak: THREE.Texture | null) => void;
   dispose: () => void;
 }
 
 export function makeGradePass(enabled: boolean): GradeHandle {
-  const pass = new ShaderPass(GradeShader);
+  const pass = new GradePass();
   pass.enabled = enabled;
+  pass.setLens(NO_LENS);
+  const u = pass.uniforms;
   return {
     pass,
     setEnabled(on) { pass.enabled = on; },
-    dispose() { pass.dispose(); },
+    setValues(v) {
+      u.uContrast.value = v.contrast;
+      u.uSaturation.value = v.saturation;
+      u.uLift.value.fromArray(v.lift);
+      u.uGamma.value.set(Math.max(0.2, v.gamma[0]), Math.max(0.2, v.gamma[1]), Math.max(0.2, v.gamma[2]));
+      u.uGain.value.fromArray(v.gain);
+      u.uShadowTint.value.fromArray(v.shadowTint);
+      u.uHighlightTint.value.fromArray(v.highlightTint);
+      u.uSplit.value = v.split;
+      u.uVignette.value = v.vignette;
+      u.uGrain.value = v.grain;
+      u.uChroma.value = v.chroma;
+      u.uDirt.value = v.dirt;
+      u.uStreak.value = v.streak;
+      u.uSharpen.value = v.sharpen;
+    },
+    setLens(l) {
+      if ((l.dirt || l.streak) && !u.tDirt.value) u.tDirt.value = lensDirtTexture();
+      pass.setLens(l);
+    },
+    setBloomSource(wide, streak) {
+      u.tBloomWide.value = wide;
+      u.tBloomStreak.value = streak;
+    },
+    dispose() { pass.dispose(); if (u.tDirt.value) u.tDirt.value.dispose(); },
   };
+}
+
+let dirtTexture: THREE.DataTexture | null = null;
+
+/** Dust, smudges and a fingerprint's arcs on the front element, made once
+ *  from a seeded hash: 128² RGBA, 64 kB. One texture for the page, like the
+ *  soft sprite; a chain's dispose frees only its own context's copy. */
+export function lensDirtTexture(): THREE.DataTexture {
+  if (dirtTexture) return dirtTexture;
+  const N = 128;
+  const img = new Float32Array(N * N);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const blot = (cx: number, cy: number, r: number, a: number, hard: number) => {
+    const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(N - 1, Math.ceil(cx + r));
+    const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(N - 1, Math.ceil(cy + r));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const d = Math.hypot(x - cx, y - cy) / r;
+      if (d < 1) img[y * N + x] += a * Math.pow(1 - d, hard);
+    }
+  };
+  // A faint film over everything, heavier toward the rim.
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const d = Math.hypot(x / N - 0.5, y / N - 0.5) * 2;
+    img[y * N + x] = 0.08 + 0.12 * d * d;
+  }
+  for (let i = 0; i < 26; i++) blot(rnd() * N, rnd() * N, 6 + rnd() * 18, 0.18 + rnd() * 0.25, 1.5);
+  for (let i = 0; i < 140; i++) blot(rnd() * N, rnd() * N, 0.8 + rnd() * 2.2, 0.4 + rnd() * 0.6, 0.7);
+  // The arcs of a thumb wiped across one corner.
+  for (let k = 0; k < 9; k++) {
+    const r = 18 + k * 3.2;
+    for (let t = 0; t < 1; t += 0.004) {
+      const a = 3.6 + t * 1.3;
+      blot(100 + Math.cos(a) * r, 28 + Math.sin(a) * r, 1.1, 0.05, 1);
+    }
+  }
+  const data = new Uint8Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) {
+    const v = Math.min(255, Math.round(Math.min(1, img[i]) * 255));
+    data[i * 4] = v; data[i * 4 + 1] = v; data[i * 4 + 2] = Math.min(255, Math.round(v * 1.04)); data[i * 4 + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  tex.name = 'LensDirt';
+  dirtTexture = tex;
+  return tex;
 }
 
 export function makeGodRaysPass(level: QualityLevel, enabled: boolean): SunPassHandle & { pass: GodRaysPass } {
