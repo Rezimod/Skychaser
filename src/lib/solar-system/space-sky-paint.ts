@@ -132,7 +132,7 @@ export function paintSpaceSky({ width: W, height: H, seed }: SpaceSkyRequest): U
       const band = Math.exp(-(lat * lat) / (width * width));
       const halo = Math.exp(-(lat * lat) / (0.3 * 0.3)) * 0.035;
       const core = Math.exp(-(dl * dl) / 0.09 - (lat * lat) / 0.012);
-      const along = 0.35 + 0.65 * Math.exp(-dl * dl * 0.55);
+      const along = 0.5 + 0.5 * Math.exp(-dl * dl * 0.55);
       // Star clouds: the band is lumpy at every scale.
       const big = fbm3(x * 1.6, y * 1.6, z * 1.6, 3, seed + 2);
       const clouds = fbm3(x * 7, y * 7, z * 7, detail, seed);
@@ -141,10 +141,10 @@ export function paintSpaceSky({ width: W, height: H, seed }: SpaceSkyRequest): U
       // Dust: the great rift a little off the plane, and lanes off it.
       const wx = x + 0.25 * fbm3(x * 3 + 7, y * 3, z * 3, 3, seed + 5);
       // Ridged: dust lies in filaments, not blobs.
-      const lanes = 1 - Math.abs(2 * fbm3(wx * 6, y * 6 + 3, z * 6, detail, seed + 11) - 1);
+      const lanes = 1 - Math.abs(2 * fbm3(wx * 10, y * 10 + 3, z * 10, detail, seed + 11) - 1);
       const wob = fbm3(x * 4, y * 4, z * 4 + 9, 3, seed + 13) - 0.5;
       const rift = Math.exp(-((lat - 0.01 - 0.05 * wob) ** 2) / 0.0009) * smooth(2.4, 0.3, dl);
-      const dust = Math.min(1, smooth(0.78, 0.95, lanes) * Math.min(1, band * 1.6) + rift * (0.45 + 0.55 * smooth(0.4, 0.7, lanes)));
+      const dust = Math.min(1, smooth(0.8, 0.95, lanes) * Math.min(1, band * 1.6) + rift * (0.35 + 0.65 * smooth(0.5, 0.85, lanes)));
       light *= 1 - 0.88 * dust;
       // Colour: the core and the dust edges warm, the far disc blue-white.
       const warm = Math.min(1, core * 1.6 + dust * 0.5 + Math.exp(-dl * dl * 1.2) * 0.35);

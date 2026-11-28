@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { cachedTexture } from '@/lib/solar-system/texture-cache';
 import { currentQuality } from '@/game/quality';
-import { makeSpaceSky } from '@/lib/solar-system/space-sky';
+import { makeSpaceSky, skyDetail } from '@/lib/solar-system/space-sky';
 import { spaceSkySize } from '@/lib/solar-system/space-sky-paint';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getSaturnRingStripTexture } from '@/lib/solar-system/saturn-ring-strip';
@@ -582,7 +582,7 @@ const ATMOSPHERE_FRAG = `
     float tc = max(dot(toC, v), 0.0);
     vec3 p = cameraPosition + v * tc - vCenter;
     float h = max(length(p) - R, 0.0);
-    float H = (top - R) * 0.22;
+    float H = (top - R) * 0.38;
     float column = exp(-h / H);
     vec3 sunDir = normalize(-vCenter);
     float mu = dot(normalize(p), sunDir);
@@ -593,7 +593,7 @@ const ATMOSPHERE_FRAG = `
     float c = dot(v, sunDir);
     float k = 1.0 + 0.49 - 1.4 * c;
     float mie = 0.0408 / (k * sqrt(k)) * smoothstep(-0.2, 0.1, mu + 0.25);
-    vec3 glow = col * lit * 1.25 + vec3(1.0, 0.78, 0.5) * mie * 0.9;
+    vec3 glow = col * lit * 1.25 + vec3(1.0, 0.78, 0.5) * mie * 1.6;
     float a = column * (1.0 - smoothstep(0.0, 1.0, h / max(top - R, 1e-5)));
     gl_FragColor = vec4(glow * a * uIntensity, a);
   }
@@ -1187,9 +1187,10 @@ function milkyGlowTexture(): THREE.CanvasTexture {
 export function makeMilkyWayGlow(lite: boolean): MilkyWayGlowHandle {
   const group = new THREE.Group();
   group.name = 'milkyWayGlow';
-  const skySize = spaceSkySize(currentQuality().level, lite);
+  const level = currentQuality().level;
+  const skySize = spaceSkySize(level, lite);
   if (skySize) {
-    const sky = makeSpaceSky(skySize);
+    const sky = makeSpaceSky(skySize, 0.7, skyDetail(level));
     // Into the band's frame: its plane is the painting's equator.
     sky.mesh.rotation.x = 0.42;
     group.add(sky.mesh);
@@ -1669,16 +1670,16 @@ const AURORA_FRAG = `
     float x = vUv.x * 6.2831853;
     float fold = vUv.x * 90.0 + 4.0 * sin(x * 2.0 + uTime * 0.13) + 2.2 * sin(x * 5.0 - uTime * 0.21);
     float rays = n1(fold + uTime * 0.5) * 0.65 + n1(fold * 3.1 - uTime * 0.9) * 0.35;
-    rays = rays * rays * 2.2;
+    rays = 0.25 + rays * rays * 2.0;
     float sheet = 0.35 + 0.65 * smoothstep(0.2, 0.9, n1(vUv.x * 14.0 + uTime * 0.05 + 0.6 * sin(uTime * 0.11)));
     float v = vUv.y;
-    float base = smoothstep(0.0, 0.07, v) * exp(-v * 2.4);
+    float base = smoothstep(0.0, 0.1, v) * exp(-v * 1.8);
     vec3 col = mix(uBase, uTop, smoothstep(0.2, 0.85, v));
     vec3 up = normalize(vWorldPos - uPlanet);
     float day = dot(up, normalize(-uPlanet));
     float dark = 0.2 + 0.8 * smoothstep(0.3, -0.15, day);
     float a = rays * sheet * base * dark * uOpacity;
-    gl_FragColor = vec4(col * a * 1.6, a);
+    gl_FragColor = vec4(col * a * 7.0, a);
   }
 `;
 
@@ -1737,7 +1738,9 @@ export function makeAurora(
       mat = m;
     }
     const curtain = new THREE.Mesh(geom, mat);
-    curtain.position.y = side * (baseY + height * 0.4);
+    // The moving curtains stand clear of the ground: their bright lower edge
+    // is the part worth seeing, and at 0.4 it sat under the surface.
+    curtain.position.y = side * (baseY + height * (shared ? 0.66 : 0.4));
     if (side < 0) curtain.rotation.x = Math.PI;
     group.add(curtain);
   }

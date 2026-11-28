@@ -57,8 +57,8 @@ describe('the air motes', () => {
     expect(moteCount(MOTES.mars, true, 1)).toBe(0);
     expect(moteCount(undefined, false, 1)).toBe(0);
     const p = qualityProfile;
-    expect(moteCount(MOTES.mars, p('balanced').lite, p('balanced').propDensity)).toBe(900);
-    expect(moteCount(MOTES.mars, p('ultra').lite, p('ultra').propDensity)).toBe(1440);
+    expect(moteCount(MOTES.mars, p('balanced').lite, p('balanced').propDensity)).toBe(1600);
+    expect(moteCount(MOTES.mars, p('ultra').lite, p('ultra').propDensity)).toBe(2560);
     expect(MOTES.earth).toBeUndefined();
   });
 

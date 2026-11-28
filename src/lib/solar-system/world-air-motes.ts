@@ -28,7 +28,7 @@ export interface MoteLook {
 }
 
 export const MOTES: Partial<Record<WorldId, MoteLook>> = {
-  mars: { color: [1, 0.72, 0.5], count: 900, size: 0.035, box: 36, wind: [1.4, 0.05, 0.6], forward: 2.4, lobe: 10, kind: 0, base: 0.08 },
+  mars: { color: [1, 0.72, 0.5], count: 1600, size: 0.045, box: 28, wind: [1.4, 0.05, 0.6], forward: 3.2, lobe: 8, kind: 0, base: 0.1 },
   proximaB: { color: [0.35, 1, 0.85], count: 700, size: 0.07, box: 40, wind: [0.25, 0.12, 0.15], forward: 1.2, lobe: 6, kind: 1, base: 0.35 },
   jupiter: { color: [1, 0.92, 0.8], count: 800, size: 0.03, box: 34, wind: [3.5, -0.2, 0.8], forward: 1.6, lobe: 14, kind: 2, base: 0.05 },
   saturn: { color: [1, 0.95, 0.85], count: 800, size: 0.03, box: 34, wind: [4, -0.2, 0.5], forward: 1.6, lobe: 14, kind: 2, base: 0.05 },

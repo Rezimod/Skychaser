@@ -17,7 +17,8 @@ import * as THREE from 'three';
 import { EclipticGeoMoon, Libration, SiderealTime, SunPosition } from 'astronomy-engine';
 import { BRIGHT_STARS } from '@/lib/sky/stars';
 import { softSpriteTexture } from '@/lib/solar-system/soft-sprite';
-import { makeSpaceSky, type SpaceSkyHandle } from '@/lib/solar-system/space-sky';
+import { makeSpaceSky, skyDetail, type SpaceSkyHandle } from '@/lib/solar-system/space-sky';
+import { currentQuality } from '@/game/quality';
 
 /** Selenographic place of the base, degrees: the south polar region, on the Earth-facing side. */
 export const BASE_SITE = { lat: -76, lon: 0 };
@@ -157,7 +158,7 @@ function dressEarth(mat: THREE.MeshStandardMaterial, night: { value: THREE.Textu
           vec3 a = diffuseColor.rgb;
           float water = smoothstep(0.01, 0.05, a.b - a.r) * (1.0 - smoothstep(0.08, 0.2, dot(a, vec3(0.3, 0.55, 0.15))));
           float nh = max(dot(normal, normalize(uSunView + normalize(vViewPosition))), 0.0);
-          outgoingLight += vec3(1.0, 0.92, 0.78) * (pow(nh, 700.0) * 2.5 + pow(nh, 50.0) * 0.2) * water * smoothstep(0.0, 0.2, dot(normal, uSunView));
+          outgoingLight += vec3(1.0, 0.92, 0.78) * (pow(nh, 700.0) * 2.5 + pow(nh, 120.0) * 0.12) * water * smoothstep(0.0, 0.2, dot(normal, uSunView));
         }
         #include <opaque_fragment>`);
   };
@@ -290,7 +291,7 @@ export function makeMoonSky(sunDir: THREE.Vector3, stars: { faint: number; band:
       night.value = tex;
     });
     // The Milky Way's glow and dust, and the nebulae, at their true places.
-    deep = makeSpaceSky([1024, 512], 0.32);
+    deep = makeSpaceSky([1024, 512], 0.3, skyDetail(currentQuality().level));
     galacticBasis(frame, deep.mesh.matrix);
     deep.mesh.matrixAutoUpdate = false;
     group.add(deep.mesh);

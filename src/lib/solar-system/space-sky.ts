@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { paintSpaceSky, type SpaceSkyRequest } from '@/lib/solar-system/space-sky-paint';
+import { seaNoise } from '@/lib/solar-system/world-cloud-sea';
 
 const SEED = 7;
 const painted = new Map<string, Promise<Uint8ClampedArray>>();
@@ -58,13 +59,26 @@ const VERT = /* glsl */`
 const FRAG = /* glsl */`
   uniform sampler2D uMap;
   uniform float uGain;
+  #ifdef SKY_DETAIL
+    uniform sampler2D uDetail;
+  #endif
   varying vec3 vDir;
   void main() {
     vec3 d = normalize(vDir);
     vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5, acos(clamp(d.y, -1.0, 1.0)) / 3.14159265);
     vec3 c = texture2D(uMap, uv).rgb;
     // Stored as a square root for 8-bit headroom in the dark: back to linear.
-    gl_FragColor = vec4(c * c * uGain, 1.0);
+    c *= c;
+    #ifdef SKY_DETAIL
+      // The painting is a degree a texel; the star clouds' grain below that
+      // comes from a tiling noise laid on the sphere from three sides.
+      vec3 w = pow(abs(d), vec3(4.0));
+      w /= w.x + w.y + w.z;
+      vec3 p = d * 9.0;
+      float n = texture2D(uDetail, p.yz).r * w.x + texture2D(uDetail, p.xz + 0.31).r * w.y + texture2D(uDetail, p.xy + 0.67).r * w.z;
+      c *= 0.35 + 1.3 * n;
+    #endif
+    gl_FragColor = vec4(c * uGain, 1.0);
   }
 `;
 
@@ -76,11 +90,16 @@ export interface SpaceSkyHandle {
   dispose: () => void;
 }
 
+/** Whether the sky takes the fine grain: `high` and `ultra`, three more texture reads a pixel. */
+export const skyDetail = (level: string) => level === 'high' || level === 'ultra';
+
 /** `size` from spaceSkySize. Hidden until its pixels arrive. */
-export function makeSpaceSky([width, height]: [number, number], gain = 0.55): SpaceSkyHandle {
+export function makeSpaceSky([width, height]: [number, number], gain = 0.7, detail = false): SpaceSkyHandle {
   const geom = new THREE.SphereGeometry(1, 48, 24);
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uMap: { value: null }, uGain: { value: gain } },
+    // The detail noise is the cloud sea's, shared and kept by its cache: never disposed here.
+    uniforms: { uMap: { value: null }, uGain: { value: gain }, uDetail: { value: detail ? seaNoise(256) : null } },
+    defines: detail ? { SKY_DETAIL: 1 } : {},
     vertexShader: VERT,
     fragmentShader: FRAG,
     transparent: true,

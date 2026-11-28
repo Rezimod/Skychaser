@@ -25,7 +25,8 @@ import { makeRingArc } from '@/lib/solar-system/world-ring-arc';
 import type { WorldProfile } from '@/lib/solar-system/world-profiles';
 import { isGlobeWorld } from '@/lib/solar-system/planet-frame';
 import { skyAt } from '@/lib/solar-system/surface-orbit';
-import { makeSpaceSky } from '@/lib/solar-system/space-sky';
+import { makeSpaceSky, skyDetail } from '@/lib/solar-system/space-sky';
+import { currentQuality } from '@/game/quality';
 import { makeSkyComet } from '@/lib/solar-system/sky-comet';
 
 export interface WorldSky {
@@ -220,7 +221,7 @@ export function makeWorldSky(renderer: THREE.WebGLRenderer, profile: WorldProfil
   // From `balanced` up: the Milky Way's glow, dust and nebulae behind the
   // stars, as much as the sky lets them through, and now and then a great
   // comet crossing it, bright enough to read through a day sky.
-  const deep = lite ? null : makeSpaceSky([1024, 512], 0.5);
+  const deep = lite ? null : makeSpaceSky([1024, 512], 0.6, skyDetail(currentQuality().level));
   if (deep) {
     deep.mesh.rotation.set(0.9, 0.4, 0.2);
     deep.mesh.renderOrder = -9;
