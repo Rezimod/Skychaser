@@ -1441,8 +1441,11 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
   const updateCamera = (dt: number, camera: THREE.PerspectiveCamera, fovTarget: number, bodies: readonly FlightBody[] = []) => {
     const a = actor();
     // The arrival flies its own choreography on the chase rig; the suit has no cockpit.
-    camFrame.view = crashT >= 0 ? 'crash' : arrival ? 'chase' : view === 'cockpit' ? (pilot === 'ship' ? 'cockpit' : 'chase') : view;
-    camFrame.cine = arrival ? arrivalShot() : null;
+    // The jump and the black hole are framed for the chase alone.
+    const chaseOnly = !!arrival || jumpPhase !== 'none' || holeFall.phase === 'fall' || holeFall.phase === 'dark';
+    camFrame.view = crashT >= 0 ? 'crash' : view === 'cockpit' ? (pilot === 'ship' ? 'cockpit' : 'chase') : chaseOnly ? 'chase' : view;
+    // From the cockpit the run is seen from the seat, as it always was.
+    camFrame.cine = arrival && camFrame.view === 'chase' ? arrivalShot() : null;
     camFrame.position = a.position;
     camFrame.quaternion = a.quaternion;
     camFrame.speedFrac = eff.max > 0 ? vel.length() / eff.max : 0;
