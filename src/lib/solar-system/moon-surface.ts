@@ -803,6 +803,16 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
         audio.thump(12);
         cam.shake(0.5);
         ascentFrom.copy(camera.position);
+        // The quick take-off is a few seconds: the camera stands back off the
+        // pad at once, so the whole ship is in the shot as it lifts.
+        if (!getSettings().longLanding) {
+          tmp.copy(camera.position).sub(lander.position);
+          tmp.y = 0;
+          if (tmp.lengthSq() < 1e-6) tmp.set(0, 0, 1);
+          tmp.normalize().multiplyScalar(lander.chase * 1.5);
+          ascentFrom.copy(lander.position).add(tmp);
+          ascentFrom.y = Math.max(lander.position.y + lander.chase * 0.35, terrain.heightAt(ascentFrom.x, ascentFrom.z) + 2);
+        }
       },
     });
   };
@@ -1094,7 +1104,8 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
         lander.update(dt, landerIn, terrain.heightAt);
         const climb = lander.telemetry.climb;
         tmp.copy(lander.position).y += 2.5;
-        descentPos.copy(ascentFrom).lerp(tmp, THREE.MathUtils.smoothstep(climb, 1.5, 6) * 0.55);
+        const rise = getSettings().longLanding ? THREE.MathUtils.smoothstep(climb, 1.5, 6) : THREE.MathUtils.smoothstep(climb, 0.4, QUICK_ASCENT_S);
+        descentPos.copy(ascentFrom).lerp(tmp, rise * 0.55);
         descentPos.y = Math.max(ascentFrom.y, descentPos.y);
         camera.position.lerp(descentPos, 1 - Math.exp(-dt * 3));
         camera.lookAt(tmp);
