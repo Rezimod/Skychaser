@@ -12,6 +12,10 @@ import * as THREE from 'three';
 import { COVER, coverAt, makeHeightAt, type HeightGrid } from '@/lib/solar-system/world-earth-data';
 import { EARTH_R_REFRACTED, withHaze } from '@/lib/solar-system/world-earth-haze';
 import { withCurvature } from '@/lib/solar-system/surface-orbit';
+import {
+  bakeGround, forestFor, groundTexture, groundTier, groundUniforms, injectGround, noiseTexture, seasonFor, type GroundBake,
+} from '@/lib/solar-system/world-earth-ground';
+import type { QualityLevel } from '@/game/quality';
 
 export interface EarthTerrain {
   group: THREE.Group;
@@ -19,6 +23,10 @@ export interface EarthTerrain {
   walkGrid: HeightGrid;
   /** The rings past the walk area, for the orbit view's ceilings. */
   rings: { city: THREE.Mesh; valley: THREE.Mesh; caucasus: THREE.Mesh };
+  /** The ground bakes (balanced and up), for the forest to read the wood's share from; null on `performance`. */
+  bakes: { walk: GroundBake; city: GroundBake } | null;
+  /** The height of the drawn city ring at (x, z): its triangles, not the grid under them. */
+  cityRingHeight: (x: number, z: number) => number;
   /** Pick detail for the camera; cheap, call every frame. */
   update: (cameraPos: THREE.Vector3) => void;
   dispose: () => void;
@@ -44,11 +52,16 @@ function hash(ix: number, iy: number): number {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
 }
 
-/** The snowline for the month, m: high in late summer, down the valleys in winter. */
+/** The Greater Caucasus' seasonal snowline by month, m (mid-month): down to the
+ *  foothills in late winter, back up to the glaciers' firn line in August. */
+const SNOWLINE = [1200, 1100, 1400, 1900, 2500, 3100, 3500, 3700, 3500, 2700, 2000, 1500];
+
+/** The snowline for the date, m. */
 export function snowline(date: Date): number {
-  const m = date.getUTCMonth() + date.getUTCDate() / 31;
-  // Lowest near the start of February, highest near the start of September.
-  return 3000 - 1500 * Math.cos(((m - 8) / 12) * Math.PI * 2);
+  const m = date.getUTCMonth() + (date.getUTCDate() - 1) / 31 - 0.5;
+  const a = Math.floor(m); const t = m - a;
+  const at = (k: number) => SNOWLINE[((k % 12) + 12) % 12];
+  return at(a) + (at(a + 1) - at(a)) * t;
 }
 
 function grainTexture(): THREE.CanvasTexture {
@@ -71,8 +84,42 @@ function grainTexture(): THREE.CanvasTexture {
   return t;
 }
 
-export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean): EarthTerrain {
+/** The height a ring drawn at `step` grid points a vertex shows at (x, z):
+ *  the two triangles of each quad as patch() winds them (the diagonal runs
+ *  from the quad's +x corner to its +z corner). Pure, so it is tested. */
+export function latticeHeight(g: HeightGrid, step: number, x: number, z: number): number {
+  const n = g.n;
+  const last = Math.floor((n - 1) / step);
+  const fx = (x + g.size / 2) / (g.cell * step); const fz = (z + g.size / 2) / (g.cell * step);
+  const a = Math.max(0, Math.min(last - 1, Math.floor(fx))); const b = Math.max(0, Math.min(last - 1, Math.floor(fz)));
+  const u = Math.max(0, Math.min(1, fx - a)); const v = Math.max(0, Math.min(1, fz - b));
+  const h = (p: number, q: number) => g.heights[Math.min(n - 1, q * step) * n + Math.min(n - 1, p * step)];
+  const h00 = h(a, b); const h10 = h(a + 1, b); const h01 = h(a, b + 1); const h11 = h(a + 1, b + 1);
+  return u + v <= 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
+}
+
+export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean, level: QualityLevel = lite ? 'performance' : 'balanced', anisotropy = 8): EarthTerrain {
   const [walk, city, valley, caucasus] = grids;
+  const tier = groundTier(level);
+  const detail = tier.detail;
+  // ── Per-pixel ground (balanced and up): one texture per grid, one shared noise. ──
+  const textures: THREE.Texture[] = [];
+  const bakeOf = new Map<string, GroundBake>();
+  const texOf = new Map<string, THREE.Texture>();
+  if (detail > 0) {
+    groundUniforms.uSnowline.value = snowline(date);
+    groundUniforms.uSeason.value = seasonFor(date);
+    const noise = noiseTexture(tier.noiseSize, anisotropy);
+    groundUniforms.uGroundNoise.value = noise;
+    textures.push(noise);
+    for (const g of grids) {
+      const own = g.id === 'walk' || g.id === 'city';
+      const b = bakeGround(g, own ? (i, j) => g.cover[j * g.n + i] : (i, j) => (g.cover[j * g.n + i] === COVER.water ? COVER.water : -1), own ? (g.id === 'walk' ? 2 : 1) : 0);
+      const t = groundTexture(b, anisotropy);
+      bakeOf.set(g.id, b); texOf.set(g.id, t); textures.push(t);
+    }
+  }
+  const ground = (g: HeightGrid) => (detail > 0 ? (shader: THREE.WebGLProgramParametersWithUniforms) => injectGround(shader, texOf.get(g.id)!, g, detail, true) : undefined);
   const group = new THREE.Group();
   group.name = 'earth-terrain';
   const heightAt = makeHeightAt(grids);
@@ -80,7 +127,7 @@ export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean)
   const autumn = THREE.MathUtils.smoothstep(Math.abs(date.getUTCMonth() - 8.5), 3, 0);
   const geometries: THREE.BufferGeometry[] = [];
 
-  const colour = (g: HeightGrid, i: number, j: number, h: number, slope: number, out: number[]) => {
+  const colour = (g: HeightGrid, i: number, j: number, h: number, slope: number, north: number, out: number[]) => {
     const x = -g.size / 2 + i * g.cell; const z = -g.size / 2 + j * g.cell;
     let c = g.id === 'walk' || g.id === 'city' ? g.cover[j * g.n + i] : coverAt(city, x, z);
     if (c < 0) c = g.cover[j * g.n + i] === COVER.water ? COVER.water : -1;
@@ -93,11 +140,11 @@ export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean)
       rgb = lin(0.27, 0.26, 0.25);
     } else if (h > 2100) {
       rgb = lin(0.2, 0.22, 0.11);
-    } else if (h > 650 && slope > 0.18) {
-      rgb = lin(0.06, 0.085, 0.04);
     } else {
-      // The dry steppe of the Kartli plain and the Iori plateau.
-      rgb = lin(0.29, 0.26, 0.16);
+      // The dry steppe of the Kartli plain and the Iori plateau, and woods on the
+      // foothills — thicker on the slopes that face north.
+      const f = forestFor(h, slope, north, hash(i >> 2, (j >> 2) + 911));
+      rgb = lin(0.22 + (0.06 - 0.22) * f, 0.18 + (0.085 - 0.18) * f, 0.105 + (0.04 - 0.105) * f);
     }
     const n = 0.88 + hash(i, j * 7 + g.n) * 0.24;
     let r = rgb[0] * n; let gg = rgb[1] * n; let b = rgb[2] * n;
@@ -133,7 +180,7 @@ export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean)
       const dz = (at(i, j + step) - at(i, j - step)) / (2 * step * g.cell);
       const len = Math.hypot(dx, 1, dz);
       nrm[k * 3] = -dx / len; nrm[k * 3 + 1] = 1 / len; nrm[k * 3 + 2] = -dz / len;
-      colour(g, i, j, h, Math.hypot(dx, dz), rgb);
+      colour(g, i, j, h, Math.hypot(dx, dz), dz / len, rgb);
       col[k * 3] = rgb[0]; col[k * 3 + 1] = rgb[1]; col[k * 3 + 2] = rgb[2];
       uv[k * 2] = x / 5; uv[k * 2 + 1] = z / 5;
     }
@@ -159,7 +206,7 @@ export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean)
 
   // ── The walk area: chunks, three levels of detail each, the finest built on demand. ──
   const grain = grainTexture();
-  const walkMat = withHaze(new THREE.MeshStandardMaterial({ vertexColors: true, map: grain, roughness: 0.96, metalness: 0 }), 'terrain');
+  const walkMat = withHaze(new THREE.MeshStandardMaterial({ vertexColors: true, map: grain, roughness: 0.96, metalness: 0 }), `terrain-g${detail}`, false, ground(walk));
   const chunks: { mesh: THREE.Mesh; i0: number; j0: number; cx: number; cz: number; lods: (THREE.BufferGeometry | null)[]; lod: number }[] = [];
   const cells = walk.n - 1;
   for (let j0 = 0; j0 < cells; j0 += CHUNK) for (let i0 = 0; i0 < cells; i0 += CHUNK) {
@@ -178,7 +225,7 @@ export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean)
   const inside = (g: HeightGrid, inset: number) => (x: number, z: number) => Math.abs(x) < g.size / 2 - inset && Math.abs(z) < g.size / 2 - inset;
   const ring = (g: HeightGrid, hole: HeightGrid, step: number, far: boolean) => {
     const geom = patch(g, 0, g.n - 1, 0, g.n - 1, step, inside(hole, g.cell * step), inside(hole, 0));
-    const mat = withHaze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0 }), `ring-${g.id}`, far);
+    const mat = withHaze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0 }), `ring-${g.id}-g${detail}`, far, ground(g));
     // The eye sees the far ground curve away with refraction's longer radius.
     if (far) withCurvature(mat, EARTH_R_REFRACTED);
     const mesh = new THREE.Mesh(geom, mat);
@@ -188,13 +235,17 @@ export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean)
     group.add(mesh);
     return mesh;
   };
-  const rings = [ring(city, walk, lite ? 4 : 3, false), ring(valley, city, 3, true), ring(caucasus, valley, 3, true)];
+  const steps = tier.ringStep;
+  const rings = [ring(city, walk, steps.city, false), ring(valley, city, steps.valley, true), ring(caucasus, valley, steps.caucasus, true)];
+  const cityRingHeight = (x: number, z: number) => latticeHeight(city, steps.city, x, z);
 
   const lodFor = (d: number) => (d < 380 ? 0 : d < 1300 ? 1 : 2);
   let tick = 0;
   return {
     group, heightAt, walkGrid: walk,
     rings: { city: rings[0], valley: rings[1], caucasus: rings[2] },
+    bakes: detail > 0 ? { walk: bakeOf.get('walk')!, city: bakeOf.get('city')! } : null,
+    cityRingHeight,
     update(cameraPos) {
       if ((tick++ & 7) !== 0) return;
       for (const c of chunks) {
@@ -210,6 +261,8 @@ export function makeEarthTerrain(grids: HeightGrid[], date: Date, lite: boolean)
       for (const g of geometries) g.dispose();
       walkMat.dispose();
       grain.dispose();
+      for (const t of textures) t.dispose();
+      if (detail > 0) groundUniforms.uGroundNoise.value = null;
       for (const r of rings) (r.material as THREE.Material).dispose();
     },
   };
