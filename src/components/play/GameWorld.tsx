@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { X } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { SolarSystemCanvas as SolarSystemCanvasRaw, type EpochRef } from '@/components/solar-system/SolarSystemCanvas';
@@ -9,7 +9,8 @@ import { PlayerShip as PlayerShipRaw, type LandingSite } from '@/components/sola
 import { createFlightSession, type FlightSession } from '@/lib/solar-system/player-ship';
 import type { SolarBodyId } from '@/lib/solar-system/ephemeris';
 import type { RoomLink } from '@/lib/multiplayer/room-link';
-import { game, type GameState, type LoadStage } from '@/game/state';
+import { game, STAGE_PROGRESS, type GameState, type LoadStage } from '@/game/state';
+import { getSettings } from '@/game/settings';
 import { canOverlapScenes, currentQuality } from '@/game/quality';
 import { contextLosses } from '@/game/gpu-recovery';
 import { dropPrefetch, prefetchModels } from '@/game/models';
@@ -149,8 +150,14 @@ export function GameWorld({ scene, state, mode, room, epoch, onTurn }: GameWorld
   const [veil, setVeil] = useState<null | { kind: 'entry' | 'ascent'; to: GameScene; lifting: boolean; still: HTMLCanvasElement | null; waiting: boolean }>(null);
   const veilRef = useRef(veil);
   veilRef.current = veil;
-  /** The world the ship flew into: its surface picks the flight up at the top of the entry. */
-  const [entryInto, setEntryInto] = useState<LandingSite | null>(null);
+  /** The world the ship flew into, and where its surface starts: with the
+   *  crew already standing at the base (`base`, the quick landing), or — the
+   *  long landing in the settings — at the top of the entry. */
+  const [entryInto, setEntryInto] = useState<{ site: LandingSite; at: 'base' | 'entry' } | null>(null);
+  const startAtFor = (site: LandingSite) => (entryInto?.site === site ? entryInto.at : undefined);
+  // The load stage, for the small bar over the cut while a surface that was
+  // not ready yet finishes building.
+  const loadStage = useSyncExternalStore(game.subscribe, () => game.get().stage, () => game.get().stage);
   const [standby, setStandby] = useState<LandingSite | null>(null);
   /** The surface just left, kept up over the orbit while the orbit builds. */
   const [leaving, setLeaving] = useState<LandingSite | null>(null);
@@ -280,7 +287,7 @@ export function GameWorld({ scene, state, mode, room, epoch, onTurn }: GameWorld
   const enterWorld = useCallback((site: LandingSite): boolean => {
     if (game.get().state !== 'playing' || game.get().scene !== 'orbit') return false;
     setLandscape(false);
-    setEntryInto(site);
+    setEntryInto({ site, at: getSettings().longLanding ? 'entry' : 'base' });
     overlap.current = roomForTwo();
     if (overlap.current) {
       setStandby(site);
@@ -350,14 +357,21 @@ export function GameWorld({ scene, state, mode, room, epoch, onTurn }: GameWorld
         {surfaceSite !== null && (
           <div className="game-world__surface" data-shown={surfaceShown || (leaving !== null && (scene !== 'orbit' || state === 'loading'))}>
             {surfaceSite === 'moon'
-              ? <MoonSurface key="moon" onReturn={returnToOrbit} room={room} sink={rewards.sink} paused={paused} standby={!surfaceShown} startAt={entryInto === 'moon' ? 'entry' : undefined} onProgress={onSurfaceProgress} onPauseRequest={game.pause} shipKind={session.shipKind} />
-              : <WorldSurface key={surfaceSite} world={surfaceSite} onReturn={returnToOrbit} room={room} paused={paused} standby={!surfaceShown} startAt={entryInto === surfaceSite ? 'entry' : undefined} onProgress={onSurfaceProgress} onPauseRequest={game.pause} shipKind={session.shipKind} />}
+              ? <MoonSurface key="moon" onReturn={returnToOrbit} room={room} sink={rewards.sink} paused={paused} standby={!surfaceShown} startAt={startAtFor('moon')} onProgress={onSurfaceProgress} onPauseRequest={game.pause} shipKind={session.shipKind} />
+              : <WorldSurface key={surfaceSite} world={surfaceSite} onReturn={returnToOrbit} room={room} paused={paused} standby={!surfaceShown} startAt={startAtFor(surfaceSite)} onProgress={onSurfaceProgress} onPauseRequest={game.pause} shipKind={session.shipKind} />}
           </div>
         )}
         {veil && (
           <div className="game-world__veil" data-kind={veil.kind} data-lifting={veil.lifting} data-world={veil.to}
             data-still={!!veil.still} data-waiting={veil.waiting} data-air={veil.to !== 'orbit' && !isAirlessSite(veil.to)} aria-hidden>
             {veil.still && <StillFrame canvas={veil.still} />}
+          </div>
+        )}
+        {/* Cut to a surface that has not finished building: hold on the cut with a small bar, not a black screen. */}
+        {entryInto && landed === entryInto.site && state === 'loading' && (
+          <div className="game-world__cut-progress" role="progressbar" aria-valuemin={0} aria-valuemax={1} aria-valuenow={STAGE_PROGRESS[loadStage]}>
+            <span>{tp(`loading.scene.${entryInto.site}`)}</span>
+            <b><i style={{ transform: `scaleX(${STAGE_PROGRESS[loadStage]})` }} /></b>
           </div>
         )}
       </div>

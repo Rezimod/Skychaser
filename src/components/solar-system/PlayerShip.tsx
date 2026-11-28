@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Aperture, ArrowDownToLine, Atom, Check, ChevronsUp, Crosshair, Eye, Globe, HelpCircle, LogOut, Menu, Minus, Moon,
-  Orbit, Pause, Play, Plus, Radio, Rocket, RotateCcw, Ruler, Satellite, Shield, Smartphone, Sparkles, Star, Video, Volume2, VolumeX, X, Zap,
+  Aperture, ArrowDownToLine, Atom, Check, ChevronsUp, CircleDot, Crosshair, Eye, Globe, HelpCircle, LogOut, Menu, Moon,
+  Orbit, Pause, Play, Radio, Rocket, Ruler, Satellite, Shield, Smartphone, Sparkles, Star, Video, Volume2, VolumeX, X, Zap,
 } from 'lucide-react';
 import { photo } from '@/game/photo-mode';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { attachDesktopControls, clearFlightInput, makeFlickDodge } from '@/lib/solar-system/flight-input';
-import { APPROACH_LEGS, APPROACH_SECONDS, approachProfileFor, COOL_RADII, siteRadiusKm, titleCard, WARM_RADII } from '@/lib/solar-system/flight-approach';
+import { APPROACH_LEGS, APPROACH_SECONDS, approachProfileFor, COOL_RADII, DIVE_CUT_AT, siteRadiusKm, titleCard, WARM_RADII } from '@/lib/solar-system/flight-approach';
 import { assetsFor, SURFACE_GROUPS } from '@/lib/solar-system/surface-assets';
 import { prefetchModels, prefetchDone } from '@/game/models';
 import { type FlightSession, type ShipKind } from '@/lib/solar-system/player-ship';
@@ -24,6 +24,9 @@ import { useSoundPref } from './useSoundPref';
 import { settle } from '@/game/settle';
 import { getSettings } from '@/game/settings';
 import { eventElement } from '@/game/console';
+import { haptic } from '@/game/haptics';
+import { useHudLayout } from './useHudLayout';
+import { FullscreenButton } from '@/components/play/FullscreenButton';
 
 /** The launch screen stays at least this long, and until the ship has flown a few frames. */
 const LAUNCH_MIN_MS = 600;
@@ -70,7 +73,8 @@ const ARRIVAL_SKIP_AFTER = APPROACH_LEGS[0].seconds + 1;
 const STANDBY_AT = 0.62;
 const ICONS = [Shield, Zap, ChevronsUp];
 /** The weapons, in the order B steps through them. */
-const WEAPON_ICONS = { pulse: Crosshair, missile: Rocket, plasma: Atom } as const;
+/** The pulse cannon is not the fire key's crosshair: two keys must never wear the same face. */
+const WEAPON_ICONS = { pulse: CircleDot, missile: Rocket, plasma: Atom } as const;
 type WeaponName = keyof typeof WEAPON_ICONS;
 const MISSILE_PIPS = [0, 1, 2, 3];
 /** How long a passing moment stays up in the popup. */
@@ -108,39 +112,6 @@ const fmt = (n: number) => n >= 1e9 ? `${(n / 1e9).toFixed(1)} B` : n >= 1e6 ? `
  *  of drag is worth against the mouse — a thumb has less room than a hand. */
 const LOOK_GAIN = 3.2;
 
-/** ── The pilot's own layout ──
- *  Every control on the deck can be moved and sized by the pilot and the
- *  result kept on the device: each placed control carries an offset as a
- *  fraction of the deck's width and height (so the same layout survives a
- *  turn to landscape or a bigger phone) and a scale. */
-const LAYOUT_KEY = 'stellar_hud_layout_v2';
-interface Place { x: number; y: number; s: number }
-type Layout = Record<string, Place>;
-const PLACEABLE = ['head', 'topkeys', 'side', 'move', 'fire', 'weapon', 'boost', 'brake', 'gear', 'console'] as const;
-type Placeable = (typeof PLACEABLE)[number];
-const loadLayout = (): Layout => {
-  try {
-    const raw = localStorage.getItem(LAYOUT_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as Layout;
-    const out: Layout = {};
-    for (const id of PLACEABLE) {
-      const p = parsed[id];
-      if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.s)) out[id] = { x: p.x, y: p.y, s: Math.min(1.6, Math.max(0.6, p.s)) };
-    }
-    return out;
-  } catch {
-    return {};
-  }
-};
-const saveLayout = (layout: Layout) => {
-  try {
-    if (Object.keys(layout).length) localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
-    else localStorage.removeItem(LAYOUT_KEY);
-  } catch {
-    // Private mode — the layout lives for the session only.
-  }
-};
 
 export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm, autoLaunch, landed, returnedFrom, onReturned, landscape, onLandscape, shellPaused, onPauseRequest }: PlayerShipProps) {
   const t = useTranslations('solarSystem.flight');
@@ -156,15 +127,15 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   const [shipKind, setShipKind] = useState<ShipKind>(session.shipKind);
   const [help, setHelp] = useState(false);
   const [menu, setMenu] = useState(false);
+  /** First flight under a thumb: the three things to know, in a strip. */
+  const [coach, setCoach] = useState(false);
+  /** The strip is owed, and comes up once the launch screen is off the glass (not behind it). */
+  const coachDue = useRef(false);
   /** The deck hidden for the view alone: only the eye stays, and the pad
    *  keeps working where it was. */
   const [immersive, setImmersive] = useState(false);
   /** The arrival: the world the ship is flying itself down to, or null. */
   const [arrival, setArrival] = useState<LandingSite | null>(null);
-  /** The layout editor: every control a handle to drag, a size to set. */
-  const [editing, setEditing] = useState(false);
-  const [layout, setLayout] = useState<Layout>({});
-  const [picked, setPicked] = useState<Placeable | null>(null);
   const [weapon, setWeapon] = useState<WeaponName>('pulse');
   const rootRef = useRef<HTMLDivElement>(null);
   /** The guns: the crosshair, the seeker's bracket, where a hit came from,
@@ -217,14 +188,6 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   const railRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const guardNameRef = useRef<HTMLSpanElement>(null);
-  const placedRefs = useRef<Partial<Record<Placeable, HTMLElement | null>>>({});
-  const ghostRefs = useRef<Partial<Record<Placeable, HTMLElement | null>>>({});
-  const layoutBefore = useRef<Layout>({});
-  /** Whether the deck was already paused when the editor was opened. */
-  const pausedBefore = useRef(false);
-  /** The ghost being dragged: which, by which pointer, from where. Kept
-   *  out of render so a re-render mid-drag does not lose the finger. */
-  const dragRef = useRef<{ id: Placeable; pointer: number; x: number; y: number } | null>(null);
   const detachRef = useRef<(() => void) | null>(null);
   const pauseRef = useRef<() => void>(() => {});
   const brakeRef = useRef(false);
@@ -247,7 +210,6 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   useEffect(() => {
     const coarse = window.matchMedia('(pointer: coarse)');
     setTouch(coarse.matches);
-    setLayout(loadLayout());
     const portrait = window.matchMedia('(orientation: portrait)');
     const onTurn = () => {
       setUpright(portrait.matches);
@@ -274,7 +236,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
     const noSelect = (e: Event) => e.preventDefault();
     const noGesture = (e: TouchEvent) => {
       const el = eventElement(e);
-      if (el && el.closest('button, input, select, textarea, label, a, [role="menu"], [role="dialog"], .flight-hud__help, .flight-hud__editor-bar, .room-panel, .room-badge')) return;
+      if (el && el.closest('button, input, select, textarea, label, a, [role="menu"], [role="dialog"], .flight-hud__help, .room-panel, .room-badge')) return;
       if (e.cancelable) e.preventDefault();
     };
     document.addEventListener('selectstart', noSelect);
@@ -288,18 +250,6 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       document.removeEventListener('touchmove', noGesture);
     };
   }, [active, landed, shellPaused]);
-  // Each placed control wears its offset and scale as custom properties;
-  // the stylesheet turns them into a transform in deck units.
-  useEffect(() => {
-    for (const id of PLACEABLE) {
-      const el = placedRefs.current[id];
-      if (!el) continue;
-      const p = layout[id];
-      el.style.setProperty('--dx', String(p?.x ?? 0));
-      el.style.setProperty('--dy', String(p?.y ?? 0));
-      el.style.setProperty('--ds', String(p?.s ?? 1));
-    }
-  }, [layout, active, touch, immersive, editing]);
 
   /** Hold the deck: the ship stops, the input lets go. The arrival and the
    *  layout editor hold it for themselves; only a pause the pilot asked
@@ -339,9 +289,14 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
     setLaunch('on');
     onActiveChange(true);
     // First flight opens the control card; after that it is in the menu.
+    // Under a thumb it is a strip of three lines instead, out of the view and
+    // gone by itself: the card over the middle of a phone hid the very ship it
+    // was explaining. (Read from the device here, not from state: the first
+    // launch can run before the touch test has rendered.)
     try {
       if (!localStorage.getItem(HELP_SEEN)) {
-        setHelp(true);
+        if (window.matchMedia('(pointer: coarse)').matches) coachDue.current = true;
+        else setHelp(true);
         localStorage.setItem(HELP_SEEN, '1');
       }
     } catch {
@@ -382,16 +337,39 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   const warmRef = useRef<LandingSite | null>(null);
   /** The world the surface has been asked to build for, while the ship dives at it. */
   const standbyRef = useRef<LandingSite | null>(null);
-  /** Into the air of a world: no autopilot, no key. The surface's files
-   *  start down, the deck lets go of the ship, and the game hands over to
-   *  the surface, which picks the flight up at the top of its entry. */
-  const enterAir = (site: LandingSite): boolean => {
+  /** The world the dive has cut to: the game has gone to its surface. */
+  const cutRef = useRef<LandingSite | null>(null);
+  /** The cut: the dive is most of the way in, and the game goes to the
+   *  surface (the crew already down at the base). The rest of the dive plays
+   *  under the cross-fade; the deck is held once it is done (below). False
+   *  when the game cannot go now: the dive holds and this is asked again. */
+  const cutToSurface = (site: LandingSite): boolean => {
     if (!onLandRef.current(site)) return false;
     prefetchModels(assetsFor(site, session.shipKind));
     standbyRef.current = null;
-    holdDeck();
+    cutRef.current = site;
     return true;
   };
+  // A surface has the screen: the flight is held — once the dive has come to
+  // its stop, so the last of it plays under the fade; at once if the flight
+  // is no longer being flown at all (a phone lets the orrery go at the cut).
+  useEffect(() => {
+    if (!landed) return;
+    let lastFrame = -1;
+    let still = 0;
+    const tryHold = (): boolean => {
+      if (!session.active || session.paused) return true;
+      const tel = session.telemetry;
+      still = tel.frame === lastFrame ? still + 1 : 0;
+      lastFrame = tel.frame;
+      if (tel.approachPhase === 'dive' && still < 3) return false;
+      holdDeck();
+      return true;
+    };
+    if (tryHold()) return;
+    const id = window.setInterval(() => { if (tryHold()) window.clearInterval(id); }, 60);
+    return () => window.clearInterval(id);
+  }, [landed, session, holdDeck]);
   /** Down, or skipped: the deck hands the crew over to the surface. */
   const arrived = () => {
     const site = arrivalRef.current;
@@ -415,8 +393,8 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
     setPaused(false);
     setLaunch('off');
     setHelp(false);
+    setCoach(false);
     setMenu(false);
-    setEditing(false);
     setImmersive(false);
     onLandscape(false);
     onActiveChange(false);
@@ -439,7 +417,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   const shellPausedWas = useRef(false);
   useEffect(() => {
     if (shellPaused && active && !session.paused) holdDeck();
-    else if (!shellPaused && shellPausedWas.current && active && session.paused && !editing) resume();
+    else if (!shellPaused && shellPausedWas.current && active && session.paused) resume();
     shellPausedWas.current = !!shellPaused;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shellPaused]);
@@ -460,6 +438,16 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       window.removeEventListener('pointerdown', skip);
     };
   }, [arrival, session]);
+  useEffect(() => {
+    if (launch !== 'off' || !active || !coachDue.current) return;
+    coachDue.current = false;
+    setCoach(true);
+  }, [launch, active]);
+  useEffect(() => {
+    if (!coach) return;
+    const id = window.setTimeout(() => setCoach(false), 9000);
+    return () => window.clearTimeout(id);
+  }, [coach]);
   useEffect(() => {
     if (launch !== 'fading') return;
     const id = window.setTimeout(() => setLaunch('off'), 700);
@@ -526,6 +514,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
     /** The last frame's height over the near world, km: the dive is a height that is falling. */
     let lastOrder = '';
     let lastCallout = '';
+    let lastHit = 0;
     const pop = (value: string, tone: string, now: number) => { popText = value; popTone = tone; popUntil = now + POPUP_MS; };
     const name = (id: string) => SOLAR_IDS.has(id) ? tb(`${id}.name`) : t.has(`bodies.${id}`) ? t(`bodies.${id}`) : id.toUpperCase();
     const text = (el: HTMLElement | null, value: string) => { if (el && el.textContent !== value) el.textContent = value; };
@@ -590,6 +579,8 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       else if (hole === 'fall' || hole === 'dark') status = t('noReturn');
       else if (tel.crashed) status = t('respawn', { n: Math.ceil(tel.respawnIn) });
       else if (tel.docked) status = t('dockedAt', { body: name(tel.dockedTo) });
+      // In a world's landing zone too fast: slow down and it lands by itself.
+      else if (tel.landCue === 'slow') status = t('landSlow');
       else if (tel.alert) status = t(`alerts.${tel.alert}`, { target: t(`systems.${tel.targetName}`), system });
       else if (tel.supply) status = t('supplying');
       else if (tel.pilot === 'eva') status = t(tel.canBoard ? 'evaBoardTouch' : 'evaOut');
@@ -599,7 +590,13 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       // in the surface's own scene, from the top of the entry. Flying into
       // the ground instead is a wreck.
       const ceiling = LANDING_SITES[tel.nearId];
-      const flyable = tel.pilot === 'ship' && !tel.crashed && tel.jumpPhase === 'none' && !tel.docked && !session.paused;
+      const flyable = tel.pilot === 'ship' && !tel.crashed && tel.jumpPhase === 'none' && !tel.docked && !session.paused && tel.approachPhase === '';
+      // The dive (flown in slowly, or the Land key): most of the way in, cut
+      // to the surface — the crew already standing at the base.
+      const diving = tel.approachPhase === 'dive' || tel.approachPhase === 'done';
+      const diveSite = diving && LANDING_SITES[tel.approachId] !== undefined ? tel.approachId as LandingSite : null;
+      if (!diving) cutRef.current = null;
+      else if (diveSite && !cutRef.current && !session.paused && (tel.approachPhase === 'done' || tel.approachT >= DIVE_CUT_AT) && cutToSurface(diveSite)) return;
       const site = ceiling !== undefined ? (tel.nearId as LandingSite) : null;
       const ready = !!site && tel.nearAltKm < ceiling;
       const canLand = ready && flyable;
@@ -622,7 +619,8 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       }
       if (session.input.landRequest) {
         session.input.landRequest = false;
-        if (canLand && site && !arrivalRef.current && enterAir(site)) return;
+        // One press: the same dive the zone flies, from wherever the ship is in range.
+        if (canLand && site && !arrivalRef.current) session.input.diveRequest = site;
       }
       // Pulled away again: whatever was being built for it can go.
       if (standbyRef.current && (!site || site !== standbyRef.current || tel.nearAltKm > ceiling * 1.5)) {
@@ -633,12 +631,15 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       if (landKey) {
         landKey.hidden = !site || !flyable;
         landKey.dataset.ready = String(ready);
-        const label = `${tel.nearId}:${ready}:${touch}`;
+        const slow = tel.landCue === 'slow';
+        if (landKey.dataset.cue !== tel.landCue) landKey.dataset.cue = tel.landCue;
+        const label = `${tel.nearId}:${ready}:${touch}:${slow}`;
         if (!landKey.hidden) landSiteRef.current = tel.nearId as LandingSite;
         if (!landKey.hidden && landLabelRef.current !== label && site) {
           landLabelRef.current = label;
           text(landTextRef.current, t(`landOn.${tel.nearId}`));
-          text(landStateRef.current, ready ? t(touch ? 'landTap' : 'landPress') : t('landDescend', { n: fmt(ceiling) }));
+          // In the zone too fast: the one thing to do is slow down — then it lands by itself.
+          text(landStateRef.current, slow ? t('landSlow') : ready ? t(touch ? 'landTap' : 'landPress') : t('landDescend', { n: fmt(ceiling) }));
         }
         // How far down to landing range, on a log scale: full in range.
         if (!landKey.hidden && ceiling) {
@@ -700,7 +701,9 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       // moments the smaller deck no longer shows — low enough to land, a new
       // standing order, the order done — for a few seconds each. `compact`
       // is the stylesheet's own phone test: narrow, or turned on its side. ──
-      const compact = touch && (vw < 600 || vh < 501);
+      // Every touch deck is laid out by the player's layout, which keeps to the
+      // edges on a tablet too: the popup speaks for the cards it does not show.
+      const compact = touch;
       const landNow = canLand;
       const orderKey = session.combat ? (tel.orderDone ? 'done' : tel.orderId) : '';
       if (compact) {
@@ -727,7 +730,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       const toast = toastRef.current;
       if (toast) {
         const showing = !compact ? '' : status || (now < popUntil ? popText : '');
-        const tone = status ? (tel.crashed || WARN_ALERTS.has(tel.alert) ? 'warn' : OK_ALERTS.has(tel.alert) || tel.docked ? 'ok' : 'info') : popTone;
+        const tone = status ? (tel.crashed || tel.landCue === 'slow' || WARN_ALERTS.has(tel.alert) ? 'warn' : OK_ALERTS.has(tel.alert) || tel.docked ? 'ok' : 'info') : popTone;
         if (toast.hidden !== !showing) toast.hidden = !showing;
         if (showing) {
           text(toast, showing);
@@ -787,6 +790,9 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
       // A hit on the glass: the shield's blue shimmer while it holds, red once
       // the hull is taking it.
       root?.style.setProperty('--hit', tel.hitFlash.toFixed(3));
+      // A hit felt in the hand as well (a fresh flash, not the fade of one).
+      if (tel.hitFlash > lastHit + 0.3) haptic('hit');
+      lastHit = tel.hitFlash;
       // Shields low: the glass edges glow a slow warning.
       const low = String(!tel.crashed && tel.shield < tel.maxShield * 0.25);
       if (root && root.dataset.low !== low) root.dataset.low = low;
@@ -882,7 +888,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
     };
     return {
       onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
-        if (session.paused || editing || e.button !== 0 || heldRef.current[key] !== undefined) return;
+        if (session.paused || e.button !== 0 || heldRef.current[key] !== undefined) return;
         e.preventDefault();
         heldRef.current[key] = e.pointerId;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -890,6 +896,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
           brakeRef.current = true;
           session.input.thrust = -1;
         } else session.input[key] = true;
+        if (key === 'fire') haptic('fire');
       },
       onPointerUp: release, onPointerCancel: release, onLostPointerCapture: release,
     };
@@ -898,7 +905,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
    *  its travel goes to the model as mouse travel, turned with the deck. */
   const look = {
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
-      if (session.paused || editing || lookRef.current) return;
+      if (session.paused || lookRef.current) return;
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
       lookRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -931,77 +938,15 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
   const railLabel = (key: string) =>
     key === 'earth' ? tb('earth.name') : key === 'planets' || key === 'stars' ? t(`groups.${key}`) : t(`bodies.${key}`);
 
-  // ── The layout editor: no longer offered in the menu (the deck keeps
-  // only the keys it needs); a layout saved before still applies. ──
-  const closeEditor = (keep: boolean) => {
-    if (keep) saveLayout(layout);
-    else setLayout(layoutBefore.current);
-    setEditing(false);
-    setPicked(null);
-    if (!pausedBefore.current) resume();
-  };
-  const nudgeSize = (dir: number) => {
-    if (!picked) return;
-    setLayout((l) => {
-      const p = l[picked] ?? { x: 0, y: 0, s: 1 };
-      return { ...l, [picked]: { ...p, s: Math.min(1.6, Math.max(0.6, +(p.s + dir * 0.1).toFixed(2))) } };
-    });
-  };
-  /** Ghosts sit over the controls they move; they are re-fitted from the
-   *  live boxes whenever the layout changes. */
-  useEffect(() => {
-    if (!editing) return;
-    const root = rootRef.current;
-    if (!root) return;
-    const fit = () => {
-      const R = root.getBoundingClientRect();
-      for (const id of PLACEABLE) {
-        const el = placedRefs.current[id];
-        const ghost = ghostRefs.current[id];
-        if (!el || !ghost) continue;
-        const r = el.getBoundingClientRect();
-        const off = r.width === 0 || getComputedStyle(el).visibility === 'hidden';
-        ghost.hidden = off;
-        if (off) continue;
-        ghost.style.left = `${r.left - R.left}px`;
-        ghost.style.top = `${r.top - R.top}px`;
-        ghost.style.width = `${r.width}px`;
-        ghost.style.height = `${r.height}px`;
-      }
-    };
-    fit();
-    const id = requestAnimationFrame(fit);
-    window.addEventListener('resize', fit);
-    return () => { cancelAnimationFrame(id); window.removeEventListener('resize', fit); };
-  }, [editing, layout, picked]);
-  const ghostDrag = (id: Placeable) => ({
-    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
-      if (dragRef.current || e.button !== 0) return;
-      e.preventDefault();
-      dragRef.current = { id, pointer: e.pointerId, x: e.clientX, y: e.clientY };
-      e.currentTarget.setPointerCapture(e.pointerId);
-      setPicked(id);
-    },
-    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
-      const d = dragRef.current;
-      const root = rootRef.current;
-      if (!d || d.id !== id || d.pointer !== e.pointerId || !root) return;
-      const dx = (e.clientX - d.x) / root.clientWidth;
-      const dy = (e.clientY - d.y) / root.clientHeight;
-      d.x = e.clientX; d.y = e.clientY;
-      setLayout((l) => {
-        const p = l[id] ?? { x: 0, y: 0, s: 1 };
-        return { ...l, [id]: { ...p, x: +(p.x + dx).toFixed(4), y: +(p.y + dy).toFixed(4) } };
-      });
-    },
-    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => { if (dragRef.current?.pointer === e.pointerId) dragRef.current = null; },
-    onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => { if (dragRef.current?.pointer === e.pointerId) dragRef.current = null; },
-  });
-  const placed = (id: Placeable) => ({ 'data-place': id, ref: (el: HTMLElement | null) => { placedRefs.current[id] = el; } });
-  const keysOff = (paused && !editing);
+  const hud = (id: string) => ({ 'data-hud-id': id });
+  const keysOff = paused;
+  // Under a thumb, every control goes where the pilot's layout puts it
+  // (game/hud-layout); applied on mount and on a change, never per frame.
+  useHudLayout(rootRef, 'flight', touch && active, [session.armed, immersive, arrival !== null]);
 
   return (
-    <div ref={rootRef} className="flight-hud" data-touch={touch} data-phase={active ? 'flying' : 'idle'} data-paused={paused} data-immersive={immersive} data-menu={menu} data-editing={editing} data-arrival={arrival !== null} hidden={landed}>
+    <div ref={rootRef} className="flight-hud" data-touch={touch} data-phase={active ? 'flying' : 'idle'} data-paused={paused} data-immersive={immersive} data-menu={menu} data-arrival={arrival !== null} hidden={landed}>
+      <div className="hud-safe" aria-hidden />
       {!active ? (
         <div className="flight-hud__launch">
           <button type="button" className="flight-hud__ship" onClick={() => setShipKind(SHIPS[(SHIPS.indexOf(shipKind) + 1) % SHIPS.length])} aria-label={t('hangar')}>
@@ -1071,7 +1016,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
             </div>
           )}
 
-          <div className="flight-hud__head" {...placed('head')}>
+          <div className="flight-hud__head" {...hud('head')}>
             <span ref={placeRef} className="flight-hud__title" />
             <span ref={subRef} className="flight-hud__sub" />
             <div className="flight-hud__readings">
@@ -1082,7 +1027,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
           </div>
 
           {/* Top right: the menu. Everything else lives in it. */}
-          <div className="flight-hud__top-keys" {...placed('topkeys')}>
+          <div className="flight-hud__top-keys" {...hud('topkeys')}>
             <button type="button" className="flight-hud__round" {...tapKey(() => { setMenu((m) => !m); setHelp(false); })} aria-expanded={menu} aria-haspopup="menu" aria-label={t('menu')} title={t('menu')}>
               {menu ? <X size={19} aria-hidden /> : <Menu size={19} aria-hidden />}
             </button>
@@ -1093,6 +1038,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
             <button type="button" className="flight-hud__round flight-hud__photo" {...tapKey(() => { setMenu(false); photo.request(); })} disabled={keysOff || arrival !== null} aria-label={t('photo')} title={t('photo')}>
               <Aperture size={18} aria-hidden />
             </button>
+            {touch && <FullscreenButton className="flight-hud__round flight-hud__full" />}
             {menu && (
               <div className="flight-hud__menu" role="menu" aria-label={t('menu')}>
                 <button type="button" role="menuitem" onClick={() => { (paused ? resume : pause)(); setMenu(false); }}>
@@ -1130,7 +1076,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
           </div>
 
           {/* Right: the drive card and the standing order. */}
-          <div className="flight-hud__side" {...placed('side')}>
+          <div className="flight-hud__side" {...hud('side')}>
             <FlightJumpCard session={session} paused={keysOff} touch={touch} />
             <div ref={orderRef} className="flight-hud__card flight-hud__order" hidden>
               <span className="flight-hud__card-icon"><Radio size={18} aria-hidden /></span>
@@ -1143,6 +1089,12 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
             </div>
           </div>
 
+          {coach && (
+            <div className="flight-hud__coach" role="status" onPointerDown={() => setCoach(false)}>
+              <span>{t('coach.move')}</span><span>{t('coach.look')}</span><span>{t('coach.fire')}</span>
+              <small>{t('coach.more')}</small>
+            </div>
+          )}
           {help && (
             <div className="flight-hud__help" role="dialog" aria-label={t('help')}>
               <div className="flight-hud__help-head">
@@ -1165,7 +1117,7 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
           <div className="flight-hud__dock">
             <div className="flight-hud__prompts">
               {/* The way down: names the world, fills as the ship closes, and lands it in one press. */}
-              <button type="button" ref={landRef} className="flight-hud__prompt flight-hud__land" hidden tabIndex={-1}
+              <button type="button" ref={landRef} className="flight-hud__prompt flight-hud__land" {...hud('land')} hidden tabIndex={-1}
                 onMouseDown={(e) => e.preventDefault()} {...tapKey(() => { session.input.landRequest = true; })}>
                 <span className="flight-hud__land-icon"><ArrowDownToLine size={15} aria-hidden /></span>
                 <span className="flight-hud__land-text">
@@ -1176,9 +1128,8 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
               </button>
             </div>
             {touch && (
-              <div className="flight-hud__move" {...placed('move')}>
-                {(!paused || editing) && <GameStick label={t('move')} rotated={landscape} onMove={(x, y) => {
-                  if (editing) return;
+              <div className="flight-hud__move" {...hud('move')}>
+                {!paused && <GameStick label={t('move')} rotated={landscape} onMove={(x, y) => {
                   thrustRef.current = y;
                   session.input.thrust = brakeRef.current ? -1 : y;
                   session.input.yaw = x;
@@ -1190,34 +1141,38 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
             <div className="flight-hud__keys" data-combat={session.armed}>
               {touch ? (
                 <>
-                  {session.armed && <button type="button" className="flight-hud__key flight-hud__key--fire" {...placed('fire')} {...hold('fire')} disabled={keysOff} aria-label={t('fire')} title={t('fire')}><Crosshair size={26} aria-hidden /><span>{t('fire')}</span></button>}
+                  {session.armed && <button type="button" className="flight-hud__key flight-hud__key--fire" {...hud('fire')} {...hold('fire')} disabled={keysOff} aria-label={t('fire')} title={t('fire')}><Crosshair size={26} aria-hidden /><span>{t('fire')}</span></button>}
                   {session.armed && (() => { const Icon = WEAPON_ICONS[weapon]; return (
-                    <button type="button" className="flight-hud__key flight-weapon" data-weapon={weapon} {...placed('weapon')} {...tapKey(() => { session.input.weaponStep = 1; })} disabled={keysOff} aria-label={`${t('weapons.next')} · ${t(`weapons.${weapon}`)}`} title={t('weapons.next')}>
+                    <button type="button" className="flight-hud__key flight-weapon" data-weapon={weapon} {...hud('weapon')} {...tapKey(() => { session.input.weaponStep = 1; })} disabled={keysOff} aria-label={`${t('weapons.next')} · ${t(`weapons.${weapon}`)}`} title={t('weapons.next')}>
                       <Icon size={18} aria-hidden /><span className="flight-weapon__name">{t(`weapons.${weapon}`)}</span>
                       <span ref={ammoRef} className="flight-weapon__ammo" data-n="4">{MISSILE_PIPS.map((i) => <i key={i} />)}</span>
                       <span className="flight-weapon__charge"><i ref={chargeRef} /></span>
                       {!touch && <kbd>B</kbd>}
                     </button>
                   ); })()}
-                  <button type="button" className="flight-hud__key" {...placed('boost')} {...hold('boost')} disabled={keysOff} aria-label={t('boost')} title={t('boost')}><ChevronsUp size={20} aria-hidden /><span>{t('boost')}</span></button>
-                  <button type="button" className="flight-hud__key" {...placed('brake')} {...hold('brake')} disabled={keysOff} aria-label={t('brake')} title={t('brake')}><Pause size={16} aria-hidden /><span>{t('brake')}</span></button>
-                  <div className="flight-hud__gear-slot" {...placed('gear')}><FlightGear session={session} paused={keysOff} touch={touch} /></div>
+                  <button type="button" className="flight-hud__key" {...hud('boost')} {...hold('boost')} disabled={keysOff} aria-label={t('boost')} title={t('boost')}><ChevronsUp size={20} aria-hidden /><span>{t('boost')}</span></button>
+                  <button type="button" className="flight-hud__key" {...hud('brake')} {...hold('brake')} disabled={keysOff} aria-label={t('brake')} title={t('brake')}><Pause size={16} aria-hidden /><span>{t('brake')}</span></button>
+                  <div className="flight-hud__gear-slot" {...hud('gear')}><FlightGear session={session} paused={keysOff} touch={touch} /></div>
                 </>
               ) : (
                 <>
                   {session.armed && (() => { const Icon = WEAPON_ICONS[weapon]; return (
-                    <button type="button" className="flight-hud__key flight-weapon" data-weapon={weapon} {...placed('weapon')} {...tapKey(() => { session.input.weaponStep = 1; })} disabled={keysOff} aria-label={`${t('weapons.next')} · ${t(`weapons.${weapon}`)}`} title={t('weapons.next')}>
+                    <button type="button" className="flight-hud__key flight-weapon" data-weapon={weapon} {...hud('weapon')} {...tapKey(() => { session.input.weaponStep = 1; })} disabled={keysOff} aria-label={`${t('weapons.next')} · ${t(`weapons.${weapon}`)}`} title={t('weapons.next')}>
                       <Icon size={18} aria-hidden /><span className="flight-weapon__name">{t(`weapons.${weapon}`)}</span>
                       <span ref={ammoRef} className="flight-weapon__ammo" data-n="4">{MISSILE_PIPS.map((i) => <i key={i} />)}</span>
                       <span className="flight-weapon__charge"><i ref={chargeRef} /></span>
                       {!touch && <kbd>B</kbd>}
                     </button>
                   ); })()}
-                  <div className="flight-hud__gear-slot" {...placed('gear')}><FlightGear session={session} paused={keysOff} touch={touch} /></div>
+                  <div className="flight-hud__gear-slot" {...hud('gear')}><FlightGear session={session} paused={keysOff} touch={touch} /></div>
                 </>
               )}
             </div>
-            <div className="flight-hud__console" {...placed('console')}>
+            <div className="flight-hud__console">
+              {/* Under a thumb the console is two pieces placed on their own:
+                  the radar and the range (top left), the dial and the bars
+                  (top centre). On a desk the wrappers are not boxes at all. */}
+              <div className="flight-hud__nav" {...hud('radar')}>
               <button type="button" className="flight-hud__radar" aria-label={t('target')} {...tapKey(() => { session.input.targetStep = 1; })} disabled={keysOff}>
                 <canvas ref={radarRef} aria-hidden />
               </button>
@@ -1225,6 +1180,8 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
                 <span ref={rangeLabelRef} className="flight-hud__console-label" />
                 <span ref={rangeRef} className="flight-hud__console-value">0 km</span>
               </div>
+              </div>
+              <div className="flight-hud__vitals" {...hud('status')}>
               <div className="flight-hud__speed">
                 <svg viewBox="0 0 120 120" aria-hidden>
                   <circle cx="60" cy="60" r="52" />
@@ -1239,28 +1196,10 @@ export function PlayerShip({ session, onActiveChange, onLand, onStandby, onWarm,
                   <span className="flight-hud__track"><span ref={(el) => { barRefs.current[i] = el; }} /></span>
                 </div>; })}
               </div>
+              </div>
             </div>
           </div>
 
-          {/* The layout editor: a ghost over every control, a bar to keep or
-              drop the result, and a size for whichever ghost is held. */}
-          {editing && (
-            <div className="flight-hud__editor" role="dialog" aria-label={t('customize')}>
-              {PLACEABLE.map((id) => (
-                <div key={id} ref={(el) => { ghostRefs.current[id] = el; }} className="flight-hud__ghost" data-picked={picked === id} {...ghostDrag(id)} hidden>
-                  <span>{t(`places.${id}`)}</span>
-                </div>
-              ))}
-              <div className="flight-hud__editor-bar">
-                <span className="flight-hud__editor-hint">{picked ? t(`places.${picked}`) : t('layoutHint')}</span>
-                <button type="button" onClick={() => nudgeSize(-1)} disabled={!picked} aria-label={t('sizeDown')} title={t('sizeDown')}><Minus size={16} aria-hidden /></button>
-                <button type="button" onClick={() => nudgeSize(1)} disabled={!picked} aria-label={t('sizeUp')} title={t('sizeUp')}><Plus size={16} aria-hidden /></button>
-                <button type="button" onClick={() => { setLayout({}); setPicked(null); }} aria-label={t('layoutReset')} title={t('layoutReset')}><RotateCcw size={16} aria-hidden /></button>
-                <button type="button" onClick={() => closeEditor(false)} aria-label={t('layoutCancel')} title={t('layoutCancel')}><X size={16} aria-hidden /></button>
-                <button type="button" className="flight-hud__editor-save" onClick={() => closeEditor(true)}><Check size={16} aria-hidden /><span>{t('layoutSave')}</span></button>
-              </div>
-            </div>
-          )}
         </>
       )}
     </div>

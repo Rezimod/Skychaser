@@ -115,11 +115,29 @@ describe('settings', () => {
     updateSettings({ sensitivity: 9, fov: 10, invertY: true, volume: 0.4 });
     expect(getSettings()).toMatchObject({ sensitivity: 3, fov: 45, invertY: true, volume: 0.4 });
     const stored = JSON.parse(localStorage.getItem('stellar_explore_settings')!);
-    expect(stored).toEqual({ v: 1, quality: 'auto', sensitivity: 3, invertY: true, fov: 45, slowMo: true, cineLanding: true });
+    expect(stored).toEqual({ v: 1, quality: 'auto', sensitivity: 3, invertY: true, fov: 45, slowMo: true, longLanding: false, haptics: true });
     expect(soundVolume()).toBe(0.4);
     resetSettings();
     expect(getSettings()).toEqual(defaultSettings());
     expect(localStorage.getItem('stellar_explore_settings')).toBeNull();
+  });
+  it('the long landing is opt-in: an old save with the cinematic camera on does not bring it back', async () => {
+    // A fresh copy of the module reads the device's save, as a reload would.
+    localStorage.setItem('stellar_explore_settings', JSON.stringify({ v: 1, cineLanding: true }));
+    vi.resetModules();
+    const fresh = await import('@/game/settings');
+    expect(fresh.getSettings().longLanding).toBe(false);
+    localStorage.setItem('stellar_explore_settings', JSON.stringify({ v: 1, longLanding: true }));
+    vi.resetModules();
+    expect((await import('@/game/settings')).getSettings().longLanding).toBe(true);
+  });
+  it('keeps the haptics switch, on unless turned off (a save from before it existed is on)', async () => {
+    updateSettings({ haptics: false });
+    expect(JSON.parse(localStorage.getItem('stellar_explore_settings')!).haptics).toBe(false);
+    localStorage.setItem('stellar_explore_settings', JSON.stringify({ v: 1, sensitivity: 2 }));
+    vi.resetModules();
+    const fresh = await import('@/game/settings');
+    expect(fresh.getSettings()).toMatchObject({ sensitivity: 2, haptics: true });
   });
   it('ignores a save from another version', () => {
     localStorage.setItem('stellar_explore_settings', JSON.stringify({ v: 0, sensitivity: 2 }));

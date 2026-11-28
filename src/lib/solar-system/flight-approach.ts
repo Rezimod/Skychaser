@@ -25,10 +25,12 @@
 
 import { isGlobeWorld, PLANET_BODIES } from '@/lib/solar-system/planet-frame';
 
-export type ApproachPhase = 'transit' | 'approach' | 'entry' | 'burn' | 'glide' | 'orbit' | 'done';
-/** Which run: the entry through air, the burn over vacuum, or — for the
- *  worlds flown down from orbit in their own scene — orbit insertion. */
-export type ApproachProfile = 'air' | 'airless' | 'orbit';
+export type ApproachPhase = 'transit' | 'approach' | 'entry' | 'burn' | 'glide' | 'orbit' | 'dive' | 'done';
+/** Which run: the entry through air, the burn over vacuum, for the worlds
+ *  flown down from orbit in their own scene orbit insertion — or the quick
+ *  `dive` every landing takes now: a second or two pushing in at the world,
+ *  then the cut to the crew standing at the base. */
+export type ApproachProfile = 'air' | 'airless' | 'orbit' | 'dive';
 
 export interface ApproachLeg {
   phase: ApproachPhase;
@@ -119,8 +121,42 @@ export function approachProfileFor(site: string, bodyAtmosphere?: number): Appro
 const profileOf = (p: boolean | ApproachProfile | undefined): ApproachProfile => (p === true ? 'airless' : p === false || p === undefined ? 'air' : p);
 export const legsFor = (airless: boolean | ApproachProfile): ApproachLeg[] => {
   const p = profileOf(airless);
-  return p === 'orbit' ? ORBIT_LEGS : p === 'airless' ? AIRLESS_LEGS : APPROACH_LEGS;
+  return p === 'orbit' ? ORBIT_LEGS : p === 'airless' ? AIRLESS_LEGS : p === 'dive' ? DIVE_LEGS : APPROACH_LEGS;
 };
+
+// ── The dive: how every landing goes now ──
+// Fly in slowly (or press Land) and the ship pushes in at the world on its
+// own for a second or so — the world swelling in the glass, the air glowing
+// on the hull where there is air — and the game cuts to the crew already
+// down at the base. No orbit, no descent, no touchdown to sit through.
+
+/** Where the dive leaves the ship, in body radii: the world fills the glass. */
+export const DIVE_END_RADII = 1.08;
+/** How long the dive takes from the edge of the landing zone, and the most
+ *  it ever takes (the Land key from further out), s. */
+export const DIVE_MIN_SECONDS = 1.2;
+export const DIVE_MAX_SECONDS = 2.4;
+/** How far through the dive (0…1) the game cuts to the surface: the rest of
+ *  it plays under the cross-fade. */
+export const DIVE_CUT_AT = 0.7;
+/** Shown as one leg so the old code that walks the legs still reads it. */
+export const DIVE_LEGS: ApproachLeg[] = [{ phase: 'dive', seconds: DIVE_MIN_SECONDS, drop: 1, swing: 0, pitch: 0.55 }];
+
+/** The dive's length from `startRadii` out: a little longer from further, never long. */
+export function diveSeconds(startRadii: number): number {
+  const extra = Math.max(0, startRadii - 1.4) * 0.5;
+  return Math.min(DIVE_MAX_SECONDS, DIVE_MIN_SECONDS + extra);
+}
+
+/** The air on the hull through the dive, 0…1 of the way: nothing over
+ *  vacuum; over air a glow that builds through the second half. */
+export function diveHeat(t: number, airless: boolean): number {
+  return airless ? 0 : 0.75 * ramp(t, 0.4, 0.95);
+}
+/** The engines through the dive: over vacuum a retro burn at the end. */
+export function diveBurn(t: number, airless: boolean): number {
+  return airless ? 0.8 * ramp(t, 0.45, 0.8) : 0.25 * ramp(t, 0.7, 1);
+}
 /** The run never starts from further out than this, so crossing the system
  *  is the same eleven seconds as dropping out of orbit. */
 export const APPROACH_MAX_RADII = 42;
@@ -202,6 +238,7 @@ export function titleCard(elapsed: number, profile: ApproachProfile = 'air'): nu
 /** Where the arrival is at `elapsed` seconds, having begun `startRadii` out. */
 export function approachPose(elapsed: number, startRadii: number, airless: boolean | ApproachProfile = false): ApproachPose {
   const profile = profileOf(airless);
+  if (profile === 'dive') return divePose(elapsed, startRadii);
   const endRadii = profile === 'orbit' ? ORBIT_END_RADII : APPROACH_END_RADII;
   const from = Math.min(APPROACH_MAX_RADII, Math.max(profile === 'orbit' ? ORBIT_END_RADII + 0.05 : APPROACH_MIN_RADII, startRadii));
   const height = (drop: number) => from + (endRadii - from) * drop;
@@ -231,6 +268,26 @@ export function approachPose(elapsed: number, startRadii: number, airless: boole
     pitch = leg.pitch;
   }
   return { phase: 'done', legT: 1, t: 1, radii: height(drop), swing, pitch, done: true };
+}
+
+/** The dive at `elapsed` seconds: straight in along the line the ship was
+ *  on, fastest at the start and easing to a stop at the end (the punch-in),
+ *  the nose coming down onto the world. */
+export function divePose(elapsed: number, startRadii: number): ApproachPose {
+  const from = Math.min(APPROACH_MAX_RADII, Math.max(DIVE_END_RADII + 0.02, startRadii));
+  const total = diveSeconds(from);
+  const t = unit(Math.max(0, elapsed) / total);
+  const e = 1 - (1 - t) * (1 - t) * (1 - t);
+  const done = t >= 1;
+  return {
+    phase: done ? 'done' : 'dive',
+    legT: t,
+    t,
+    radii: from + (DIVE_END_RADII - from) * e,
+    swing: 0,
+    pitch: 0.55 * smooth(t),
+    done,
+  };
 }
 
 /** A world the ship can land on: it has an entry in the air table. */

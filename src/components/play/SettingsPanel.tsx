@@ -1,25 +1,34 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { FOV_RANGE, getSettings, onSettingsChange, resetSettings, SENSITIVITY_RANGE, updateSettings, type QualityPreset } from '@/game/settings';
 import { clearQualityGovernor, governedQuality, QUALITY_LEVELS, type QualityLevel } from '@/game/quality';
 import { game } from '@/game/state';
 import { markRelocale } from '@/game/save';
+import { hapticsAvailable } from '@/game/haptics';
 import { GamePanel } from './GamePanel';
 
 interface SettingsPanelProps {
   onClose: () => void;
+  /** The touch layout editor ("Customize controls"). */
+  onCustomize?: () => void;
 }
 
 const LOCALES = ['en', 'ka'] as const;
 const QUALITY_LABEL: Record<QualityLevel, string> = { performance: 'qualityPerformance', balanced: 'qualityBalanced', high: 'qualityHigh', ultra: 'qualityUltra' };
 
-export function SettingsPanel({ onClose }: SettingsPanelProps) {
+export function SettingsPanel({ onClose, onCustomize }: SettingsPanelProps) {
   const t = useTranslations('play');
   const locale = useLocale();
   const s = useSyncExternalStore(onSettingsChange, getSettings, getSettings);
   const governed = governedQuality();
+  // Read after mount: what the device can do is not known to the first paint.
+  const [device, setDevice] = useState({ touch: false, buzz: false });
+  useEffect(() => {
+    setDevice({ touch: window.matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0, buzz: hapticsAvailable() });
+  }, []);
   const setLocale = (next: string) => {
     if (next === locale) return;
     document.cookie = `stellar_locale=${next}; path=/; max-age=${60 * 60 * 24 * 365}`;
@@ -30,6 +39,14 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
   };
   return (
     <GamePanel title={t('settings')} onClose={onClose}>
+      {device.touch && onCustomize && (
+        <div className="game-setting">
+          <button type="button" className="game-setting__wide" onClick={onCustomize}>
+            <SlidersHorizontal size={18} aria-hidden /><span>{t('hudEditor.open')}</span>
+          </button>
+          <p className="game-setting__note">{t('hudEditor.openNote')}</p>
+        </div>
+      )}
       <div className="game-setting">
         <label htmlFor="gs-quality">{t('settingsPanel.quality')}</label>
         <select id="gs-quality" value={s.quality} onChange={(e) => {
@@ -68,9 +85,15 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
       </div>
       <p className="game-setting__note">{t('settingsPanel.slowMoNote')}</p>
       <div className="game-setting game-setting--row">
-        <label htmlFor="gs-cine">{t('settingsPanel.cineLanding')}</label>
-        <input id="gs-cine" type="checkbox" checked={s.cineLanding} onChange={(e) => updateSettings({ cineLanding: e.target.checked })} />
+        <label htmlFor="gs-cine">{t('settingsPanel.longLanding')}</label>
+        <input id="gs-cine" type="checkbox" checked={s.longLanding} onChange={(e) => updateSettings({ longLanding: e.target.checked })} />
       </div>
+      {device.buzz && (
+        <div className="game-setting game-setting--row">
+          <label htmlFor="gs-haptics">{t('settingsPanel.haptics')}</label>
+          <input id="gs-haptics" type="checkbox" checked={s.haptics} onChange={(e) => updateSettings({ haptics: e.target.checked })} />
+        </div>
+      )}
       <div className="game-setting">
         <label htmlFor="gs-vol">{t('settingsPanel.volume')} <b>{Math.round(s.volume * 100)}%</b></label>
         <input id="gs-vol" type="range" min={0} max={1} step={0.05} value={s.volume}

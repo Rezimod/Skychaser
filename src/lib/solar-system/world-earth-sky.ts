@@ -28,6 +28,15 @@ import { azAltToDir, bodyAzAlt, moonState } from '@/lib/solar-system/world-earth
 import { haze } from '@/lib/solar-system/world-earth-haze';
 import { skyAt } from '@/lib/solar-system/surface-orbit';
 
+/** Rayleigh extinction at the ground, green, 1/m. */
+export const RAYLEIGH_BETA = 1.2e-5;
+/** Forecast models top their visibility out near 24 km ("15 miles"): read
+ *  that as clean air past what they report — on a clear day the Caucasus
+ *  shows from Tbilisi, a hundred kilometres off — less so under cloud. */
+export function clearAir(visibility: number, cloud: number): number {
+  return visibility >= 24000 ? Math.max(visibility, 70000 * (1 - 0.6 * cloud)) : visibility;
+}
+
 /** Display units per unit of solar irradiance: a clear noon zenith near 0.25, the horizon under
  *  the bloom threshold, so the sky never glows over the scene. */
 const SKY_SCALE = 14;
@@ -403,7 +412,11 @@ export function makeEarthSky(renderer: THREE.WebGLRenderer, lite: boolean, start
     const kt = ((LUT_EL >> 3) * LUT_AZ) * 4;
     haze.uHazeSunColor.value.setRGB(sunTable[kt] + glow * 2.2, sunTable[kt + 1] + glow * 1.5, sunTable[kt + 2] + glow).multiplyScalar(Math.min(gain * 0.55 * (1 - 0.6 * overcast), 1.1 / Math.max(1e-6, luminance([sunTable[kt], sunTable[kt + 1], sunTable[kt + 2]]))));
     haze.uHazeSunDir.value.copy(state.sunDir);
-    haze.uHazeBeta.value = 3.912 / Math.max(2000, state.visibility);
+    // A reported visibility is the meteorological optical range: the 5 % contrast threshold, β = 3.0 / MOR.
+    haze.uHazeBeta.value = 3.0 / Math.max(2000, clearAir(state.visibility, state.cloud));
+    // Of that, the air's own Rayleigh part does not thin with height; the aerosol does, in about a kilometre.
+    haze.uHazeFloor.value = Math.min(0.9, RAYLEIGH_BETA / haze.uHazeBeta.value);
+    haze.uHazeScale.value = 1000;
 
     // Clouds: lit by the Sun where it is up, by the city from underneath where it is not.
     // A cloud base is lit through the cloud: a few percent of the sunlight, plus the sky under it.

@@ -13,6 +13,7 @@ import {
 import { withHaze } from '@/lib/solar-system/world-earth-haze';
 import { currentQuality, type QualityProfile } from '@/game/quality';
 import { cellKey } from '@/lib/solar-system/world-earth-city';
+import { groundUniforms, injectFoliage } from '@/lib/solar-system/world-earth-ground';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export interface StreetsHandle {
@@ -29,6 +30,8 @@ export interface StreetsHandle {
 const ROAD_REACH = 2100;
 const STREET_CELL = 1000;
 const TREE_CELL = 700;
+/** No filled-in tree this near the pad, m: the crew steps out onto open lawn with the city in view. */
+export const PAD_CLEAR = 55;
 
 const hash2 = (x: number, z: number, s = 0) => {
   let n = (Math.round(x * 7) * 374761393 + Math.round(z * 7) * 668265263 + s * 1442695041) | 0;
@@ -281,7 +284,11 @@ export function makeStreets(data: EarthData, heightAt: (x: number, z: number) =>
   cone.computeVertexNormals();
   coneFaceted.dispose();
   geometries.push(broad, cone);
-  const leafMat = withHaze(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, metalness: 0 }), 'leaves');
+  // Leaf clumps on balanced and up, from the ground's noise (made with the terrain, before the streets).
+  const clumps = !lite && !!groundUniforms.uGroundNoise.value;
+  const triplanar = clumps && currentQuality().level !== 'balanced';
+  const leafMat = withHaze(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, metalness: 0 }),
+    `leaves${clumps ? (triplanar ? '-clumps3' : '-clumps1') : ''}`, false, clumps ? (shader) => injectFoliage(shader, triplanar) : undefined);
   materials.push(leafMat);
   const treeCells = new Map<string, { broad: THREE.Matrix4[]; broadCol: THREE.Color[]; conifer: THREE.Matrix4[]; conCol: THREE.Color[] }>();
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const up = new THREE.Vector3(0, 1, 0);
@@ -308,6 +315,7 @@ export function makeStreets(data: EarthData, heightAt: (x: number, z: number) =>
       cell.broadCol.push(srgb(0.27 + dry * 0.12, 0.35 + dry * 0.06, 0.17));
     }
   };
+  const pad = data.manifest.pad;
   for (const t of data.trees) addTree(t.x, t.z, t.conifer, t.height);
   {
     const step = walk.cell;
@@ -319,6 +327,8 @@ export function makeStreets(data: EarthData, heightAt: (x: number, z: number) =>
       const chance = c === COVER.forest ? 0.38 : c === COVER.grass ? 0.08 : c === COVER.scrub ? 0.1 : 0;
       if (!chance || hash2(i, j, 21) > chance) continue;
       const jx = x + (hash2(i, j, 22) - 0.5) * step; const jz = z + (hash2(i, j, 23) - 0.5) * step;
+      // The lawn round the pad stays open: no trunk stands in the first view off the ship.
+      if (Math.hypot(jx - pad.x, jz - pad.z) < PAD_CLEAR) continue;
       // Planted pines on the slopes under Mtatsminda and Narikala; broadleaf elsewhere.
       addTree(jx, jz, c === COVER.forest && heightAt(jx, jz) > 520 && hash2(i, j, 24) < 0.45, 0);
     }

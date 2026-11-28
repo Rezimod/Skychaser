@@ -50,6 +50,7 @@ import { onQualityChange } from '@/game/quality';
 import { makeKit } from '@/lib/solar-system/moon-kit';
 import { makeCameraRig, type ChaseTarget, type ChaseTuning } from '@/lib/solar-system/moon-camera';
 import { getSettings, onSettingsChange } from '@/game/settings';
+import { ARRIVE_SETTLE_DIST, ARRIVE_SETTLE_PITCH, ARRIVE_SETTLE_S, QUICK_ASCENT_S } from '@/lib/solar-system/auto-land';
 import { game } from '@/game/state';
 import { hasObjectives } from '@/game/mode';
 import { makeInteractions, type InteractionContext, type InteractionPrompt } from '@/lib/solar-system/moon-interactions';
@@ -276,6 +277,9 @@ export interface MoonSurfaceHandle {
   forceInteract: (id: string, seconds?: number) => boolean;
   /** Straight to the ground (tests, benches, the resume after a lost GPU). */
   skipDescent: () => void;
+  /** The quick landing's arrival: the crew already out at the base, the
+   *  camera settling in from a little higher and further back. */
+  landAtBase: () => void;
   /** Development: from orbit straight to the powered descent, or to the top of the braking burn. */
   skipOrbit: () => void;
   skipToEntry: () => void;
@@ -799,6 +803,16 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
         audio.thump(12);
         cam.shake(0.5);
         ascentFrom.copy(camera.position);
+        // The quick take-off is a few seconds: the camera stands back off the
+        // pad at once, so the whole ship is in the shot as it lifts.
+        if (!getSettings().longLanding) {
+          tmp.copy(camera.position).sub(lander.position);
+          tmp.y = 0;
+          if (tmp.lengthSq() < 1e-6) tmp.set(0, 0, 1);
+          tmp.normalize().multiplyScalar(lander.chase * 1.5);
+          ascentFrom.copy(lander.position).add(tmp);
+          ascentFrom.y = Math.max(lander.position.y + lander.chase * 0.35, terrain.heightAt(ascentFrom.x, ascentFrom.z) + 2);
+        }
       },
     });
   };
@@ -982,6 +996,9 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
   let dived = false;
   let handTaken = false;
   let egressHold = 0;
+  /** The quick landing: snap the camera onto the pad, and step out into the arrival's settle. */
+  let snapDescent = false;
+  let arriveSettle = false;
   /** The descent camera's lean into the drift, rad. */
   let descentRoll = 0;
   const walk: WalkInput = { moveX: 0, moveZ: 0, jump: false, run: false, crouch: false, work: false };
@@ -1087,12 +1104,15 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
         lander.update(dt, landerIn, terrain.heightAt);
         const climb = lander.telemetry.climb;
         tmp.copy(lander.position).y += 2.5;
-        descentPos.copy(ascentFrom).lerp(tmp, THREE.MathUtils.smoothstep(climb, 1.5, 6) * 0.55);
+        const rise = getSettings().longLanding ? THREE.MathUtils.smoothstep(climb, 1.5, 6) : THREE.MathUtils.smoothstep(climb, 0.4, QUICK_ASCENT_S);
+        descentPos.copy(ascentFrom).lerp(tmp, rise * 0.55);
         descentPos.y = Math.max(ascentFrom.y, descentPos.y);
         camera.position.lerp(descentPos, 1 - Math.exp(-dt * 3));
         camera.lookAt(tmp);
+        // The quick take-off: a few seconds of the climb, and back up to the ship.
+        if (!getSettings().longLanding && climb > QUICK_ASCENT_S) telemetry.ascended = true;
         // Clear of the ground: the climb becomes the flight back to orbit.
-        if (climb > ASCENT_HANDOFF) { flight.beginAscent(); telemetry.orbital = flight.telemetry; }
+        else if (climb > ASCENT_HANDOFF) { flight.beginAscent(); telemetry.orbital = flight.telemetry; }
       }
       rover.update(dt, 0, 0, base.colliders, TERRAIN_WALK_RADIUS);
       rover.present(1);
@@ -1130,7 +1150,9 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
       telemetry.touchdownIn = lt.descent > 0.2 ? lt.altitude / lt.descent : 0;
       const close = THREE.MathUtils.clamp(1 - lt.altitude / 80, 0, 1);
       tmp.copy(lander.position).y += 2.0;
-      descentFocus.lerp(tmp, t < dt * 2 ? 1 : 1 - Math.exp(-dt * 3.5));
+      const snapCam = t < dt * 2 || snapDescent;
+      snapDescent = false;
+      descentFocus.lerp(tmp, snapCam ? 1 : 1 - Math.exp(-dt * 3.5));
       // The chase rides low on the tail — behind and a little above the
       // hull, so the ground fills the glass past its nose — and closes in
       // as the ground comes up.
@@ -1144,7 +1166,7 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
       );
       const floor = terrain.heightAt(descentPos.x, descentPos.z) + 2.2;
       if (descentPos.y < floor) descentPos.y = floor;
-      if (t < dt * 2) camera.position.copy(descentPos);
+      if (snapCam) camera.position.copy(descentPos);
       else camera.position.lerp(descentPos, 1 - Math.exp(-dt * 4.5));
       if (lt.throttle > 0.05 && lt.altitude < 40) camera.position.y += Math.sin(t * 37) * 0.02 * lt.throttle;
       camera.lookAt(descentFocus);
@@ -1170,6 +1192,7 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
           cosmonaut.settle();
           cam.yaw = 0;
           setView('chase');
+          if (arriveSettle) { arriveSettle = false; cam.settle(ARRIVE_SETTLE_S, ARRIVE_SETTLE_DIST, ARRIVE_SETTLE_PITCH); }
           audio.bleep();
           if (devBackrooms === 'fall') handle.fallIntoBackrooms();
           else if (devBackrooms) enterBackrooms();
@@ -1558,6 +1581,13 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
       telemetry.phase = 'touchdown';
       telemetry.grade = 'feather';
       egressHold = 0.2;
+    },
+    landAtBase() {
+      if (telemetry.phase === 'surface') return;
+      handle.skipDescent();
+      egressHold = 0;
+      snapDescent = true;
+      arriveSettle = true;
     },
     skipOrbit() { if (telemetry.phase === 'orbit') flight.skip(); },
     skipToEntry() { if (telemetry.phase === 'orbit') { flight.skipToEntry(); dived = true; } },

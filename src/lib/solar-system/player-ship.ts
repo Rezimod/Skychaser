@@ -37,7 +37,8 @@ import {
 import { makeArmory, type LockState } from '@/lib/solar-system/armory';
 import { makeWeaponFx } from '@/lib/solar-system/weapon-fx';
 import { currentQuality } from '@/game/quality';
-import { approachPose, approachProfileFor, APPROACH_SECONDS, legsFor, descentBurn, entryHeat, type ApproachPhase, type ApproachProfile } from '@/lib/solar-system/flight-approach';
+import { approachPose, approachProfileFor, APPROACH_SECONDS, legsFor, descentBurn, diveBurn, diveHeat, entryHeat, isAirlessSite, type ApproachPhase, type ApproachProfile } from '@/lib/solar-system/flight-approach';
+import { disarm, isArmed, landCue, landSpeedLimit, makeLandArm, stepLandArm, type LandCue } from '@/lib/solar-system/auto-land';
 
 export type { ShipKind } from '@/lib/solar-system/ship-mesh';
 export { zoomFlightCamera, clearFlightInput } from '@/lib/solar-system/flight-input';
@@ -289,6 +290,9 @@ export interface FlightInput {
   approachRequest: string | null;
   /** One-shot: the crew have seen it; put the ship where the arrival ends. */
   approachSkip: boolean;
+  /** One-shot: the Land key — the short dive at the world named here, then
+   *  the cut to the surface (the same as flying into its zone slowly). */
+  diveRequest: string | null;
   /** One-shot: this launch starts at the default anchor near the Earth. A
    *  launch without it picks the ship up where this session parked it. */
   fromHome: boolean;
@@ -374,6 +378,9 @@ export interface FlightTelemetry {
   approachT: number;
   approachLegT: number;
   approachId: string;
+  /** The landing zone (auto-land.ts): `land` the ship is going down on its
+   *  own this frame, `slow` it is in a world's zone too fast to land. */
+  landCue: LandCue;
   /** White-out at jump entry / exit, decays to 0. */
   jumpFlash: number;
   crashed: boolean;
@@ -547,7 +554,7 @@ export function createFlightSession(opts: { combat?: boolean; armed?: boolean } 
       thrust: 0, yaw: 0, lookYaw: 0, pitch: 0, roll: 0,
       boost: false, fire: false, align: false, mouseDX: 0, mouseDY: 0,
       modeRequest: null, foilsToggle: false, eject: false, viewToggle: false, assistToggle: false, hudToggle: false, dockRequest: false, landRequest: false, dodge: 0,
-      approachRequest: null, approachSkip: false, fromHome: true, relaunch: false, relaunchAt: '',
+      approachRequest: null, approachSkip: false, diveRequest: null, fromHome: true, relaunch: false, relaunchAt: '',
       targetStep: 0, targetClear: false, targetRequest: null, targetKind: null,
       camZoom: 1, orbiting: false, orbitYaw: 0, orbitPitch: 0,
       weaponStep: 0, weaponPick: null,
@@ -588,6 +595,7 @@ export function createFlightSession(opts: { combat?: boolean; armed?: boolean } 
       approachT: 0,
       approachLegT: 0,
       approachId: '',
+      landCue: '',
       jumpFlash: 0,
       crashed: false,
       respawnIn: 0,
@@ -665,6 +673,8 @@ export interface PlayerShipHandle {
   /** The hull's animated parts — plumes, plasma, streaks — as the flight model drives them. */
   parts: ShipParts;
   spawn: (anchor: FlightAnchor) => void;
+  /** The ship's velocity, live (scene units/s): tests and the QA hooks may set it. */
+  velocity: THREE.Vector3;
   takeDamage: (amount: number, from?: THREE.Vector3) => void;
   /** A gift or salvage reached the ship: top the hull and shields up. */
   repair: (hull: number, shield: number) => void;
@@ -1127,6 +1137,10 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
    *  hard the engines are flaring against the fall. */
   let arrivalHeat = 0;
   let arrivalBurn = 0;
+  /** The dive's world has no air: a retro burn instead of a glow. */
+  let arrivalAirless = false;
+  /** The landing zone's memory: the cooldown since the last start. */
+  const landArm = makeLandArm();
   const arrivalFrom = new THREE.Vector3();
   const arrivalTo = new THREE.Vector3();
   const arrivalAt = new THREE.Vector3();
@@ -1249,6 +1263,11 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     tel.approachPhase = '';
     tel.approachId = '';
     tel.approachT = tel.approachLegT = 0;
+    tel.landCue = '';
+    input.diveRequest = null;
+    // A new start — the game's, a respawn, the climb back from a surface —
+    // never lands at once: the zone waits out a short cooldown.
+    disarm(landArm);
     audio.stopCharge();
     dockHold = 0;
     mode = 'cruise';
@@ -1624,13 +1643,14 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     if (out.lengthSq() < 1e-12) out.copy(arrivalTo);
     out.normalize().multiplyScalar(body.radius * radii).add(body.position);
   };
-  const armApproach = (world: FlightWorld, id: string) => {
+  const armApproach = (world: FlightWorld, id: string, profile?: ApproachProfile) => {
     const body = world.bodies.find((b) => b.id === id && !b.destroyed);
-    if (!body || pilot !== 'ship' || crashT >= 0 || jumpPhase !== 'none') return;
+    if (!body || pilot !== 'ship' || crashT >= 0 || jumpPhase !== 'none' || arrival) return;
     arrival = body;
     arrivalClock = 0;
     cineArmed = false;
-    arrivalProfile = approachProfileFor(id, body.atmosphere);
+    arrivalProfile = profile ?? approachProfileFor(id, body.atmosphere);
+    arrivalAirless = isAirlessSite(id, body.atmosphere);
     arrivalHeat = 0;
     arrivalBurn = 0;
     autodock = null;
@@ -1643,13 +1663,14 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     // the mare the whole way in. Around another star, the star does instead.
     const home = world.bodies.find((b) => b.id === 'earth' && b !== body)
       ?? world.bodies.find((b) => b.kind === 'star' && b !== body);
-    if (home) arrivalTo.copy(home.position).sub(body.position).normalize();
+    if (arrivalProfile === 'dive') arrivalTo.copy(arrivalFrom);
+    else if (home) arrivalTo.copy(home.position).sub(body.position).normalize();
     else arrivalTo.copy(arrivalFrom);
     if (arrivalTo.lengthSq() < 1e-12 || arrivalTo.dot(arrivalFrom) < -0.999) {
       arrivalTo.set(-arrivalFrom.y, arrivalFrom.x, arrivalFrom.z).normalize();
     }
     tel.approachId = body.id;
-    tel.approachPhase = 'transit';
+    tel.approachPhase = arrivalProfile === 'dive' ? 'dive' : 'transit';
     tel.approachT = 0;
     tel.approachLegT = 0;
   };
@@ -1662,10 +1683,11 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     } else {
       arrivalClock += dt;
     }
+    const dive = arrivalProfile === 'dive';
     const pose = approachPose(arrivalClock, arrivalRadii, arrivalProfile);
     const ahead = approachPose(arrivalClock + Math.max(dt, 1 / 120), arrivalRadii, arrivalProfile);
-    arrivalHeat = entryHeat(arrivalClock, arrivalProfile);
-    arrivalBurn = descentBurn(arrivalClock, arrivalProfile);
+    arrivalHeat = dive ? diveHeat(pose.t, arrivalAirless) : entryHeat(arrivalClock, arrivalProfile);
+    arrivalBurn = dive ? diveBurn(pose.t, arrivalAirless) : descentBurn(arrivalClock, arrivalProfile);
     arrivalPointAt(pose.radii, pose.swing, body, arrivalAt);
     arrivalPointAt(ahead.radii, ahead.swing, body, arrivalNext);
     // The integrator does the move; this is the velocity that lands on it.
@@ -1687,16 +1709,27 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     // they came from stands behind the ship over the mare, then falls back
     // onto the tail as the air (or the burn) takes hold, and rides there,
     // behind and a little above, through the glide to the ground.
-    const around = pose.phase === 'approach' ? THREE.MathUtils.smoothstep(pose.legT, 0, 1)
+    // The dive keeps the camera on the tail: it pushes in behind the ship.
+    const around = dive ? 0 : pose.phase === 'approach' ? THREE.MathUtils.smoothstep(pose.legT, 0, 1)
       : pose.phase === 'entry' || pose.phase === 'burn' || pose.phase === 'orbit' ? 1 - THREE.MathUtils.smoothstep(pose.legT, 0, 0.55) : 0;
     input.orbitYaw = around * Math.PI * 0.86;
     input.orbitPitch = around * 0.22;
     tel.approachPhase = pose.phase;
     tel.approachT = pose.t;
     tel.approachLegT = pose.legT;
+    // The dive's end: the ship holds there, nose down over the world, until
+    // the deck has cut to the surface and paused the flight (or a new start
+    // takes it somewhere else).
+    if (pose.done && dive) {
+      vel.set(0, 0, 0);
+      arrivalBurn = 0;
+      return;
+    }
     // Down: the deck takes the con from here and opens the surface.
     if (pose.done) {
       arrival = null;
+      // Handed to the surface: the zone must not take the ship a second time.
+      disarm(landArm);
       arrivalHeat = 0;
       arrivalBurn = 0;
       input.orbitYaw = 0;
@@ -1715,7 +1748,7 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
   let cineArmed = false;
   const arrivalShot = (): CineShot | null => {
     const body = arrival;
-    if (!body || !getSettings().cineLanding || reducedMotion) return null;
+    if (!body || arrivalProfile === 'dive' || !getSettings().longLanding || reducedMotion) return null;
     const legs = legsFor(arrivalProfile);
     const first = legs[0]?.seconds ?? 0;
     const t = arrivalClock;
@@ -1795,6 +1828,7 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
     eva: evaG,
     parts: shipParts,
     spawn,
+    velocity: vel,
     takeDamage(amount, from) {
       damage(amount, false, from);
     },
@@ -1820,6 +1854,11 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
         const id = input.approachRequest;
         input.approachRequest = null;
         armApproach(world, id);
+      }
+      if (input.diveRequest) {
+        const id = input.diveRequest;
+        input.diveRequest = null;
+        if (!dockedTo && !autodock && tel.swallow === '') armApproach(world, id, 'dive');
       }
       // Hands off the controls while the ship flies its own arrival: the one
       // thing the pilot can still do is skip it, and that is read in the step.
@@ -2466,6 +2505,28 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
         tel.nearId = '';
         tel.nearAltKm = 0;
       }
+      // ── The landing zone: in slowly over a world with ground, and the ship
+      // goes down on its own (auto-land.ts) — the dive, then the cut to the
+      // base. Too fast, and the deck says to slow down. ──
+      {
+        const altR = near ? nearD / near.radius : Infinity;
+        stepLandArm(landArm, dt);
+        const cue: LandCue = near ? landCue({
+          site: near.id,
+          altRadii: altR,
+          speed,
+          limit: landSpeedLimit(near.id, regimes.cruise.boost),
+          closing: vel.dot(tmp.copy(near.position).sub(me.position)) > 0,
+          armed: isArmed(landArm),
+          // An arrival flying, or one that has ended and is waiting on the deck to hand over.
+          blocked: !!arrival || tel.approachPhase === 'done' || pilot !== 'ship' || jumpPhase !== 'none' || crashT >= 0 || !!dockedTo || !!autodock || tel.swallow !== '',
+        }) : '';
+        tel.landCue = cue;
+        if (cue === 'land' && near) {
+          disarm(landArm);
+          armApproach(world, near.id, 'dive');
+        }
+      }
       // The organ: nothing until a black hole is the nearest thing, then a
       // swell that grows with every radius closed and holds at the horizon.
       audio.drone(near && near.kind === 'blackhole' && jumpPhase === 'none'
@@ -2482,7 +2543,7 @@ export function createPlayerShip(session: FlightSession): PlayerShipHandle {
       // is, whatever the air under it happens to compute. Orbit insertion
       // stays out of the air altogether (the entry is flown in the surface
       // scene), so nothing the orrery's thick atmosphere shell computes counts.
-      if (arrival && arrivalProfile === 'orbit') { heatTarget = arrivalHeat; atmo = 0; if (alert === 'entry') alert = ''; }
+      if (arrival && (arrivalProfile === 'orbit' || arrivalProfile === 'dive')) { heatTarget = arrivalHeat; atmo = 0; if (alert === 'entry' || alert === 'proximity') alert = ''; }
       else if (arrival) heatTarget = Math.max(heatTarget, arrivalHeat);
       heat += (heatTarget - heat) * (1 - Math.exp(-dt * (arrival ? 7 : 4)));
       if (heat > 0.05 && !arrival) {
