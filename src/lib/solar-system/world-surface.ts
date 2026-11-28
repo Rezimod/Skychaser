@@ -18,6 +18,7 @@
 
 import * as THREE from 'three';
 import { makeMoonDust, type DustHandle } from '@/lib/solar-system/moon-fx';
+import { MOTES, makeAirMotes, moteCount } from '@/lib/solar-system/world-air-motes';
 import { makeCosmonaut, type WalkInput } from '@/lib/solar-system/moon-cosmonaut';
 import { headlamp, jetLight, makeFixedStep, makePressEdge, makeSprintLatch, sprintFrom, walkFromStick, type FootStick } from '@/lib/solar-system/surface-input';
 import { makePrints } from '@/lib/solar-system/moon-prints';
@@ -309,6 +310,11 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
   const prints = makePrints(900, quality.printsMax);
   prints.mesh.visible = !deck;
   scene.add(prints.mesh);
+  // The air's own motes, `balanced` and up: Mars's dust, Proxima b's spores, ice over the giants.
+  const moteLook = MOTES[world];
+  const nMotes = moteCount(moteLook, lite, quality.propDensity);
+  const motes = moteLook && nMotes > 0 ? makeAirMotes(moteLook, nMotes, SUN_DIR, world.length * 131) : null;
+  if (motes) scene.add(motes.points);
   const unsubQuality = onQualityChange((q) => { dust.setCap(Math.min(1300, q.dustMax)); prints.setCap(q.printsMax); });
   undo.push(unsubQuality);
   const kit = makeKit(lite);
@@ -892,6 +898,11 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
     if (telemetry.bannerHold <= 0) telemetry.banner = '';
 
     dust.update(dt, heightAt);
+    if (motes) {
+      // Only near the ground: from orbit the box would hang dust in space.
+      motes.points.visible = telemetry.phase === 'surface' || telemetry.phase === 'touchdown' || (telemetry.phase === 'descent' && camera.position.y < 400);
+      motes.update(dt, renderer.getPixelRatio());
+    }
     terrain?.update?.(dt);
     sky?.update(dt, camera.position);
     if (earth) {
@@ -944,6 +955,7 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
     kit.dispose();
     prints.dispose();
     dust.dispose();
+    motes?.dispose();
     gems.dispose();
     gemChime.dispose();
     formations?.dispose();
