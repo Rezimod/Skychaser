@@ -409,6 +409,8 @@ export const EARTH: WorldProfile = {
   walkRadius: 1950,
   // The bake puts the pad at the origin; the descent aims 26 m on from here.
   pad: { x: 0, z: -26 },
+  // Step out facing Mtatsminda and its TV tower, the old town across the river.
+  view: 240,
   breathable: true,
 };
 

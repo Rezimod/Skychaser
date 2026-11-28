@@ -155,12 +155,15 @@ export function makeTraffic(data: EarthData, lite: boolean): TrafficHandle {
     // Fresh off a spawn the nose snaps to the road; on the move it comes round at a fixed rate in time, not frames.
     c.yaw += d * (dt < 0 ? 1 : 1 - Math.exp(-dt * 17));
   };
-  const spawn = (c: Car, cx: number, cz: number) => {
-    for (let tries = 0; tries < 12; tries++) {
+  const spawn = (c: Car, cx: number, cz: number, obstacles: readonly Mover[]) => {
+    next: for (let tries = 0; tries < 12; tries++) {
       const edge = Math.floor(Math.random() * edges.length);
       const A = nodes[edges[edge].a];
       const d = Math.hypot(A.x - cx, A.z - cz);
       if (d < 120 || d > 520) continue;
+      // Never appear on top of someone, or of another car, at the start of the street.
+      for (const o of obstacles) if (Math.hypot(o.x - A.x, o.z - A.z) < 30) continue next;
+      for (const o of cars) if (o.active && o !== c && Math.hypot(o.x - A.x, o.z - A.z) < 8) continue next;
       c.edge = edge; c.s = 0; c.speed = limit(edges[edge].cls) * 0.7; c.active = true;
       const e = edges[edge];
       c.yaw = Math.atan2(nodes[e.b].x - A.x, nodes[e.b].z - A.z);
@@ -208,7 +211,7 @@ export function makeTraffic(data: EarthData, lite: boolean): TrafficHandle {
       if (!edges.length) return;
       const counts = [0, 0, 0];
       for (const c of cars) {
-        if (!c.active) { spawn(c, cx, cz); if (!c.active) continue; }
+        if (!c.active) { spawn(c, cx, cz, obstacles); if (!c.active) continue; }
         if (Math.hypot(c.x - cx, c.z - cz) > NEAR) { c.active = false; continue; }
         const e = edges[c.edge];
         let target = limit(e.cls);
@@ -225,10 +228,18 @@ export function makeTraffic(data: EarthData, lite: boolean): TrafficHandle {
         let clear = Infinity;
         for (const o of cars) if (o !== c && o.active) clear = Math.min(clear, gap(o.x, o.z, 2.2));
         for (const o of obstacles) clear = Math.min(clear, gap(o.x, o.z, o.r));
+        // Round a corner the look ahead can't see: anyone standing in the
+        // junction, or just into the next street, holds the car short of it.
+        if (remain < 18 + c.speed) {
+          const B = nodes[e.b];
+          for (const o of obstacles) if (Math.hypot(o.x - B.x, o.z - B.z) < 10 + o.r) clear = Math.min(clear, Math.max(0, remain - 2));
+        }
         // A gap of two seconds, and a full stop short of anything in the road.
         if (clear < 4) target = 0;
         else if (clear < 4 + c.speed * 2) target = Math.min(target, (clear - 4) / 2);
-        const accel = target > c.speed ? 2.2 : 6.5;
+        // Brake as hard as it takes to stop short of what's ahead, up to a hard 1.2 g emergency stop.
+        const urgent = clear < Infinity ? (c.speed * c.speed) / (2 * Math.max(0.5, clear - 3.5)) : 0;
+        const accel = target > c.speed ? 2.2 : Math.max(6.5, Math.min(12, urgent));
         c.speed += Math.max(-accel * dt, Math.min(accel * dt, target - c.speed));
         c.s += c.speed * dt;
         while (c.active && c.s >= edges[c.edge].len) next(c);
