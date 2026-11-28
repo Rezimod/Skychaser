@@ -15,7 +15,7 @@ import { ExploreRoomBadge } from '@/components/solar-system/ExploreRoomBadge';
 import { RoomRadar } from '@/components/solar-system/RoomRadar';
 import { guestIdentity, setGuestName } from '@/lib/multiplayer/guest';
 import { currentLivery, onLiveryChange, setLiverySeed } from '@/game/livery';
-import { attachConsoleGuards, enterFullscreen, exitFullscreen, unlockPointer } from '@/game/console';
+import { attachConsoleGuards, enterFullscreen, exitFullscreen, FULLSCREEN_EVENTS, fullscreenElement, takeChosenExit, unlockPointer } from '@/game/console';
 import { exitToStellar } from '@/game/platform';
 import { takeEscape } from '@/game/escape';
 import { registerServiceWorker } from '@/game/sw';
@@ -33,6 +33,9 @@ import { photo } from '@/game/photo-mode';
 import { SettingsPanel } from './SettingsPanel';
 import { ControlsPanel } from './ControlsPanel';
 import { MissionsPanel } from './MissionsPanel';
+import { HudEditor } from './HudEditor';
+import { HomeScreenHint } from './FullscreenButton';
+import { TurnHint } from './TurnHint';
 import { QA_HOOKS } from '@/game/qa';
 import { GameBoundary } from './GameBoundary';
 import { retryImport } from '@/game/retry-import';
@@ -234,16 +237,17 @@ export default function GameShell() {
     // A hidden tab or a closed fullscreen pauses; a lost pointer lock comes
     // up through the deck or the surface that held it.
     const onHidden = () => { if (document.hidden) game.pause(); };
-    const onFullscreen = () => { if (!document.fullscreenElement) game.pause(); };
+    // Out of fullscreen by Esc or a swipe pauses; by the game's own key it does not.
+    const onFullscreen = () => { if (!fullscreenElement() && !takeChosenExit()) game.pause(); };
     window.addEventListener('keydown', onKey, true);
     document.addEventListener('visibilitychange', onHidden);
-    document.addEventListener('fullscreenchange', onFullscreen);
+    for (const ev of FULLSCREEN_EVENTS) document.addEventListener(ev, onFullscreen);
     return () => {
       document.body.removeAttribute('data-solar-immersive');
       detach?.();
       window.removeEventListener('keydown', onKey, true);
       document.removeEventListener('visibilitychange', onHidden);
-      document.removeEventListener('fullscreenchange', onFullscreen);
+      for (const ev of FULLSCREEN_EVENTS) document.removeEventListener(ev, onFullscreen);
     };
   }, []);
   useEffect(() => {
@@ -289,6 +293,10 @@ export default function GameShell() {
     game.resume();
   };
   const inWorld = state !== 'boot' && state !== 'title' && state !== 'exiting';
+  // The layout editor goes back to wherever it was opened from.
+  const hudFrom = useRef<'settings' | 'pause'>('pause');
+  const openHud = (from: 'settings' | 'pause') => { hudFrom.current = from; game.openOverlay('hud'); };
+  const closeHud = () => { if (hudFrom.current === 'settings') game.openOverlay('settings'); else game.closeOverlay(); };
   const from = playedScene.current;
   const fromSurface = from !== null && from !== 'orbit';
   // The Moon, Mars and Earth are flown down from orbit in their own scene:
@@ -333,15 +341,18 @@ export default function GameShell() {
         <ExploreRoomPanel room={room} pilot={pilot} onClose={() => setRoomPanel(false)} />
       )}
       {inWorld && <PhotoMode playing={state === 'playing'} turned={turned} />}
+      <HomeScreenHint auto={state === 'title'} />
+      {state === 'playing' && scene === 'orbit' && <TurnHint turned={turned} />}
       {state === 'title' && overlay === 'none' && <TitleScreen onStart={start} onMultiplayer={online ? openLobby : undefined} />}
       {state === 'paused' && overlay === 'none' && (
-        <PauseMenu onResume={resume} onPhoto={photoFromPause} mode={mode} onTitle={toTitle} room={mode === 'multi' && room.code ? { code: room.code, count: room.roster.length } : null} />
+        <PauseMenu onResume={resume} onPhoto={photoFromPause} onCustomize={() => openHud('pause')} mode={mode} onTitle={toTitle} room={mode === 'multi' && room.code ? { code: room.code, count: room.roster.length } : null} />
       )}
       {overlay === 'lobby' && (
         <MultiplayerLobby room={room} pilot={pilot} onClose={closeLobby}
           onLaunch={() => { void enterFullscreen(); game.start(lobbyScene, 'multi'); }} />
       )}
-      {overlay === 'settings' && <SettingsPanel onClose={game.closeOverlay} />}
+      {overlay === 'settings' && <SettingsPanel onClose={game.closeOverlay} onCustomize={() => openHud('settings')} />}
+      {overlay === 'hud' && <HudEditor context={inWorld && scene !== 'orbit' ? 'surface' : 'flight'} onClose={closeHud} />}
       {overlay === 'controls' && <ControlsPanel onClose={game.closeOverlay} />}
       {overlay === 'missions' && <MissionsPanel onClose={game.closeOverlay} />}
       {overlay === 'leaderboard' && <LeaderboardPanel onClose={game.closeOverlay} />}

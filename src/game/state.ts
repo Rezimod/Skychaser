@@ -11,8 +11,9 @@ import { DEFAULT_MODE, type GameMode } from './mode';
 export type GameState = 'boot' | 'title' | 'loading' | 'playing' | 'paused' | 'exiting';
 /** What the loading screen is waiting on, in order. */
 export type LoadStage = 'module' | 'build' | 'compile' | 'ready';
-/** `lobby` is the multiplayer lobby: the room to play in, before the game starts. */
-export type Overlay = 'none' | 'settings' | 'controls' | 'missions' | 'lobby' | 'leaderboard';
+/** `lobby` is the multiplayer lobby: the room to play in, before the game starts.
+ *  `hud` is the touch layout editor ("Customize controls"). */
+export type Overlay = 'none' | 'settings' | 'controls' | 'missions' | 'lobby' | 'leaderboard' | 'hud';
 
 export interface GameSnapshot {
   state: GameState;

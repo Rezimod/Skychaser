@@ -1586,7 +1586,13 @@
         "flyby": "Fly-by"
       },
       "viewNext": "Next camera",
-      "photo": "Photo mode"
+      "photo": "Photo mode",
+      "coach": {
+        "move": "Stick — fly and turn",
+        "look": "Drag the open glass — look around",
+        "fire": "Big round key — fire",
+        "more": "Every control: Menu → Controls · Pause → Customize controls"
+      }
     },
     "moon": {
       "place": "Stellar Base · Moon",
@@ -4747,7 +4753,8 @@
       "qualityGoverned": "Lowered to {level} to hold the frame rate. Pick a preset to keep your own.",
       "slowMo": "Slow-motion moments",
       "slowMoNote": "Big kills, a boss going down and near misses slow time for a moment. Never in a multiplayer room.",
-      "longLanding": "Full landing cinematic (slow: orbit, descent and climb)"
+      "longLanding": "Full landing cinematic (slow: orbit, descent and climb)",
+      "haptics": "Vibration on fire, hits and touchdown"
     },
     "controlsPanel": {
       "surface": "On the surface",
@@ -5023,6 +5030,79 @@
       "hidePanel": "Hide the panel",
       "showPanel": "Show the panel",
       "exit": "Leave photo mode"
+    },
+    "fullscreen": {
+      "enter": "Full screen",
+      "exit": "Exit full screen",
+      "homeTitle": "Full screen on iPhone:",
+      "homeBody": "tap Share, then “Add to Home Screen”, and open Stellar Explore from there.",
+      "close": "Close"
+    },
+    "turnHint": "Turn your phone sideways for the full cockpit — or use “Turn to landscape” in the menu.",
+    "hudEditor": {
+      "open": "Customize controls",
+      "openNote": "Move, resize and fade every touch control, for flight and on foot. Saved on this device.",
+      "title": "Customize controls",
+      "context": "Which controls",
+      "contexts": {
+        "flight": "Flight",
+        "surface": "On foot"
+      },
+      "presets": "Layouts",
+      "preset": {
+        "classic": "Classic",
+        "left": "Left-handed",
+        "compact": "Compact"
+      },
+      "size": "Size",
+      "opacity": "Opacity",
+      "hudScale": "HUD scale",
+      "hideLabels": "Hide labels",
+      "hint": "Drag a control to move it; tap one to size and fade it.",
+      "overlap": "{n} controls overlap",
+      "reset": "Reset",
+      "cancel": "Cancel",
+      "save": "Save",
+      "device": {
+        "phone": "Phone",
+        "tablet": "Tablet"
+      },
+      "orient": {
+        "land": "landscape",
+        "port": "portrait"
+      },
+      "controls": {
+        "flight": {
+          "head": "Location",
+          "radar": "Radar",
+          "status": "Speed & shields",
+          "topkeys": "Menu keys",
+          "side": "Jump drive",
+          "land": "Land",
+          "move": "Move stick",
+          "fire": "Fire",
+          "weapon": "Weapon",
+          "boost": "Boost",
+          "brake": "Brake",
+          "gear": "Gear"
+        },
+        "surface": {
+          "head": "Location & mission",
+          "compass": "Compass",
+          "top": "Menu keys",
+          "hands": "Gems & items",
+          "suit": "Suit",
+          "move": "Move stick",
+          "run": "Run",
+          "action": "Action",
+          "jump": "Jump · Throttle",
+          "jet": "Jetpack",
+          "gear": "Rover gear",
+          "throttle": "Throttle"
+        }
+      },
+      "fold": "Fold the panel",
+      "unfold": "Open the panel"
     }
   },
   "exploreSite": {

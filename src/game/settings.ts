@@ -22,6 +22,8 @@ export interface GameSettings {
    *  to orbit. Off (the default), a landing is a short dive and a cut to the
    *  crew standing at the base, and a take-off a few seconds of climb. */
   longLanding: boolean;
+  /** Short buzzes under the thumb (fire, a hit, touchdown) where the device has a motor. */
+  haptics: boolean;
 }
 
 const KEY = 'stellar_explore_settings';
@@ -38,7 +40,7 @@ const clamp = (v: unknown, [lo, hi]: [number, number], fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback;
 
 export function defaultSettings(touch = false): GameSettings {
-  return { quality: 'auto', sensitivity: 1, invertY: false, fov: touch ? DEFAULT_FOV_TOUCH : DEFAULT_FOV, volume: 1, slowMo: true, longLanding: false };
+  return { quality: 'auto', sensitivity: 1, invertY: false, fov: touch ? DEFAULT_FOV_TOUCH : DEFAULT_FOV, volume: 1, slowMo: true, longLanding: false, haptics: true };
 }
 
 function read(): GameSettings {
@@ -57,6 +59,7 @@ function read(): GameSettings {
       volume: soundVolume(),
       slowMo: v.slowMo !== false,
       longLanding: v.longLanding === true,
+      haptics: v.haptics !== false,
     };
   } catch {
     return d;

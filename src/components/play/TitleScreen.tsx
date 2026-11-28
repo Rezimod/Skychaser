@@ -8,6 +8,7 @@ import { readCheckpoint, type Checkpoint, type GameScene } from '@/game/save';
 import { titleModes, type GameMode } from '@/game/mode';
 import { story } from '@/game/story';
 import { GameMenu } from './GameMenu';
+import { FullscreenButton } from './FullscreenButton';
 
 interface TitleScreenProps {
   /** Into the game, in a mode, at a scene. */
@@ -63,7 +64,7 @@ export function TitleScreen({ onStart, onMultiplayer }: TitleScreenProps) {
     return t('modes.story.sub');
   };
   return (
-    <GameMenu className="game-title" ariaLabel={t('title')} backdrop="horizon">
+    <GameMenu className="game-title" ariaLabel={t('title')} backdrop="horizon" corner={<FullscreenButton className="game-title__full" label />}>
       <div className="game-title__mark">
         <p className="game-title__brand">Stellar</p>
         <h1 className="game-title__name font-display">{t('title')}</h1>

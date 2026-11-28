@@ -20,6 +20,9 @@ import { unlockPointer } from '@/game/console';
 import { footBinding } from '@/game/bindings';
 import { attachSurfaceControls, type SurfaceControls } from '@/game/surface-controls';
 import { useLoadingTips } from './useLoadingTips';
+import { useHudLayout } from './useHudLayout';
+import { haptic } from '@/game/haptics';
+import { FullscreenButton } from '@/components/play/FullscreenButton';
 import { useSoundPref } from './useSoundPref';
 import type { RoomLink } from '@/lib/multiplayer/room-link';
 import type { RewardSink } from '@/lib/solar-system/achievements';
@@ -91,6 +94,8 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
   const [crouch, setCrouch] = useState(false);
   const mountRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  /** The glass the touch layout is laid onto (game/hud-layout). */
+  const hudRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<MoonSurfaceHandle | null>(null);
   // Landing panel.
   const landAltRef = useRef<HTMLSpanElement>(null);
@@ -242,6 +247,7 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
         onMap: () => { if (!freeFlyRef.current) setLog((v) => !v); },
         onGearCycle: () => cycleGear(),
         selectable: '.moon-hud__help, .moon-hud__menu, .moon-hud__log',
+        lookOnLeft: () => hudRef.current?.dataset.hudHand === 'left',
       });
       controlsRef.current = controls;
 
@@ -287,6 +293,8 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
         lastPaint = now;
         root.dataset.ready = String(tel.ready);
         if (tel.ready && !readyReported) { readyReported = true; onProgressRef.current?.('ready'); }
+        // Touchdown, felt in the hand.
+        if (tel.phase !== root.dataset.phase && tel.phase === 'touchdown') haptic('land');
         root.dataset.phase = tel.phase;
         root.dataset.autoland = String(tel.autoland);
         root.dataset.far = String(tel.baseDistance > 40 && tel.backrooms.phase === '');
@@ -684,6 +692,8 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
     },
   };
   const throttleKey = deck('throttle');
+  // Under a thumb, every key goes where the player's layout puts it.
+  useHudLayout(hudRef, 'surface', touch, []);
   /** The action key: pressing it presses the job in front of you; holding it holds it. */
   const useKey = deck('use');
   const actionKey = {
@@ -726,7 +736,8 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
           </button>
         </div>
       )}
-      <div className="moon-hud">
+      <div ref={hudRef} className="moon-hud">
+        <div className="hud-safe" aria-hidden />
         <div className="moon-hud__visor" aria-hidden />
         <div ref={blackRef} className="moon-hud__black" aria-hidden />
         <svg ref={crackRef} className="moon-hud__crack" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden data-on="false">
@@ -798,7 +809,7 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
         </div>
 
         {/* ── The compass ribbon, what it points at, and the meter under it. ── */}
-        <div ref={compassRef} className="moon-hud__compass" aria-hidden>
+        <div ref={compassRef} className="moon-hud__compass" data-hud-id="compass" aria-hidden>
           <div className="moon-hud__strip-wrap">
             <div ref={stripRef} className="moon-hud__strip">
               {ticks.map((k) => (
@@ -820,7 +831,7 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
         <div ref={radioRef} className="moon-hud__radio" role="status" hidden />
 
         {/* ── Top left: the place, the mission, and one line of what to do. ── */}
-        <div className="moon-hud__topleft">
+        <div className="moon-hud__topleft" data-hud-id="head">
           <div className="moon-hud__head">
             <span className="moon-hud__place">{t('place')}</span>
             <div ref={motionRef} className="moon-hud__head-rows" hidden>
@@ -840,13 +851,13 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
         </div>
 
         {/* ── Bottom left: the suit, when it has something to say. ── */}
-        <div ref={suitRef} className="moon-hud__suit" data-level="ok" role="status" hidden>
+        <div ref={suitRef} className="moon-hud__suit" data-hud-id="suit" data-level="ok" role="status" hidden>
           <span className="moon-hud__vital"><i>O₂</i><span ref={o2Ref} /><b className="moon-hud__bar"><i ref={o2BarRef} /></b></span>
           <span className="moon-hud__vital"><i>{t('suitPower')}</i><span ref={pwrRef} /><b className="moon-hud__bar"><i ref={pwrBarRef} /></b></span>
         </div>
 
         {/* ── Bottom right: the hands, and the lamp. ── */}
-        <div className="moon-hud__hands">
+        <div className="moon-hud__hands" data-hud-id="hands">
           <span ref={handsRef} className="moon-hud__carry" hidden><Package size={14} aria-hidden /><span ref={handsTextRef} /></span>
           <span ref={lampRef} className="moon-hud__carry moon-hud__lamp" hidden><Flashlight size={14} aria-hidden /><i>{tc('lampOn')}</i></span>
           <GemHud ref={gemHudRef} />
@@ -863,10 +874,11 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
 
 
         {/* ── Top right: the menu. ── */}
-        <div className="moon-hud__top">
+        <div className="moon-hud__top" data-hud-id="top">
           <button type="button" className="moon-hud__round moon-hud__photo" onClick={() => { setMenu(false); photo.request(); }} aria-label={t('photo')} title={t('photo')}>
             <Aperture size={18} aria-hidden />
           </button>
+          {touch && <FullscreenButton className="moon-hud__round moon-hud__full" />}
           <button type="button" className="moon-hud__round" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-haspopup="menu" aria-label={t('menu')} title={t('menu')}>
             {menu ? <X size={19} aria-hidden /> : <Menu size={19} aria-hidden />}
           </button>
@@ -949,6 +961,7 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
 
         {/* ── The thumbs. ── */}
         <div className="moon-hud__move">
+          <div className="moon-hud__stick" data-hud-id="move">
           <GameStick label={t('move')} onMove={(x, y) => {
             const c = controlsRef.current;
             if (!c) return;
@@ -956,32 +969,33 @@ export function MoonSurface({ onReturn, room, sink, paused, standby, startAt, on
             c.touchDeck.x = x; c.touchDeck.y = y;
             c.sync();
           }} />
+          </div>
           <div className="moon-hud__stance-keys">
-            <button type="button" className="moon-hud__key moon-hud__run" data-on={run} {...tapKey(toggleRun)} aria-pressed={run} title={t('run')}>
+            <button type="button" className="moon-hud__key moon-hud__run" data-hud-id="run" data-on={run} {...tapKey(toggleRun)} aria-pressed={run} title={t('run')}>
               <ChevronsUp size={18} aria-hidden /><span>{t('run')}</span>
             </button>
           </div>
         </div>
 
         <div className="moon-hud__thumb">
-          <div ref={workRef} className="moon-hud__work" hidden><span /></div>
-          <button ref={gearRef} type="button" className="moon-hud__key moon-hud__gear" {...tapKey(cycleGear)} hidden>
+          <div ref={workRef} className="moon-hud__work" data-hud-id="action" hidden><span /></div>
+          <button ref={gearRef} type="button" className="moon-hud__key moon-hud__gear" data-hud-id="gear" {...tapKey(cycleGear)} hidden>
             <Gauge size={16} aria-hidden /><span ref={gearTextRef} />
           </button>
-          <button ref={actionRef} type="button" className="moon-hud__action" {...actionKey} hidden>
+          <button ref={actionRef} type="button" className="moon-hud__action" data-hud-id="action" {...actionKey} hidden>
             {/* The icon is set by the mode in CSS; the word says the rest. */}
             <Drill className="moon-hud__ico-work" size={20} aria-hidden />
             <LogIn className="moon-hud__ico-use" size={20} aria-hidden />
             <span ref={actionTextRef} />
           </button>
-          <button type="button" className="moon-hud__jump" {...jumpKey} aria-label={t('jump')}>
+          <button type="button" className="moon-hud__jump" data-hud-id="jump" {...jumpKey} aria-label={t('jump')}>
             <Wind className="moon-hud__ico-jump" size={18} aria-hidden /><ChevronsDown className="moon-hud__ico-down" size={18} aria-hidden />
             <span className="moon-hud__word-jump">{t('jump')}</span><span className="moon-hud__word-down">{t('descend')}</span>
           </button>
-          <button type="button" className="moon-hud__jet" {...jetKey} aria-label={t('jet')}>
+          <button type="button" className="moon-hud__jet" data-hud-id="jet" {...jetKey} aria-label={t('jet')}>
             <Rocket size={18} aria-hidden /><span>{t('jet')}</span>
           </button>
-          <button type="button" className="moon-hud__throttle" {...throttleKey} aria-label={t('landing.throttle')}>
+          <button type="button" className="moon-hud__throttle" data-hud-id="throttle" {...throttleKey} aria-label={t('landing.throttle')}>
             <span className="moon-hud__throttle-fill"><i ref={landThrRef} /></span>
             <Flame size={22} aria-hidden /><span>{t('landing.throttle')}</span>
           </button>

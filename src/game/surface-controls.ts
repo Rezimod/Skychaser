@@ -106,6 +106,8 @@ export interface SurfaceControlsOptions {
   onGearCycle?: () => void;
   /** Where text may still be selected (the help, the log). */
   selectable: string;
+  /** The touch layout is left-handed (the stick on the right): drags on the left of the glass look around instead. */
+  lookOnLeft?: () => boolean;
 }
 
 export interface SurfaceControls {
@@ -224,7 +226,9 @@ export function attachSurfaceControls(opts: SurfaceControlsOptions): SurfaceCont
     // finger that slides off the stick must not also swing the view. Only a
     // drag that starts on the right of the canvas looks around. A mouse owns
     // the whole thing, because it has the pointer lock.
-    if (o.touch && e.offsetX < mount.clientWidth * LOOK_SIDE) return;
+    // A left-handed layout has the stick on the right: the look side swaps.
+    const fromLeft = e.offsetX / Math.max(1, mount.clientWidth);
+    if (o.touch && (o.lookOnLeft?.() ? fromLeft > 1 - LOOK_SIDE : fromLeft < LOOK_SIDE)) return;
     // A mouse on the desk owns the view outright while play lasts; Esc gives it back.
     if (!o.touch) lockPointer(mount);
     orbitId = e.pointerId;

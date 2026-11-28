@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Move } from 'lucide-react';
+import { haptic } from '@/game/haptics';
 
 interface GameStickProps {
   label: string;
@@ -73,7 +74,7 @@ export function GameStick({ label, onMove, rotated = false }: GameStickProps) {
         box.current = e.currentTarget.getBoundingClientRect();
         e.currentTarget.setPointerCapture(e.pointerId);
         e.currentTarget.dataset.active = 'true';
-        navigator.vibrate?.(8);
+        haptic('tap');
         move(e);
       }}
       onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
