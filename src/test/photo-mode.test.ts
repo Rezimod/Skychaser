@@ -190,7 +190,7 @@ describe('photo look adapter', () => {
     expect(photoCaptureFilter(s)).toBe('none');
     expect(photoCaptureFilter({ ...s, filter: 'noir' })).toContain('grayscale(1)');
     expect(photoCaptureFilter({ ...s, exposure: 1 })).toMatch(/^brightness\(1\.5/);
-    expect(dofFor({ ...s, focus: 0.5, aperture: 0.6 })).toMatchObject({ enabled: true, focus: 2, aperture: 0.6 });
+    expect(dofFor({ ...s, focus: 0.5, aperture: 0.6 })).toMatchObject({ enabled: true, focus: 2, aperture: expect.closeTo(0.012 * 0.6 / 1, 6) });
     expect(dofFor(s).enabled).toBe(false);
     expect(lookFor({ ...s, exposure: 1 }).exposure).toBe(2);
     expect(lookFor(NEUTRAL_FX).exposure).toBe(1);

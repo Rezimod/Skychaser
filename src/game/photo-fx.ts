@@ -10,6 +10,8 @@
 // `lookFor` and drops the CSS filter (`photoCaptureFilter` then returns
 // 'none'); nothing outside it changes.
 
+import { currentLook } from '@/lib/solar-system/post-look';
+
 export const PHOTO_FILTERS = ['natural', 'golden', 'noir', 'vivid', 'dream', 'retro'] as const;
 export type PhotoFilter = (typeof PHOTO_FILTERS)[number];
 
@@ -50,11 +52,15 @@ export const NEUTRAL_FX: PhotoFxState = { active: false, filter: 'natural', expo
 
 /** The depth of field the post chain will take: focus in scene units. */
 export function dofFor(s: PhotoFxState): PhotoDof {
+  const focus = Math.max(1e-6, s.focus * s.subjectDistance);
+  const maxBlur = 0.012 * s.aperture;
   return {
     enabled: s.active && s.aperture > 0.01,
-    focus: Math.max(1e-6, s.focus * s.subjectDistance),
-    aperture: s.aperture,
-    maxBlur: 0.012 * s.aperture,
+    focus,
+    // The chain's aperture is blur per scene unit off the focal plane: reach
+    // the widest blur half a subject-distance either side of focus.
+    aperture: maxBlur / Math.max(1e-3, 0.5 * focus),
+    maxBlur,
   };
 }
 
@@ -75,7 +81,24 @@ export function photoCaptureFilter(s: PhotoFxState): string {
 }
 
 /** The one place photo mode's look reaches the scene. */
+interface DofSink { setDof: (r: Partial<PhotoDof> | null) => void }
+
+function dofSink(post: unknown): DofSink | null {
+  if (post && typeof (post as DofSink).setDof === 'function') return post as DofSink;
+  return currentLook();
+}
+
+let dofOn = false;
+
 export function applyPhotoFx(state: PhotoFxState, target: PhotoFxTarget | null): void {
+  // Depth of field is drawn by the post chain, so the captured frame has it
+  // too. The grade stays a CSS filter that the capture draws through.
+  const sink = dofSink(target?.post);
+  const dof = dofFor(state);
+  if (sink && (dof.enabled || dofOn)) {
+    try { sink.setDof(dof.enabled ? dof : null); } catch { /* chain gone mid-handover */ }
+  }
+  dofOn = dof.enabled;
   const c = target?.canvas;
   if (!c) return;
   const f = photoCaptureFilter(state);
