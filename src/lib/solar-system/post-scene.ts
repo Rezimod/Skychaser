@@ -47,7 +47,7 @@ export function syncDepthTextures(composer: EffectComposer, want: boolean): bool
 const AO_FRAG = /* glsl */ `
   #include <packing>
   uniform sampler2D tDepth; uniform mat4 uInvProj; uniform float uProjY; uniform float uAspect;
-  uniform float uRadius; uniform float uFadeNear; uniform float uFadeFar; uniform float uStrength;
+  uniform vec2 uDepthSize; uniform float uRadius; uniform float uFadeNear; uniform float uFadeFar; uniform float uStrength;
   varying vec2 vUv;
   vec3 viewPos(vec2 uv, float d) {
     vec4 p = uInvProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
@@ -67,13 +67,17 @@ const AO_FRAG = /* glsl */ `
     float occ = 0.0;
     float r2 = uRadius * uRadius;
     for (int i = 0; i < SAMPLES; i++) {
+      // Denser near the pixel: the contact is what reads.
       float t = (float(i) + 0.5) / float(SAMPLES);
+      t *= t;
       float a = ang + float(i) * 2.3999632;
-      vec2 suv = vUv + vec2(cos(a) / uAspect, sin(a)) * r * t;
+      // On a texel centre, so the depth read and the position agree: off
+      // it, a sloped floor reads as occluding itself.
+      vec2 suv = (floor((vUv + vec2(cos(a) / uAspect, sin(a)) * r * t) * uDepthSize) + 0.5) / uDepthSize;
       vec3 S = viewPos(suv, texture2D(tDepth, suv).x);
       vec3 v = S - P;
       float vv = dot(v, v);
-      occ += max(0.0, dot(v, N) * inversesqrt(vv + 1e-6) - 0.08) * max(0.0, 1.0 - vv / r2);
+      occ += max(0.0, dot(v, N) * inversesqrt(vv + 1e-6) - 0.15) * max(0.0, 1.0 - vv / r2);
     }
     float ao = clamp(1.0 - occ / float(SAMPLES) * uStrength, 0.0, 1.0);
     ao = mix(ao, 1.0, smoothstep(uFadeNear, uFadeFar, dist));
@@ -123,7 +127,7 @@ export class AOPass extends Pass {
       defines: { SAMPLES: aoSamples(scale) },
       uniforms: {
         tDepth: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uProjY: { value: 1 }, uAspect: { value: 1 },
-        uRadius: { value: 0.9 }, uFadeNear: { value: 45 }, uFadeFar: { value: 110 }, uStrength: { value: 1.7 },
+        uDepthSize: { value: new THREE.Vector2(1, 1) }, uRadius: { value: 0.9 }, uFadeNear: { value: 45 }, uFadeFar: { value: 110 }, uStrength: { value: 2.6 },
       },
       vertexShader: VERTEX, fragmentShader: AO_FRAG, depthTest: false, depthWrite: false,
     });
@@ -167,6 +171,7 @@ export class AOPass extends Pass {
     const cam = this.camera;
     const au = this.aoMaterial.uniforms;
     au.tDepth.value = depth;
+    au.uDepthSize.value.set(readBuffer.width, readBuffer.height);
     au.uInvProj.value.copy(cam.projectionMatrixInverse);
     au.uProjY.value = cam.projectionMatrix.elements[5];
     const cu = this.compositeMaterial.uniforms;
