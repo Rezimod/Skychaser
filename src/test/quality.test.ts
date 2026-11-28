@@ -66,6 +66,15 @@ describe('quality presets', () => {
     expect(b).toMatchObject({ flare: true, godRays: false, grade: true, clouds: 1, anisotropy: 8 });
     expect(h).toMatchObject({ flare: true, godRays: true, grade: true, clouds: 1, anisotropy: 16 });
   });
+  it('the cinematic passes follow the preset: nothing new on performance, cheap wins on balanced, the rest on desktops', () => {
+    const [p, b, h, u] = QUALITY_LEVELS.map(qualityProfile);
+    expect(p).toMatchObject({ ao: 0, motionBlur: false, lensFx: 0, chroma: false, sharpen: false, ibl: false });
+    expect(b).toMatchObject({ ao: 0, motionBlur: false, lensFx: 1, chroma: false, sharpen: false, ibl: true });
+    expect(h).toMatchObject({ ao: 0.5, motionBlur: true, lensFx: 2, chroma: true, sharpen: false, ibl: true });
+    expect(u).toMatchObject({ ao: 1, motionBlur: true, lensFx: 2, chroma: true, sharpen: true, ibl: true });
+    // A phone on performance is the performance preset with no shadow map, nothing added.
+    expect(profileForDevice('performance', true)).toMatchObject({ ao: 0, motionBlur: false, lensFx: 0, chroma: false });
+  });
   it('every preset is ordered: nothing costs more on a lower preset', () => {
     const [p, b, h, u] = QUALITY_LEVELS.map(qualityProfile);
     expect(h.maxPixelRatio).toBeLessThanOrEqual(u.maxPixelRatio);
@@ -76,6 +85,10 @@ describe('quality presets', () => {
     expect(h.lodDistance).toBeLessThanOrEqual(u.lodDistance);
     expect(h.anisotropy).toBeLessThanOrEqual(u.anisotropy);
     expect(h.clouds).toBeLessThanOrEqual(u.clouds);
+    expect(h.ao).toBeLessThanOrEqual(u.ao);
+    expect(p.lensFx).toBeLessThanOrEqual(b.lensFx);
+    expect(b.lensFx).toBeLessThanOrEqual(h.lensFx);
+    expect(b.ao).toBeLessThanOrEqual(h.ao);
     expect(u.lite).toBe(false);
     expect(p.maxPixelRatio).toBeLessThanOrEqual(b.maxPixelRatio);
     expect(b.maxPixelRatio).toBeLessThanOrEqual(h.maxPixelRatio);

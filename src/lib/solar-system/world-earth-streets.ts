@@ -11,6 +11,7 @@ import {
   COVER, ROAD, centroid, coverAt, makeRiverLevel, type EarthData, type HeightGrid, type Pt,
 } from '@/lib/solar-system/world-earth-data';
 import { withHaze } from '@/lib/solar-system/world-earth-haze';
+import { currentQuality, type QualityProfile } from '@/game/quality';
 import { cellKey } from '@/lib/solar-system/world-earth-city';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -96,7 +97,11 @@ export function makeStreets(data: EarthData, heightAt: (x: number, z: number) =>
   };
 
   // ── Streets: ribbons in 1 km cells. ──
-  const streetMat = withHaze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'street');
+  // Worn asphalt is not one roughness: from `balanced` up it varies, and on
+  // `ultra` there are puddles that hold the sky (and the lamps at night).
+  const sheen = streetSheen(currentQuality());
+  const streetMat = withHaze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
+    `street-${sheen}`, false, sheen ? (shader) => injectStreetSheen(shader, sheen) : undefined);
   materials.push(streetMat);
   const cells = new Map<string, { pos: number[]; col: number[]; idx: number[] }>();
   const deckSides: number[] = [];
@@ -438,4 +443,26 @@ function addCityGlow(city: HeightGrid, heightAt: (x: number, z: number) => numbe
     const jx = x + (hash2(i, j, 42) - 0.5) * city.cell; const jz = z + (hash2(i, j, 43) - 0.5) * city.cell;
     lamp(jx, heightAt(jx, jz) + 8, jz, hash2(i, j, 44) < 0.45, c === COVER.road ? 1.6 : 1.1);
   }
+}
+
+/** 0 plain, 1 varied roughness, 2 with puddles. Pure, so it is tested. */
+export function streetSheen(q: Pick<QualityProfile, 'lite' | 'level'>): 0 | 1 | 2 {
+  if (q.lite) return 0;
+  return q.level === 'ultra' ? 2 : 1;
+}
+
+function injectStreetSheen(shader: THREE.WebGLProgramParametersWithUniforms, level: 1 | 2) {
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>
+      float sHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float sNoise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(sHash(i), sHash(i + vec2(1.0, 0.0)), f.x), mix(sHash(i + vec2(0.0, 1.0)), sHash(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      float sWear = sNoise(vEarthPos.xz * 0.5) * 0.6 + sNoise(vEarthPos.xz * 2.3) * 0.4;
+      float sPuddle = 0.0;
+      ${level === 2 ? 'sPuddle = smoothstep(0.66, 0.72, sNoise(vEarthPos.xz * 0.11) * 0.7 + sNoise(vEarthPos.xz * 0.6) * 0.3);' : ''}
+      // Wet ground is darker: the water fills the grain that scattered the light.
+      diffuseColor.rgb *= mix(1.0, 0.5, sPuddle);`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor = mix(0.62 + 0.3 * sWear, 0.06, sPuddle);`);
 }

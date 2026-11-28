@@ -76,6 +76,8 @@ import {
   type PlayerShipHandle,
 } from '@/lib/solar-system/player-ship';
 import { setShipEnvironment, shipEnvironment } from '@/lib/solar-system/ship-mesh';
+import { makeSpaceEnvironment, type SpaceEnv } from '@/lib/solar-system/space-env';
+import { installLookHook, motionFeel, registerLook } from '@/lib/solar-system/post-look';
 import { makeAlphaCentauri } from '@/lib/solar-system/star-systems';
 import { makeGargantua } from '@/lib/solar-system/black-hole';
 import { lightYearsBetween, resolveDestination } from '@/lib/solar-system/star-routes';
@@ -93,6 +95,8 @@ import {
   tierBlendFromRadius,
 } from '@/lib/solar-system/galactic-scene';
 import { QA_HOOKS } from '@/game/qa';
+import { photo, type PhotoHost } from '@/game/photo-mode';
+import { slowMo } from '@/game/slow-mo';
 
 declare global {
   interface Window {
@@ -402,6 +406,17 @@ export function SolarSystemCanvas({
     // Scene → bloom → tone-mapped output (the Sun, engine glows and bolts
     // bloom; lit planet surfaces sit under the threshold and stay sharp).
     const postFx = makePostFx(renderer, scene, camera, quality);
+    // What the hull reflects: baked from the space around the ship where the
+    // preset allows (space-env.ts), the stock sky otherwise.
+    const unregisterLook = registerLook(postFx);
+    if (QA_HOOKS) installLookHook();
+    let spaceEnv: SpaceEnv | null = null;
+    let envCheckAt = 0;
+    const hullEnv = () => {
+      if (!currentQuality().ibl) return shipEnvironment(renderer);
+      spaceEnv ??= makeSpaceEnvironment(renderer);
+      return spaceEnv.texture;
+    };
     // The Sun sits at the origin; its place on the glass drives the flare
     // and the light shafts, and it fades as it leaves the frame.
     const sunOrigin = new THREE.Vector3();
@@ -1271,8 +1286,35 @@ export function SolarSystemCanvas({
     const fleet = makeRemoteFleet();
     fleet.group.visible = false;
     scene.add(fleet.group);
+    // Photo mode in flight: the ship is held where it is and the camera
+    // walks around it (game/photo-mode). In the cockpit the hull is shown
+    // for the picture and hidden again after.
+    let hullShown: boolean | null = null;
+    const flightPhoto: PhotoHost = {
+      kind: 'flight',
+      camera,
+      canvas: renderer.domElement,
+      post: postFx,
+      available: () => {
+        const s = flightRef.current;
+        if (!ship || !s?.active || s.paused || pausedRef.current) return false;
+        const tel = s.telemetry;
+        return tel.approachPhase === '' && !tel.crashed && tel.jumpPhase === 'none' && tel.swallow === '' && !tel.docking;
+      },
+      subject: () => (ship ? (flightRef.current?.telemetry.pilot === 'eva' ? ship.eva.position : ship.group.position) : null),
+      scale: () => (ship ? ship.parts.length * 3.5 : 1),
+      freeze: (on) => {
+        const s = flightRef.current;
+        if (s) s.photo = on;
+        if (!ship) return;
+        if (on) { hullShown = ship.group.visible; ship.group.visible = true; }
+        else if (hullShown !== null) { ship.group.visible = hullShown; hullShown = null; }
+      },
+    };
+    const unregisterPhoto = photo.register(flightPhoto);
     const teardownShip = () => {
       if (!ship) return;
+      if (photo.get().kind === 'flight') photo.exit();
       // Where the pilot left it, for the canvas that comes after this one.
       const at = ship.group.position;
       parkedRef.current = {
@@ -1533,10 +1575,11 @@ export function SolarSystemCanvas({
 
       const session = flightRef.current;
       const flightActive = !!session?.active;
+      let simDt = dtSec;
       if (session && flightActive) {
         if (!ship) {
           ship = createPlayerShip(session);
-          setShipEnvironment(ship.parts, shipEnvironment(renderer));
+          setShipEnvironment(ship.parts, hullEnv());
           scene.add(ship.group);
           scene.add(ship.boltGroup);
           scene.add(ship.fxGroup);
@@ -1583,7 +1626,12 @@ export function SolarSystemCanvas({
       const focus = focusRef.current;
       if (ship) {
         syncWorld(ship.group.position, earthPos, now);
-        ship.update(dtSec, (now - t0) / 1000, camera, aliens, world);
+        // Slow motion (game/slow-mo): never in a room, through the landing or held.
+        const st = session!.telemetry;
+        slowMo.block(!!roomRef.current || st.approachPhase !== '' || session!.paused || session!.photo);
+        simDt = slowMo.step(dtSec);
+        ship.update(simDt, (now - t0) / 1000, camera, aliens, world);
+        photo.frame(flightPhoto);
         // Only the system the ship is in — or is jumping to — is drawn: the
         // other stars are light-years away, and their lights would cost every
         // lit fragment here. During a jump both ends are up so arrival is seamless.
@@ -1608,7 +1656,25 @@ export function SolarSystemCanvas({
         // glass, so a close pass keeps its colour instead of burning white.
         bodyGlare += (worldGlare(world.bodies) - bodyGlare) * (1 - Math.exp(-dtSec * 2.5));
         renderer.toneMappingExposure = Math.max(0.42, 1.18 - 0.62 * session!.telemetry.sunGlare - 0.5 * bodyGlare);
+        // Speed blur, with the ship and the chase distance held sharp.
+        postFx.setMotion(motionFeel(tel.mode, tel.speedFrac, tel.boost), true, camera.position.distanceTo(ship.group.position) * 1.6);
+        // Once a second at most: the nearest world and the nearest star.
+        if (spaceEnv && now >= envCheckAt) {
+          envCheckAt = now + 1000;
+          let near: FlightBody | null = null;
+          let star: FlightBody | null = null;
+          let starD = Infinity;
+          for (const b of world.bodies) {
+            if (b.id === tel.nearId) near = b;
+            if (b.kind === 'star') {
+              const d = b.position.distanceToSquared(ship.group.position);
+              if (d < starD) { starD = d; star = b; }
+            }
+          }
+          spaceEnv.update(now, ship.group.position, star?.position ?? vZero, star?.radius ?? 1, near);
+        }
       } else if (focus && meshById.has(focus)) {
+        postFx.setMotion(0, false, 1);
         vTarget.copy(meshById.get(focus)!.position);
         const pr = worldRadiusForBody(focus);
         updateOrbitCamera(vTarget, pr);
@@ -1628,7 +1694,7 @@ export function SolarSystemCanvas({
       }
       // Alien sightings are decorative (reduce-motion pauses them) — but in
       // Explore Mode they are the opposition, so they always run.
-      if ((!reduceMotion || flightActive) && !session?.paused) aliens.update(dtSec, earthPos);
+      if ((!reduceMotion || flightActive) && !session?.paused && !session?.photo) aliens.update(simDt, earthPos);
       // Epoch-accurate motion — belts, clouds, the real Moon, and Saturn's
       // ring particles all track simulation time (Kepler rates), so they
       // respond to play/scrub/speed exactly like the planets do.
@@ -1707,6 +1773,7 @@ export function SolarSystemCanvas({
       // so they fade away as the camera closes on the subject.
       setOrbitRingsFade(orbitRings, ship ? 0.14 : focus ? 0 : THREE.MathUtils.clamp((sysRadius - 9) / 9, 0, 1));
 
+      if (!ship) postFx.setMotion(0, false, 1);
       projectSunPoint(sunOrigin, camera, sunScreen);
       postFx.setSun(sunScreen.x, sunScreen.y, sunScreen.visible, sunScreen.edge);
       // Under the loader nothing is drawn until the programs are built: a
@@ -1761,6 +1828,7 @@ export function SolarSystemCanvas({
 
     return () => {
       stopLoop();
+      unregisterPhoto();
       delete window.__stellarOrrery;
       cancelRebuild?.();
       // Pending compile polls settle now; the GPU side goes once they have
@@ -1793,6 +1861,7 @@ export function SolarSystemCanvas({
     };
     function freeGpu() {
       for (const m of retired.splice(0)) disposeMat(m);
+      unregisterPhoto();
       teardownShip();
       fleet.dispose();
       textureLoadsCancelled = true;
@@ -1880,6 +1949,8 @@ export function SolarSystemCanvas({
       // it frees only this context's copy; the next renderer re-uploads it.
       starSprite.dispose();
       releaseSaturnRingStripTexture();
+      unregisterLook();
+      spaceEnv?.dispose();
       postFx.dispose();
       renderer.dispose();
       // Give the context back now rather than when the canvas is collected:

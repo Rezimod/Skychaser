@@ -995,3 +995,135 @@ body[data-solar-immersive] .sd-backdrop { display: none; }
 .livery__hint { margin: 8px 0 0; font: 500 11px/1.35 var(--font-body, system-ui), sans-serif; color: var(--menu-dim, rgba(190, 206, 230, 0.82)); }
 .livery[data-compact='true'] .livery__row { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
 .livery[data-compact='true'] .livery__chip { width: 28px; height: 28px; }
+
+/* ── Photo mode (components/play/PhotoMode): the HUDs go, the glass takes
+   the drags, a narrow panel holds the lens and the look. ── */
+body[data-photo] :is(.flight-hud, .story-card, .story-chip, .story-comms, .room-badge, .room-radar, .room-nearby, .room-panel, .game-shell__notice),
+body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidden !important; }
+.photo-mode {
+  position: absolute;
+  inset: 0;
+  z-index: 170;
+  color: #eef2fb;
+  font-size: 13px;
+  --pm-glass: rgba(8, 12, 24, 0.72);
+  --pm-line: rgba(255, 255, 255, 0.14);
+  --pm-accent: #ffd27a;
+}
+.photo-mode__glass { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.photo-mode__glass:active { cursor: grabbing; }
+.photo-mode__bar {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.photo-mode__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--pm-glass);
+  border: 1px solid var(--pm-line);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 11px;
+  backdrop-filter: blur(6px);
+}
+.photo-mode__icon {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--pm-line);
+  background: var(--pm-glass);
+  color: inherit;
+  backdrop-filter: blur(6px);
+}
+.photo-mode__icon:hover, .photo-mode__icon:focus-visible { border-color: var(--pm-accent); }
+.photo-mode__panel {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+  right: max(16px, env(safe-area-inset-right));
+  width: min(270px, calc(100% - 32px));
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--pm-glass);
+  border: 1px solid var(--pm-line);
+  backdrop-filter: blur(8px);
+  display: grid;
+  gap: 9px;
+}
+.photo-mode__filters { display: flex; flex-wrap: wrap; gap: 5px; }
+.photo-mode__chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--pm-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-size: 12px;
+}
+.photo-mode__chip[aria-checked='true'] { border-color: var(--pm-accent); color: var(--pm-accent); background: rgba(255, 210, 122, 0.12); }
+.photo-mode__row { display: grid; gap: 3px; }
+.photo-mode__row label { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; }
+.photo-mode__row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.photo-mode__row input[type='range'] { width: 100%; accent-color: var(--pm-accent); }
+.photo-mode__hint { margin: 2px 0 0; font-size: 11px; opacity: 0.65; line-height: 1.4; }
+.photo-mode__capture {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--pm-line);
+  background: var(--pm-glass);
+  color: inherit;
+  backdrop-filter: blur(8px);
+}
+.photo-mode__shutter {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: inset 0 0 0 3px rgba(8, 12, 24, 0.9);
+  background: #fff;
+  transition: transform 0.12s ease;
+}
+.photo-mode__capture:active .photo-mode__shutter { transform: scale(0.9); }
+.photo-mode__capture:disabled { opacity: 0.6; }
+.photo-mode__capture-label { font-weight: 600; letter-spacing: 0.04em; }
+.photo-mode__note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(18px, calc(env(safe-area-inset-bottom) + 12px)) + 70px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--pm-glass);
+  border: 1px solid var(--pm-line);
+}
+.photo-mode__note[data-tone='failed'] { color: #ff9a80; }
+/* A phone on its side: the panel is a strip down the right, the sliders tight. */
+@media (max-height: 480px) {
+  .photo-mode__panel { top: calc(max(8px, env(safe-area-inset-top)) + 48px); max-height: calc(100% - 64px); width: 240px; padding: 9px 11px; gap: 6px; }
+  .photo-mode__bar { top: max(8px, env(safe-area-inset-top)); }
+  .photo-mode__capture { left: auto; right: calc(max(16px, env(safe-area-inset-right)) + 256px); transform: none; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .photo-mode__hint { display: none; }
+}
+.photo-mode[data-armed='false'] { pointer-events: none; }
+.photo-mode[data-armed='false'] * { pointer-events: none !important; }

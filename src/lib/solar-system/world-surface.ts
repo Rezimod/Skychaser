@@ -18,6 +18,7 @@
 
 import * as THREE from 'three';
 import { makeMoonDust, type DustHandle } from '@/lib/solar-system/moon-fx';
+import { MOTES, makeAirMotes, moteCount } from '@/lib/solar-system/world-air-motes';
 import { makeCosmonaut, type WalkInput } from '@/lib/solar-system/moon-cosmonaut';
 import { headlamp, jetLight, makeFixedStep, makePressEdge, makeSprintLatch, sprintFrom, walkFromStick, type FootStick } from '@/lib/solar-system/surface-input';
 import { makePrints } from '@/lib/solar-system/moon-prints';
@@ -26,6 +27,7 @@ import { makeLander, type LanderTelemetry } from '@/lib/solar-system/moon-lander
 import type { ShipKind } from '@/lib/solar-system/ship-mesh';
 import type { PerfSample } from '@/lib/solar-system/moon-perf';
 import { makeSurfaceHost } from '@/lib/solar-system/surface-host';
+import { lookSceneForWorld } from '@/lib/solar-system/post-look';
 import { onQualityChange } from '@/game/quality';
 import { makeKit } from '@/lib/solar-system/moon-kit';
 import { makeCameraRig, type ChaseTarget, type ChaseTuning } from '@/lib/solar-system/moon-camera';
@@ -246,6 +248,7 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
   const host = makeSurfaceHost(mount, {
     clearColor: profile.sky.fog, exposure: 1.05, sun: { color: profile.sun.color, intensity: profile.sun.intensity },
     near: isEarth ? 0.1 : 0.05, far: isEarth ? 30000 : 4000, onContextLost: opts.onContextLost,
+    look: lookSceneForWorld(profile.id),
   });
   const { renderer, scene, camera, sun, lightPool, post, perf, lite, quality } = host;
   // Between steps the frame goes back to the browser; a build abandoned
@@ -307,6 +310,11 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
   const prints = makePrints(900, quality.printsMax);
   prints.mesh.visible = !deck;
   scene.add(prints.mesh);
+  // The air's own motes, `balanced` and up: Mars's dust, Proxima b's spores, ice over the giants.
+  const moteLook = MOTES[world];
+  const nMotes = moteCount(moteLook, lite, quality.propDensity);
+  const motes = moteLook && nMotes > 0 ? makeAirMotes(moteLook, nMotes, SUN_DIR, world.length * 131) : null;
+  if (motes) scene.add(motes.points);
   const unsubQuality = onQualityChange((q) => { dust.setCap(Math.min(1300, q.dustMax)); prints.setCap(q.printsMax); });
   undo.push(unsubQuality);
   const kit = makeKit(lite);
@@ -415,6 +423,9 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
   if (earth) cosmonaut.setProfile(earthGait());
   scene.add(cosmonaut.group);
   const crowd = opts.room ? makeRemoteCrew(scene, world, lite, !!profile.breathable) : null;
+  // Photo mode walks around the crew while they are out; otherwise a spot ahead of the camera.
+  const photoAt = new THREE.Vector3();
+  host.setPhotoSubject(() => (cosmonaut.group.visible ? photoAt.copy(cosmonaut.position).setY(cosmonaut.position.y + 1.1) : null), 3);
   const { x: padX, z: padZ } = landingPad(profile);
   // The crew's own ship comes down; the lander only when no hull is named.
   await step();
@@ -887,6 +898,11 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
     if (telemetry.bannerHold <= 0) telemetry.banner = '';
 
     dust.update(dt, heightAt);
+    if (motes) {
+      // Only near the ground: from orbit the box would hang dust in space.
+      motes.points.visible = telemetry.phase === 'surface' || telemetry.phase === 'touchdown' || (telemetry.phase === 'descent' && camera.position.y < 400);
+      motes.update(dt, renderer.getPixelRatio());
+    }
     terrain?.update?.(dt);
     sky?.update(dt, camera.position);
     if (earth) {
@@ -939,6 +955,7 @@ export async function makeWorldSurface(mount: HTMLElement, world: WorldId, opts:
     kit.dispose();
     prints.dispose();
     dust.dispose();
+    motes?.dispose();
     gems.dispose();
     gemChime.dispose();
     formations?.dispose();

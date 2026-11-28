@@ -42,6 +42,18 @@ export interface QualityProfile {
   clouds: 0 | 1 | 2;
   /** Texture anisotropy the builders ask for, clamped by the context. */
   anisotropy: number;
+  /** Screen-space ambient occlusion on the surfaces: its render scale, 0 for none. */
+  ao: 0 | 0.5 | 1;
+  /** Flight's camera motion blur at speed. */
+  motionBlur: boolean;
+  /** The lens in the grade pass: 0 none, 1 vignette, grain and dirt, 2 adds the anamorphic streaks. */
+  lensFx: 0 | 1 | 2;
+  /** Colour fringing toward the edge of the frame. */
+  chroma: boolean;
+  /** A light unsharp mask in the grade pass. */
+  sharpen: boolean;
+  /** The flight hull reflects an environment baked from the space around it, not the stock one. */
+  ibl: boolean;
 }
 
 const PROFILES: Record<QualityLevel, QualityProfile> = {
@@ -51,18 +63,23 @@ const PROFILES: Record<QualityLevel, QualityProfile> = {
     stars: 2200, band: 4000, propDensity: 0.5, lodDistance: 25, lite: true,
     // The grade is one low-precision pass, and half of how a world looks: every phone gets it.
     flare: false, godRays: false, grade: true, clouds: 0, anisotropy: 4,
+    // Nothing on top of the grade: a phone's frame is already spent.
+    ao: 0, motionBlur: false, lensFx: 0, chroma: false, sharpen: false, ibl: false,
   },
   balanced: {
     level: 'balanced', maxPixelRatio: 1.75, shadowMapSize: 2048, shadowRadius: 60,
     bloom: true, bloomScale: 0.5, msaa: 0, dustMax: 1600, printsMax: 900, historyMax: 1200,
     stars: 4200, band: 9000, propDensity: 1, lodDistance: 40, lite: false,
     flare: true, godRays: false, grade: true, clouds: 1, anisotropy: 8,
+    // Only what folds into passes it already draws: the lens in the grade, a rare env bake.
+    ao: 0, motionBlur: false, lensFx: 1, chroma: false, sharpen: false, ibl: true,
   },
   high: {
     level: 'high', maxPixelRatio: 2, shadowMapSize: 2048, shadowRadius: 60,
     bloom: true, bloomScale: 0.5, msaa: 4, dustMax: 1600, printsMax: 900, historyMax: 1200,
     stars: 4200, band: 9000, propDensity: 1, lodDistance: 60, lite: false,
     flare: true, godRays: true, grade: true, clouds: 1, anisotropy: 16,
+    ao: 0.5, motionBlur: true, lensFx: 2, chroma: true, sharpen: false, ibl: true,
   },
   // A desktop with a discrete GPU, and only ever by name: the pixel ratio is
   // still budgeted, the 8 samples fall back to what the context allows
@@ -73,6 +90,7 @@ const PROFILES: Record<QualityLevel, QualityProfile> = {
     bloom: true, bloomScale: 0.75, msaa: 8, dustMax: 2400, printsMax: 1400, historyMax: 1800,
     stars: 8000, band: 16000, propDensity: 1.6, lodDistance: 90, lite: false,
     flare: true, godRays: true, grade: true, clouds: 2, anisotropy: 16,
+    ao: 1, motionBlur: true, lensFx: 2, chroma: true, sharpen: true, ibl: true,
   },
 };
 

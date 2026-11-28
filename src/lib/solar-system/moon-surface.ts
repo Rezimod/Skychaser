@@ -381,7 +381,7 @@ function makeEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget
 export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions = {}): Promise<MoonSurfaceHandle> {
   const isMobile = window.matchMedia('(max-width: 768px)').matches;
   // One hard sun; the host owns it, its shadow box and the light pool.
-  const host = makeSurfaceHost(mount, { clearColor: 0x000000, exposure: 1.08, sun: { color: 0xfff8ee, intensity: 3.6 }, near: 0.05, far: 4000, onContextLost: opts.onContextLost });
+  const host = makeSurfaceHost(mount, { clearColor: 0x000000, exposure: 1.08, sun: { color: 0xfff8ee, intensity: 3.6 }, near: 0.05, far: 4000, onContextLost: opts.onContextLost, look: 'moon' });
   const { renderer, scene, camera, lightPool, post, perf, lite, quality } = host;
   // Between steps the frame goes back to the browser; a build abandoned
   // there lets go of the context and of what it had made so far.
@@ -402,7 +402,7 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
   // shadow: that is what keeps a shaded suit readable. ──
   scene.add(new THREE.HemisphereLight(0x11141b, 0x6f6b65, 0.4));
   await step();
-  const sky = makeMoonSky(SUN_DIR, { faint: quality.stars, band: quality.band });
+  const sky = makeMoonSky(SUN_DIR, { faint: quality.stars, band: quality.band }, undefined, !lite);
   await step();
   scene.add(sky.group);
   const earthFill = new THREE.DirectionalLight(0xa9bde0, 0.12);
@@ -489,6 +489,9 @@ export async function makeMoonSurface(mount: HTMLElement, opts: SurfaceOptions =
   cosmonaut.settle();
   scene.add(cosmonaut.group);
   const crowd = opts.room ? makeRemoteCrew(scene, 'moon', lite, false) : null;
+  // Photo mode walks around the crew while they are out; otherwise a spot ahead of the camera.
+  const photoAt = new THREE.Vector3();
+  host.setPhotoSubject(() => (cosmonaut.group.visible ? photoAt.copy(cosmonaut.position).setY(cosmonaut.position.y + 1.1) : null), 3);
   base.pois.push(...sinkhole.pois);
   base.colliders.push(...sinkhole.roverColliders, ...sinkhole.walkColliders);
   base.walkColliders.push(...sinkhole.walkColliders);

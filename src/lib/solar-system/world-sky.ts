@@ -25,6 +25,9 @@ import { makeRingArc } from '@/lib/solar-system/world-ring-arc';
 import type { WorldProfile } from '@/lib/solar-system/world-profiles';
 import { isGlobeWorld } from '@/lib/solar-system/planet-frame';
 import { skyAt } from '@/lib/solar-system/surface-orbit';
+import { makeSpaceSky, skyDetail } from '@/lib/solar-system/space-sky';
+import { currentQuality } from '@/game/quality';
+import { makeSkyComet } from '@/lib/solar-system/sky-comet';
 
 export interface WorldSky {
   group: THREE.Group;
@@ -215,6 +218,20 @@ export function makeWorldSky(renderer: THREE.WebGLRenderer, profile: WorldProfil
   stars.renderOrder = -9;
   group.add(stars);
 
+  // From `balanced` up: the Milky Way's glow, dust and nebulae behind the
+  // stars, as much as the sky lets them through, and now and then a great
+  // comet crossing it, bright enough to read through a day sky.
+  const deep = lite ? null : makeSpaceSky([1024, 512], 0.3, skyDetail(currentQuality().level));
+  if (deep) {
+    deep.mesh.rotation.set(0.9, 0.4, 0.2);
+    deep.mesh.renderOrder = -9;
+    deep.setFade(S.stars);
+    group.add(deep.mesh);
+  }
+  const comet = lite ? null : makeSkyComet(1600, profile.id.length * 7919);
+  if (comet) group.add(comet.mesh);
+  let cometGain = Math.max(S.stars, 0.35);
+
   const glowTex = softSpriteTexture();
   const sprite = (color: THREE.Color | number, opacity: number, dir: THREE.Vector3, dist: number, scale: number) => {
     const mat = new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -304,6 +321,9 @@ export function makeWorldSky(renderer: THREE.WebGLRenderer, profile: WorldProfil
       // The stars come out as the air goes, and only once the sky is dark.
       starMat.opacity = starsGround + (0.9 - starsGround) * Math.pow(1 - k.air, 3);
       stars.visible = starMat.opacity > 0.001;
+      const dark = starMat.opacity / 0.9;
+      deep?.setFade(dark);
+      cometGain = Math.max(dark, 0.35 * k.air);
     },
     update(dt, cameraPos) {
       t += dt;
@@ -317,8 +337,11 @@ export function makeWorldSky(renderer: THREE.WebGLRenderer, profile: WorldProfil
         mn.mesh.rotation.y = mn.spin + t * 0.02;
       }
       for (const c of curtains) c.mat.uniforms.uTime.value = t;
+      comet?.update(dt, profile.sunDir, cometGain);
     },
     dispose() {
+      deep?.dispose();
+      comet?.dispose();
       giant?.dispose();
       ringArc?.dispose();
       for (const g of geoms) g.dispose();

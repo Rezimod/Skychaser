@@ -9,6 +9,7 @@ import { deadZone, footActionOf, footBinding, padButtons, standardPad, type Foot
 import { eventElement, lockPointer } from '@/game/console';
 import { setSoundOn, soundOn } from '@/lib/solar-system/sound-prefs';
 import { touchLook } from '@/lib/solar-system/surface-input';
+import { photoActive } from '@/game/photo-mode';
 
 /** What the Moon and every world take from their controls. */
 export interface FootInputs {
@@ -127,7 +128,9 @@ const LOOK_SIDE = 0.45;
 /** Actions a gamepad button presses (rather than holds). */
 const PAD_PRESSES = ['interact', 'view', 'shoulder', 'headlamp', 'crouch', 'map', 'gears', 'zoom'] as const;
 
-export function attachSurfaceControls(o: SurfaceControlsOptions): SurfaceControls {
+export function attachSurfaceControls(opts: SurfaceControlsOptions): SurfaceControls {
+  // Photo mode holds the controls as a pause does.
+  const o: SurfaceControlsOptions = { ...opts, paused: () => opts.paused() || photoActive() };
   const { input, mount } = o;
   const pressed = new Set<string>();
   const keys = idle();
