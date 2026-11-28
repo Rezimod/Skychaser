@@ -89,6 +89,9 @@ export interface CameraRig {
   land: (impact: number) => void;
   /** Seconds since the pointer last turned the camera. */
   dragAge: () => number;
+  /** The arrival's settle: the chase starts `distMul` times further back and
+   *  `pitchAdd` rad higher, and eases in to its own framing over `seconds`. */
+  settle: (seconds: number, distMul: number, pitchAdd: number) => void;
   update: (dt: number) => void;
 }
 
@@ -152,6 +155,11 @@ export function makeCameraRig(
   /** The flight framing, eased: 0 on foot, 1 flying. */
   let flyK = 0;
   let floorFn = floorAt;
+  /** The arrival's settle: time left, its length, and how far out and up it starts. */
+  let settleLeft = 0;
+  let settleLen = 1;
+  let settleDist = 0;
+  let settlePitch = 0;
   const wrap = (a: number) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 
   /** How far along focus→want the view is clear, 0…1. */
@@ -213,6 +221,12 @@ export function makeCameraRig(
     footfall(hard, weight = 1) { bobVel -= (0.05 + hard * 0.3) * weight; },
     land(impact) { bobVel -= Math.min(1.6, impact * 0.28); },
     dragAge: () => drag,
+    settle(seconds, distMul, pitchAdd) {
+      settleLen = Math.max(0.05, seconds);
+      settleLeft = settleLen;
+      settleDist = Math.max(0, distMul - 1);
+      settlePitch = pitchAdd;
+    },
     update(dt) {
       drag += dt;
       shakeAmp *= Math.exp(-dt * 3.2);
@@ -262,8 +276,15 @@ export function makeCameraRig(
       const wantDist = target.distance * (1 + 0.14 * target.speedFrac) * (1 + FLY_BACK * flyK);
       if (snapNext || desiredNow < 0) desiredNow = wantDist;
       else desiredNow += (wantDist - desiredNow) * (1 - Math.exp(-dt * 3.5));
-      const desired = desiredNow;
-      const pitch = Math.min(1.25, rig.pitch + FLY_PITCH * flyK);
+      // The arrival's settle, eased out: the view comes in from further back and higher.
+      let settleK = 0;
+      if (settleLeft > 0) {
+        const u = settleLeft / settleLen;
+        settleK = u * u * (3 - 2 * u);
+        settleLeft = Math.max(0, settleLeft - dt);
+      }
+      const desired = desiredNow * (1 + settleDist * settleK);
+      const pitch = Math.min(1.25, rig.pitch + FLY_PITCH * flyK + settlePitch * settleK);
       const cp = Math.cos(pitch);
       want.set(focus.x + Math.sin(rig.yaw) * desired * cp, focus.y + Math.sin(pitch) * desired, focus.z + Math.cos(rig.yaw) * desired * cp);
       if (tune.room) {

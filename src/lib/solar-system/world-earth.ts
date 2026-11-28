@@ -26,6 +26,10 @@ import { makeTbilisiExpedition, type ExpeditionEvent, type ExpeditionTelemetry }
 import { makeCar, type CarHandle, type CarInput, type CarWorld } from '@/lib/solar-system/world-earth-car';
 import { makePeople, type Mover } from '@/lib/solar-system/world-earth-people';
 import { makeTraffic } from '@/lib/solar-system/world-earth-traffic';
+import { groundTier, groundUniforms, seasonFor } from '@/lib/solar-system/world-earth-ground';
+import { makeForest, scatterForest, type ForestHandle } from '@/lib/solar-system/world-earth-forest';
+import { currentQuality } from '@/game/quality';
+import { HAZE_FLOOR, HAZE_SCALE, haze } from '@/lib/solar-system/world-earth-haze';
 
 /** From 600 m over the city, sinking at 38 m/s, coming in from the north-west over the river. The
  *  guidance only closes about a tenth of the gap a second, so the entry leaves it nearly overhead. */
@@ -118,7 +122,11 @@ export function makeEarthWorld(renderer: THREE.WebGLRenderer, data: EarthData, l
   const group = new THREE.Group();
   group.name = 'earth';
   const sky = makeEarthSky(renderer, lite, now);
-  const terrain = makeEarthTerrain(data.grids, now, lite);
+  // The preset in force when the scene is built: the ground's detail and the hills' woods follow it.
+  const quality = currentQuality();
+  const level = lite ? 'performance' : quality.level === 'performance' ? 'balanced' : quality.level;
+  const tier = groundTier(level);
+  const terrain = makeEarthTerrain(data.grids, now, lite, level, quality.anisotropy);
   const heightAt = terrain.heightAt;
   const streets = makeStreets(data, heightAt, lite);
   const L = data.manifest.landmarks;
@@ -127,6 +135,21 @@ export function makeEarthWorld(renderer: THREE.WebGLRenderer, data: EarthData, l
   const landmarks = makeLandmarks(data, heightAt, lite);
   const cable = L.cableCar.line ? makeCableCar(L.cableCar.line, heightAt, lite) : null;
   group.add(terrain.group, streets.group, city.group, landmarks.group);
+  // The woods on the hills past the walk area's own trees (streets plants those out to its reach).
+  let forest: ForestHandle | null = null;
+  if (tier.forestTrees > 0 && terrain.bakes) {
+    const walk = terrain.walkGrid;
+    const reach = (lite ? 1200 : 1800) - 40;
+    const inWalk = (x: number, z: number) => Math.abs(x) < walk.size / 2 - walk.cell * 2 && Math.abs(z) < walk.size / 2 - walk.cell * 2;
+    const scatter = scatterForest(data.grids[1], terrain.bakes.city, {
+      count: tier.forestTrees,
+      exclude: (x, z) => (Math.abs(x) < reach && Math.abs(z) < reach) || streets.isWater(x, z),
+      groundAt: (x, z) => (inWalk(x, z) ? heightAt(x, z) : terrain.cityRingHeight(x, z)),
+      season: seasonFor(now),
+    });
+    forest = makeForest(scatter, tier.forestFar, quality.anisotropy);
+    group.add(forest.mesh);
+  }
   if (cable) group.add(cable.group);
   const ambience = makeCityAmbience();
   // The pilot's car, parked on the lawn east of the pad, nose to the north.
@@ -293,6 +316,8 @@ export function makeEarthWorld(renderer: THREE.WebGLRenderer, data: EarthData, l
       state.sunAlt = sky.state.sunAlt;
       state.night = sky.state.night;
       terrain.update(cameraPos);
+      groundUniforms.uCloudCover.value = sky.state.cloud;
+      groundUniforms.uCloudTime.value += dt;
       city.update(cameraPos, sky.state.night);
       streets.update(dt, cameraPos, sky.state.night);
       landmarks.update(dt, sky.state.night);
@@ -358,6 +383,10 @@ export function makeEarthWorld(renderer: THREE.WebGLRenderer, data: EarthData, l
       landmarks.dispose();
       city.dispose();
       streets.dispose();
+      forest?.dispose();
+      // The other worlds' air keeps the old floor and scale height.
+      haze.uHazeFloor.value = HAZE_FLOOR;
+      haze.uHazeScale.value = HAZE_SCALE;
       terrain.dispose();
       sky.dispose();
     },

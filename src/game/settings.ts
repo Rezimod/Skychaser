@@ -17,8 +17,13 @@ export interface GameSettings {
   volume: number;
   /** Slow-motion moments in flight: big kills, a boss, near misses. Never in a room. */
   slowMo: boolean;
-  /** The automatic landing cuts between camera angles (the landing itself is the same). */
-  cineLanding: boolean;
+  /** The old, long landing: on the way down the surface flies the whole way
+   *  from orbit (entry, descent, touchdown) and the climb back goes all the way
+   *  to orbit. Off (the default), a landing is a short dive and a cut to the
+   *  crew standing at the base, and a take-off a few seconds of climb. */
+  longLanding: boolean;
+  /** Short buzzes under the thumb (fire, a hit, touchdown) where the device has a motor. */
+  haptics: boolean;
 }
 
 const KEY = 'stellar_explore_settings';
@@ -35,7 +40,7 @@ const clamp = (v: unknown, [lo, hi]: [number, number], fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback;
 
 export function defaultSettings(touch = false): GameSettings {
-  return { quality: 'auto', sensitivity: 1, invertY: false, fov: touch ? DEFAULT_FOV_TOUCH : DEFAULT_FOV, volume: 1, slowMo: true, cineLanding: true };
+  return { quality: 'auto', sensitivity: 1, invertY: false, fov: touch ? DEFAULT_FOV_TOUCH : DEFAULT_FOV, volume: 1, slowMo: true, longLanding: false, haptics: true };
 }
 
 function read(): GameSettings {
@@ -53,7 +58,8 @@ function read(): GameSettings {
       fov: clamp(v.fov, FOV_RANGE, d.fov),
       volume: soundVolume(),
       slowMo: v.slowMo !== false,
-      cineLanding: v.cineLanding !== false,
+      longLanding: v.longLanding === true,
+      haptics: v.haptics !== false,
     };
   } catch {
     return d;

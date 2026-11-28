@@ -386,7 +386,18 @@ describe('gravity and solid bodies', () => {
     expect(ship.group.position.distanceTo(world.home.position)).toBeLessThan(1e-4);
   });
 
-  it('wrecks on a planet even at cruise: the ground is never a bounce', () => {
+  it('flown into slowly, a world with ground lands the ship (auto-land.ts): no wreck at cruise', () => {
+    ship.group.position.set(1, 0, EARTH_R * 1.6);
+    ship.group.lookAt(world.bodies[1].position);
+    session.input.thrust = 1;
+    for (let i = 0; i < 900 && !session.telemetry.crashed && session.telemetry.approachPhase === ''; i++) step(1);
+    expect(session.telemetry.crashed).toBe(false);
+    expect(session.telemetry.approachPhase).toBe('dive');
+  });
+
+  it('wrecks on a world with no ground to land on even at cruise: the ground is never a bounce', () => {
+    // The same planet under a name no surface answers to.
+    world.bodies[1].id = 'ceres';
     ship.group.position.set(1, 0, EARTH_R * 1.4);
     ship.group.lookAt(world.bodies[1].position);
     session.input.thrust = 1;
@@ -401,7 +412,8 @@ describe('gravity and solid bodies', () => {
   });
 
   it('meets a flattened giant at its drawn poles, not at the equator sphere', () => {
-    const giant = body('saturn', 3, 0.1, 58_232, 0, 1);
+    // Not a landing site (Saturn would land the ship by itself): the ground's shape is the point here.
+    const giant = body('haumea', 3, 0.1, 58_232, 0, 1);
     giant.oblate = 0.9;
     giant.pole = new THREE.Vector3(0, 1, 0);
     world.bodies.push(giant);

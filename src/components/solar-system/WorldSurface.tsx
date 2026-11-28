@@ -24,6 +24,9 @@ import { unlockPointer } from '@/game/console';
 import { footBinding } from '@/game/bindings';
 import { attachSurfaceControls, type SurfaceControls } from '@/game/surface-controls';
 import { useLoadingTips } from './useLoadingTips';
+import { useHudLayout } from './useHudLayout';
+import { haptic } from '@/game/haptics';
+import { FullscreenButton } from '@/components/play/FullscreenButton';
 import { useSoundPref } from './useSoundPref';
 import type { RoomLink } from '@/lib/multiplayer/room-link';
 import { game } from '@/game/state';
@@ -40,9 +43,11 @@ interface WorldSurfaceProps {
   /** Built behind the arrival (or being left for orbit) and not on screen:
    *  it draws, but takes no keys, pointer or touch. */
   standby?: boolean;
-  /** Arriving straight from the flight deck's dive: begin at the top of the
-   *  atmosphere (or the braking burn on an airless world), not in orbit. */
-  startAt?: 'entry';
+  /** Arriving straight from the flight deck's dive: `base` with the crew
+   *  already out at the base (the quick landing); `entry` (the long landing
+   *  in the settings) at the top of the atmosphere, or the braking burn on
+   *  an airless world, not in orbit. */
+  startAt?: 'entry' | 'base';
   /** Where the build is; the shell's loading screen follows it and this one stays hidden. */
   onProgress?: (stage: 'build' | 'compile' | 'ready') => void;
   /** The mouse was let go of (Esc under pointer lock): the shell should pause. */
@@ -99,6 +104,8 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
   const [eyepiece, setEyepiece] = useState<{ target: SkyTarget; date: Date } | null>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  /** The glass the touch layout is laid onto (game/hud-layout). */
+  const hudRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<WorldSurfaceHandle | null>(null);
   const landAltRef = useRef<HTMLSpanElement>(null);
   // The flight from orbit (and back up to it): its panel, the title card.
@@ -250,6 +257,7 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
         flying: () => !!handleRef.current?.telemetry.flying,
         onPauseRequest: () => onPauseRequestRef.current?.(),
         selectable: '.moon-hud__help, .moon-hud__menu, .moon-hud__log',
+        lookOnLeft: () => hudRef.current?.dataset.hudHand === 'left',
       });
       controlsRef.current = controls;
 
@@ -270,6 +278,8 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
         lastPaint = now;
         root.dataset.ready = String(tel.ready);
         if (tel.ready && !readyReported) { readyReported = true; onProgressRef.current?.('ready'); }
+        // Touchdown, felt in the hand.
+        if (tel.phase !== root.dataset.phase && tel.phase === 'touchdown') haptic('land');
         root.dataset.phase = tel.phase;
         root.dataset.view = tel.view;
         // The landing computer's key while it can still be handed the ship,
@@ -321,6 +331,8 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
           if (landThrRef.current) landThrRef.current.style.height = `${Math.round(l.throttle * 100)}%`;
           show(assistRef.current, l.assist);
           show(plaqueRef.current, tel.phase === 'touchdown');
+          // A take-off in the arrival's first seconds: its welcome goes with the crew.
+          show(bannerRef.current, false);
           if (tel.phase === 'touchdown') {
             text(plaqueGradeRef.current, tt(`grades.${tel.grade || 'good'}`));
             text(plaqueSpeedRef.current, tt('landing.touchdown', { n: l.touchdown.toFixed(2) }));
@@ -544,11 +556,12 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
   const standbyRef = useRef(standby);
   standbyRef.current = standby;
   const beginEntry = () => {
-    if (enteredRef.current || startAtRef.current !== 'entry' || standbyRef.current) return;
+    if (enteredRef.current || !startAtRef.current || standbyRef.current) return;
     const h = handleRef.current;
     if (!h) return;
     enteredRef.current = true;
-    h.skipToEntry();
+    if (startAtRef.current === 'base') h.landAtBase();
+    else h.skipToEntry();
   };
   useEffect(beginEntry, [startAt, standby, glGeneration]);
   // Hidden (built ahead in standby, or being left) it holds its last frame:
@@ -611,6 +624,8 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
     },
   };
   const throttleKey = deck('throttle');
+  // Under a thumb, every key goes where the player's layout puts it.
+  useHudLayout(hudRef, 'surface', touch, [breathable]);
   const useKey = deck('use');
   const actionKey = {
     ...useKey,
@@ -645,7 +660,8 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
           </button>
         </div>
       )}
-      <div className="moon-hud">
+      <div ref={hudRef} className="moon-hud">
+        <div className="hud-safe" aria-hidden />
         <div className="moon-hud__visor" aria-hidden />
 
         <button type="button" className="moon-hud__basekey moon-hud__autoland" data-action="autoland"
@@ -706,7 +722,7 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
           </div>
         </div>
 
-        <div className="moon-hud__compass" aria-hidden>
+        <div className="moon-hud__compass" data-hud-id="compass" aria-hidden>
           <div className="moon-hud__strip-wrap">
             <div ref={stripRef} className="moon-hud__strip">
               {ticks.map((k) => (
@@ -727,7 +743,7 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
         )}
 
         {/* ── Top left: where this is, and how fast it is going past. ── */}
-        <div className="moon-hud__topleft">
+        <div className="moon-hud__topleft" data-hud-id="head">
           <div className="moon-hud__head">
             <span className="moon-hud__place">{tw('place')}</span>
             <div ref={motionRef} className="moon-hud__head-rows" hidden>
@@ -745,21 +761,22 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
         </div>
 
         {/* ── Bottom left: the suit, on a world that needs one. ── */}
-        <div ref={suitRef} className="moon-hud__suit" data-level="ok" role="status" hidden>
+        <div ref={suitRef} className="moon-hud__suit" data-hud-id="suit" data-level="ok" role="status" hidden>
           <span className="moon-hud__vital"><i>O₂</i><span ref={o2Ref} /><b className="moon-hud__bar"><i ref={o2BarRef} /></b></span>
           <span className="moon-hud__vital"><i>{t('suitTemp')}</i><span ref={tempRef} /></span>
         </div>
 
         {/* ── Bottom right: the lamp. ── */}
-        <div className="moon-hud__hands">
+        <div className="moon-hud__hands" data-hud-id="hands">
           <span ref={lampRef} className="moon-hud__carry moon-hud__lamp" hidden><Flashlight size={14} aria-hidden /><i>{tc('lampOn')}</i></span>
           <GemHud ref={gemHudRef} />
         </div>
 
-        <div className="moon-hud__top">
+        <div className="moon-hud__top" data-hud-id="top">
           <button type="button" className="moon-hud__round moon-hud__photo" onClick={() => { setMenu(false); photo.request(); }} aria-label={t('photo')} title={t('photo')}>
             <Aperture size={18} aria-hidden />
           </button>
+          {touch && <FullscreenButton className="moon-hud__round moon-hud__full" />}
           <button type="button" className="moon-hud__round" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-haspopup="menu" aria-label={t('menu')} title={t('menu')}>
             {menu ? <X size={19} aria-hidden /> : <Menu size={19} aria-hidden />}
           </button>
@@ -830,6 +847,7 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
         {isEarth && <p className="earth-hud__credits">{tw('credits')}</p>}
 
         <div className="moon-hud__move">
+          <div className="moon-hud__stick" data-hud-id="move">
           <GameStick label={t('move')} onMove={(x, y) => {
             const c = controlsRef.current;
             if (!c) return;
@@ -837,29 +855,30 @@ export function WorldSurface({ world, onReturn, room, paused, standby, startAt, 
             c.touchDeck.x = x; c.touchDeck.y = y;
             c.sync();
           }} />
+          </div>
           <div className="moon-hud__stance-keys">
-            <button type="button" className="moon-hud__key moon-hud__run" data-on={run} {...tapKey(toggleRun)} aria-pressed={run} title={t('run')}>
+            <button type="button" className="moon-hud__key moon-hud__run" data-hud-id="run" data-on={run} {...tapKey(toggleRun)} aria-pressed={run} title={t('run')}>
               <ChevronsUp size={18} aria-hidden /><span>{tw('run')}</span>
             </button>
           </div>
         </div>
 
         <div className="moon-hud__thumb">
-          <button ref={actionRef} type="button" className="moon-hud__action" data-mode="use" {...actionKey} hidden>
+          <button ref={actionRef} type="button" className="moon-hud__action" data-hud-id="action" data-mode="use" {...actionKey} hidden>
             <Hand className="moon-hud__ico-use" size={20} aria-hidden />
             <span ref={actionTextRef} />
           </button>
-          <button type="button" className="moon-hud__jump" {...jumpKey} aria-label={t('jump')}>
+          <button type="button" className="moon-hud__jump" data-hud-id="jump" {...jumpKey} aria-label={t('jump')}>
             <Wind className="moon-hud__ico-jump" size={18} aria-hidden /><ChevronsDown className="moon-hud__ico-down" size={18} aria-hidden />
             <span className="moon-hud__word-jump">{t('jump')}</span><span className="moon-hud__word-down">{t('descend')}</span>
           </button>
           {/* No pack where there is air to breathe: the pilot came out without it. */}
           {!breathable && (
-            <button type="button" className="moon-hud__jet" {...jetKey} aria-label={t('jet')}>
+            <button type="button" className="moon-hud__jet" data-hud-id="jet" {...jetKey} aria-label={t('jet')}>
               <Rocket size={18} aria-hidden /><span>{t('jet')}</span>
             </button>
           )}
-          <button type="button" className="moon-hud__throttle" {...throttleKey} aria-label={t('landing.throttle')}>
+          <button type="button" className="moon-hud__throttle" data-hud-id="throttle" {...throttleKey} aria-label={t('landing.throttle')}>
             <span className="moon-hud__throttle-fill"><i ref={landThrRef} /></span>
             <Flame size={22} aria-hidden /><span>{t('landing.throttle')}</span>
           </button>

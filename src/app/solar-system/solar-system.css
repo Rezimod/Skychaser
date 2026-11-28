@@ -439,9 +439,6 @@
 /* Warnings and prompts land under the readings — never over the view. */
 .flight-hud__status { margin-top: 5px; min-height: 1.4em; color: var(--hud-accent); font-size: 11px; line-height: 1.45; }
 
-/* ── The pilot's own layout: every placed control wears an offset (in
-   deck widths and heights) and a scale, set by the editor and kept. ── */
-.flight-hud [data-place] { transform: translate(calc(var(--dx, 0) * 100cqw), calc(var(--dy, 0) * 100cqh)) scale(var(--ds, 1)); }
 
 /* ── The look pad: the right of the glass. A finger dragged across it
    turns the nose; everything drawn over it takes its own touches first. ── */
@@ -921,50 +918,6 @@
 }
 .flight-hud__comms-from { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hud-accent); }
 .flight-hud__comms p { margin: 0; font-size: 12px; line-height: 1.5; }
-
-/* ── The layout editor: a ghost over every control, a bar to keep or drop
-   the result. The ghosts take every touch while it is open. ── */
-.flight-hud__editor { position: absolute; inset: 0; z-index: 9; pointer-events: auto; background: rgba(4, 8, 16, 0.28); touch-action: none; }
-.flight-hud__ghost {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border: 1.5px dashed rgba(77, 163, 255, 0.7);
-  border-radius: 14px;
-  background: rgba(77, 163, 255, 0.12);
-  color: var(--hud-ink);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-align: center;
-  cursor: grab;
-  touch-action: none;
-  overflow: hidden;
-}
-.flight-hud__ghost[hidden] { display: none; }
-.flight-hud__ghost span { padding: 2px 6px; border-radius: 999px; background: rgba(8, 14, 27, 0.8); }
-.flight-hud__ghost[data-picked='true'] { border-style: solid; background: rgba(77, 163, 255, 0.24); box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.2); }
-.flight-hud__editor-bar {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--edge-top) + 150px);
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 2 * var(--gutter));
-  padding: 6px;
-  border: 1px solid var(--hud-line);
-  border-radius: 999px;
-  background: var(--hud-deep);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-.flight-hud__editor-hint { padding: 0 10px; font-size: 11px; color: var(--hud-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
-.flight-hud .flight-hud__editor-bar button { width: 38px; height: 38px; border-radius: 50%; }
-.flight-hud .flight-hud__editor-bar .flight-hud__editor-save { width: auto; gap: 6px; padding: 0 14px; border-radius: 999px; border-color: rgba(77, 163, 255, 0.7); color: var(--hud-accent); font-weight: 600; }
-/* While editing, the deck is drawn in full even though the ship is paused. */
-.flight-hud[data-editing='true'] .flight-hud__keys button:disabled,
-.flight-hud[data-editing='true'] .flight-hud__console button:disabled { opacity: 1; }
 
 /* ── Controls card ── */
 .flight-hud__help {
@@ -1675,6 +1628,32 @@
 @media (prefers-reduced-motion: reduce) {
   .game-world__still, .game-world__still-img { animation: none; }
 }
+/* The quick landing's cut, held while a surface that was not ready yet
+   finishes building (GameWorld): one line and a thin bar low on the glass,
+   over the frozen flight or the veil. Fades in late, so a ready surface
+   never flashes it. */
+.game-world__cut-progress {
+  position: absolute;
+  left: 50%;
+  bottom: max(18%, calc(env(safe-area-inset-bottom) + 48px));
+  z-index: 31;
+  width: min(260px, calc(100% - 32px));
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  pointer-events: none;
+  color: rgba(244, 248, 255, 0.9);
+  font: 500 11px/1.3 var(--font-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  animation: game-veil-in 0.4s ease-out 0.6s forwards;
+}
+.game-world__cut-progress > b { display: block; width: 100%; height: 2px; background: rgba(255, 255, 255, 0.18); border-radius: 1px; overflow: hidden; }
+.game-world__cut-progress > b > i { display: block; height: 100%; background: #f4f8ff; transform-origin: 0 50%; transition: transform 0.4s ease-out; }
 .moon-surface__canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 .moon-surface__canvas:active { cursor: grabbing; }
 .moon-hud {
@@ -3548,7 +3527,6 @@
   .solar-system__dockbtn { width: 44px; height: 44px; }
   .solar-system__ratebtn { min-height: 44px; }
   .flight-hud .flight-hud__help-head button { width: 44px; height: 44px; margin: -8px -10px -8px 0; }
-  .flight-hud .flight-hud__editor-bar button { min-height: 44px; }
   /* Every blurred layer resamples the live canvas each frame; on a phone
      GPU that is time the scene needs. A deeper glass reads the same. */
   .flight-hud button, .flight-hud .flight-hud__card, .flight-hud__console, .flight-hud .game-stick,
@@ -3648,3 +3626,183 @@
 }
 .flight-hud__view-name[data-show] { opacity: 1; transform: translate(-50%, 0); }
 .flight-hud__view-name:empty { display: none; }
+
+/* ═══════════ The touch layout (game/hud-layout, useHudLayout) ═══════════
+   Under a thumb every control is placed on the glass by the player's layout:
+   the hook writes each one's box (left, top, scale, opacity) inline, once per
+   change. Here the decks' own containers stop being boxes, so every control
+   sits directly on its HUD, and the round keys take their size from the
+   layout's table (--hz-<id>-w/-h, written by the hook). On a desk none of
+   this applies: the attributes are only set on touch. */
+.hud-safe {
+  position: absolute;
+  top: var(--edge-top);
+  right: var(--edge-right);
+  bottom: var(--edge-bottom);
+  left: var(--edge-left);
+  pointer-events: none;
+  visibility: hidden;
+}
+/* On a desk the console's two halves are no boxes of their own. */
+.flight-hud__nav, .flight-hud__vitals { display: contents; }
+
+/* One gutter for both decks and the editor, so a layout lands where it was drawn. */
+.flight-hud.flight-hud[data-hud-layout='on'] { --gutter: 12px; }
+.flight-hud.flight-hud[data-hud-layout='on'][data-hud-device='tablet'] { --gutter: 20px; --hud-round: 46px; }
+.moon-hud[data-hud-layout='on'] {
+  --edge-top: max(12px, env(safe-area-inset-top));
+  --edge-right: max(12px, env(safe-area-inset-right));
+  --edge-bottom: max(12px, env(safe-area-inset-bottom));
+  --edge-left: max(12px, env(safe-area-inset-left));
+}
+.moon-hud[data-hud-layout='on'][data-hud-device='tablet'] {
+  --edge-top: max(20px, env(safe-area-inset-top));
+  --edge-right: max(20px, env(safe-area-inset-right));
+  --edge-bottom: max(20px, env(safe-area-inset-bottom));
+  --edge-left: max(20px, env(safe-area-inset-left));
+}
+.flight-hud.flight-hud[data-hud-layout='on'] :is(.flight-hud__dock, .flight-hud__keys, .flight-hud__prompts, .flight-hud__console) { display: contents; }
+.moon-hud.moon-hud[data-hud-layout='on'] :is(.moon-hud__move, .moon-hud__stance-keys, .moon-hud__thumb) { display: contents; }
+/* An entrance animation on a placed key would hold its own transform over the layout's. */
+[data-hud-layout='on'] [data-hud-id] { animation: none; }
+/* Words off: icons only. */
+[data-hud-labels='off'] :is(.flight-weapon__name, .moon-hud__run span, .moon-hud__jump span, .moon-hud__jet span, .moon-hud__throttle > span:last-child, .flight-hud__land-state) { display: none; }
+
+/* ── Flight ── */
+/* The look pad is the side of the glass the stick is not on. */
+.flight-hud[data-hud-hand='left'] .flight-hud__lookpad { left: 0; right: 42%; }
+.flight-hud[data-hud-layout='on'] .flight-hud__move { width: var(--hz-move-w); height: var(--hz-move-h); }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__key--fire { width: var(--hz-fire-w); height: var(--hz-fire-h); }
+.flight-hud.flight-hud[data-hud-layout='on'] :is([data-hud-id='boost'], [data-hud-id='brake']) { width: var(--hz-boost-w); height: var(--hz-boost-h); }
+.flight-hud.flight-hud[data-hud-layout='on'] [data-hud-id='weapon'] { width: var(--hz-weapon-w); height: var(--hz-weapon-h); }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__gear-slot { width: var(--hz-gear-w); height: var(--hz-gear-h); }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__gear-slot .flight-drive__gear { width: 100%; height: 100%; }
+/* The two halves of the console, each a pill of its own: the radar and the
+   range where the map goes, the dial and the bars where the eye checks. */
+.flight-hud[data-hud-layout='on'] :is(.flight-hud__nav, .flight-hud__vitals) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 4px 5px;
+  border: 1px solid var(--hud-line);
+  border-radius: 999px;
+  background: var(--hud-glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.flight-hud[data-hud-layout='on'] .flight-hud__vitals { padding: 3px 12px 3px 4px; }
+.flight-hud[data-hud-layout='on'] .flight-hud__range { min-width: 64px; }
+/* The jump is a round key under a thumb whatever the screen; what it is
+   pointed at is in its menu, and the standing order and the alerts come up
+   as the popup (PlayerShip's `compact`). */
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__side { width: auto; gap: 0; }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__order,
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__status { display: none; }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-drive__jump { width: var(--hz-side-w); height: var(--hz-side-h); padding: 0; border-radius: 50%; justify-content: center; }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-drive__jump :is(.flight-hud__card-text, .flight-hud__card-go) { display: none; }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-drive__jump .flight-hud__card-icon { width: auto; height: auto; background: transparent; }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-drive__jump .flight-hud__dot { top: 5px; right: 5px; }
+.flight-hud[data-hud-layout='on'] .flight-drive__jump-wrap { width: auto; }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__land { max-width: min(230px, calc(100cqw - 2 * var(--gutter))); }
+/* The round keys up top lie in a row on a wide screen, stand in a column upright. */
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__top-keys { grid-auto-flow: column; gap: 8px; }
+.flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='port'] .flight-hud__top-keys { grid-auto-flow: row; }
+/* Lying in a row, the menu drops under it; standing, it opens beside it.
+   Put on the other side of the glass (or the bottom), it opens the other way. */
+.flight-hud[data-hud-layout='on'][data-hud-orient='land'] .flight-hud__menu {
+  top: calc(100% + 8px);
+  right: 0;
+  max-height: calc(100cqh - var(--edge-top) - var(--edge-bottom) - var(--hud-round) - 8px);
+}
+.flight-hud[data-hud-layout='on'][data-hud-orient='land'] [data-hud-ax='0'] > .flight-hud__menu { left: 0; right: auto; }
+.flight-hud[data-hud-layout='on'][data-hud-orient='land'] [data-hud-ay='1'] > .flight-hud__menu { top: auto; bottom: calc(100% + 8px); }
+.flight-hud[data-hud-layout='on'][data-hud-orient='port'] [data-hud-ax='0'] > .flight-hud__menu { right: auto; left: calc(var(--hud-round) + 10px); }
+.flight-hud[data-hud-layout='on'] [data-hud-ax='0'] .flight-drive__menu { right: auto; left: 0; }
+.flight-hud[data-hud-layout='on'] [data-hud-ay='1'] .flight-drive__menu { top: auto; bottom: calc(100% + 8px); }
+/* The transmission and the popup keep below the top row. */
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__comms { top: calc(var(--edge-top) + 112px); }
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__toast { top: calc(var(--edge-top) + 66px); max-width: min(420px, calc(100% - 2 * var(--gutter))); }
+
+/* ── On foot ── */
+.moon-hud[data-hud-layout='on'] .moon-hud__stick .game-stick { width: var(--hz-move-w); height: var(--hz-move-h); }
+.moon-hud[data-hud-layout='on'] .moon-hud__run { width: var(--hz-run-w); height: var(--hz-run-h); }
+.moon-hud[data-hud-layout='on'] .moon-hud__action { width: var(--hz-action-w); height: var(--hz-action-h); }
+.moon-hud[data-hud-layout='on'] .moon-hud__work { width: calc(var(--hz-action-w) + 16px); height: calc(var(--hz-action-h) + 16px); }
+.moon-hud[data-hud-layout='on'] :is(.moon-hud__jump, .moon-hud__throttle) { width: var(--hz-jump-w); height: var(--hz-jump-h); }
+.moon-hud[data-hud-layout='on'] .moon-hud__jet { width: var(--hz-jet-w); height: var(--hz-jet-h); }
+.moon-surface .moon-hud[data-hud-layout='on'] .moon-hud__gear { width: var(--hz-gear-w); min-width: 0; height: var(--hz-gear-h); padding: 0 4px; flex-direction: column; gap: 2px; }
+.moon-hud[data-hud-layout='on'] .moon-hud__topleft { max-width: min(240px, 34%); }
+.moon-hud[data-hud-layout='on'][data-hud-orient='port'] .moon-hud__topleft { max-width: min(260px, 64%); }
+.moon-hud[data-hud-layout='on'][data-hud-device='tablet'] .moon-hud__topleft { max-width: min(320px, 34%); }
+.moon-hud[data-hud-layout='on'] .moon-hud__topleft > .moon-hud__head { max-width: 100%; }
+.moon-hud[data-hud-layout='on'] .moon-hud__compass { width: 200px; }
+.moon-hud[data-hud-layout='on'][data-hud-device='tablet'] .moon-hud__compass { width: 280px; }
+.moon-hud[data-hud-layout='on'] .moon-hud__suit { min-width: 0; grid-auto-flow: column; gap: 2px 14px; padding: 5px 9px; }
+.moon-hud[data-hud-layout='on'] .moon-hud__suit .moon-hud__bar { display: none; }
+.moon-hud[data-hud-layout='on'] [data-hud-ax='0'].moon-hud__hands { justify-items: start; }
+.moon-hud[data-hud-layout='on'] [data-hud-ax='0'] > .moon-hud__menu { right: auto; left: 0; }
+.moon-hud[data-hud-layout='on'] [data-hud-ay='1'] > .moon-hud__menu { top: auto; bottom: calc(100% + 8px); }
+
+/* ── First flight under a thumb: three short lines, top centre over the
+   speed pill (a readout, not a key) and between the heading and the round
+   keys, so it covers nothing a thumb needs; a touch on it closes it, and it
+   goes by itself. The full card is still in the menu. ── */
+.flight-hud__coach {
+  position: absolute;
+  top: var(--edge-top);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: max(200px, calc(100cqw - 2 * var(--gutter) - 2 * 222px));
+  padding: 7px 10px;
+  border: 1px solid var(--hud-line);
+  border-radius: 16px;
+  background: var(--hud-deep);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: auto;
+  animation: flight-coach 9s ease both;
+}
+.flight-hud__coach span { padding: 2px 8px; border-radius: 999px; background: rgba(94, 234, 212, 0.1); color: var(--hud-ink); }
+.flight-hud__coach small { text-align: center; color: var(--hud-dim); font-size: 10px; }
+@keyframes flight-coach { 0% { opacity: 0; } 5%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@container viewport (max-width: 599px) {
+  .flight-hud__coach { top: auto; bottom: calc(var(--edge-bottom) + 212px); max-width: calc(100cqw - 2 * var(--gutter) - 60px); }
+}
+/* The full card, asked for from the menu: on a short screen it scrolls rather than run off it. */
+@media (pointer: coarse) {
+  .flight-hud__help { max-height: calc(100% - var(--edge-top) - var(--edge-bottom) - 8px); overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (prefers-reduced-motion: reduce) { .flight-hud__coach { animation: none; } }
+
+/* A phone on its side: the loading screen's picture gives up some height so
+   the words, the bar and the tip all fit without a scroll. */
+@media (max-height: 430px) {
+  .cosmic-loader { gap: 8px; }
+  .cosmic-loader__stage { min-height: 170px; scale: 0.78; margin-block: -26px; }
+  .cosmic-loader__copy { gap: 6px; }
+  .cosmic-loader__tip { min-height: 0; margin-top: 2px; }
+}
+/* The heading block under a thumb: the place, what it is, and one row of
+   numbers — never a second row running into the radar under it. */
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__readings { display: flex; gap: 12px; margin-top: 3px; }
+.flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='land'] .flight-hud__head { max-width: min(330px, calc(50cqw - 100px)); }
+.flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='port'] .flight-hud__head { max-width: calc(100cqw - 90px); }
+/* Put against the right edge (left-handed), the heading reads from the right. */
+.flight-hud[data-hud-layout='on'] .flight-hud__head[data-hud-ax='1'] { justify-items: end; text-align: right; padding-left: 0; padding-right: 12px; }
+.flight-hud[data-hud-layout='on'] .flight-hud__head[data-hud-ax='1']::before { left: auto; right: 0; }
+.moon-hud[data-hud-layout='on'] .moon-hud__topleft[data-hud-ax='1'] { justify-items: end; }
+/* "Back to base" under the gems tally (top right), not over it. */
+.moon-hud[data-hud-layout='on'] .moon-hud__gobase { right: var(--edge-right); top: calc(var(--edge-top) + 96px); }
+.moon-hud[data-hud-layout='on'][data-hud-orient='port'] .moon-hud__gobase { top: calc(var(--edge-top) + 148px); }
+/* The drill's gauges, on its side: left of the thumb cluster, not over the action key. */
+.moon-hud[data-hud-layout='on'][data-hud-orient='land'] .moon-hud__drill { right: calc(var(--edge-right) + 172px); }
+.moon-hud[data-hud-layout='on'][data-hud-orient='land'][data-hud-hand='left'] .moon-hud__drill { right: auto; left: calc(var(--edge-left) + 172px); }

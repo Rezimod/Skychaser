@@ -26,6 +26,9 @@ export const FAR_END = 29000;
 /** Earth's radius stretched by refraction (k = 0.13): the drop at distance d is d² / 2R. */
 export const EARTH_R_REFRACTED = 6371000 / (1 - 0.13);
 
+export const HAZE_FLOOR = 0.3;
+export const HAZE_SCALE = 1500;
+
 export const haze = {
   uHazeColor: { value: new THREE.Color(0.6, 0.7, 0.85) },
   uHazeSunColor: { value: new THREE.Color(1, 0.9, 0.75) },
@@ -33,12 +36,17 @@ export const haze = {
   uHazeBeta: { value: 1.3e-4 },
   uHazeBase: { value: 400 },
   uHazeLift: { value: 1 },
+  /** The share of β that does not thin with height (the air's own Rayleigh
+   *  part), and the aerosol's scale height, m. Earth's sky sets both from the
+   *  visibility; the other worlds keep these. */
+  uHazeFloor: { value: HAZE_FLOOR },
+  uHazeScale: { value: HAZE_SCALE },
   uFarStart: { value: FAR_START },
   uFarEnd: { value: FAR_END },
 };
 
 const VERT_HEAD = 'varying vec3 vEarthPos;\nuniform float uFarStart;\nuniform float uFarEnd;\n';
-const FRAG_HEAD = 'varying vec3 vEarthPos;\nuniform vec3 uHazeColor;\nuniform vec3 uHazeSunColor;\nuniform vec3 uHazeSunDir;\nuniform float uHazeBeta;\nuniform float uHazeBase;\nuniform float uHazeLift;\n';
+const FRAG_HEAD = 'varying vec3 vEarthPos;\nuniform vec3 uHazeColor;\nuniform vec3 uHazeSunColor;\nuniform vec3 uHazeSunDir;\nuniform float uHazeBeta;\nuniform float uHazeBase;\nuniform float uHazeLift;\nuniform float uHazeFloor;\nuniform float uHazeScale;\n';
 
 const PROJECT = `
   vec4 eLocal = vec4( transformed, 1.0 );
@@ -66,13 +74,13 @@ const FOG = `
       // The air's density averaged along the whole ray, not read at its far
       // end: looking down from a hill the valley's haze lies in the valley,
       // and the ridges above it stand out clear.
-      float eA = max( 0.0, cameraPosition.y - uHazeBase ) / 1500.0;
-      float eB = max( 0.0, vEarthPos.y - uHazeBase ) / 1500.0;
+      float eA = max( 0.0, cameraPosition.y - uHazeBase ) / uHazeScale;
+      float eB = max( 0.0, vEarthPos.y - uHazeBase ) / uHazeScale;
       float eDh = eB - eA;
       float eAvg = abs( eDh ) > 1e-3 ? ( exp( -eA ) - exp( -eB ) ) / eDh : exp( -eA );
-      float eThin = 0.3 + 0.7 * eAvg;
+      float eThin = uHazeFloor + ( 1.0 - uHazeFloor ) * eAvg;
     #else
-      float eThin = 0.3 + 0.7 * exp( -max( 0.0, vEarthPos.y - uHazeBase ) / 1500.0 );
+      float eThin = uHazeFloor + ( 1.0 - uHazeFloor ) * exp( -max( 0.0, vEarthPos.y - uHazeBase ) / uHazeScale );
     #endif
     float eT = exp( -eDist * uHazeBeta * uHazeLift * eThin );
     float eCos = max( dot( eDir, uHazeSunDir ), 0.0 );
