@@ -342,7 +342,7 @@ export default function GameShell() {
       )}
       {inWorld && <PhotoMode playing={state === 'playing'} turned={turned} />}
       <HomeScreenHint auto={state === 'title'} />
-      {state === 'playing' && <TurnHint turned={turned} />}
+      {state === 'playing' && scene === 'orbit' && <TurnHint turned={turned} />}
       {state === 'title' && overlay === 'none' && <TitleScreen onStart={start} onMultiplayer={online ? openLobby : undefined} />}
       {state === 'paused' && overlay === 'none' && (
         <PauseMenu onResume={resume} onPhoto={photoFromPause} onCustomize={() => openHud('pause')} mode={mode} onTitle={toTitle} room={mode === 'multi' && room.code ? { code: room.code, count: room.roster.length } : null} />

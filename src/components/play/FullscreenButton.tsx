@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Maximize, Minimize, Share, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { FULLSCREEN_EVENTS, fullscreenElement, fullscreenSupported, needsHomeScreen, toggleFullscreen } from '@/game/console';
+import { FULLSCREEN_EVENTS, fullscreenElement, fullscreenSupported, isIPhone, needsHomeScreen, toggleFullscreen } from '@/game/console';
 
 // ── The iPhone's way to full screen: a one-line hint, shown once on its own
 // and again whenever the fullscreen key is pressed there. ──
@@ -37,8 +37,10 @@ export function FullscreenButton({ className, label = false }: { className?: str
   if (mode === 'none') return null;
   const name = mode === 'home' ? t('enter') : full ? t('exit') : t('enter');
   const press = () => {
-    if (mode === 'home') showHomeScreenHint();
-    else void toggleFullscreen();
+    if (mode === 'home') { showHomeScreenHint(); return; }
+    const wasFull = !!fullscreenElement();
+    // An iPhone that offers the call but refuses it: the home screen is the way.
+    void toggleFullscreen().then((on) => { if (!on && !wasFull && isIPhone()) showHomeScreenHint(); });
   };
   return (
     <button type="button" className={className} data-full={full}

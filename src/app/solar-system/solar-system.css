@@ -439,9 +439,6 @@
 /* Warnings and prompts land under the readings — never over the view. */
 .flight-hud__status { margin-top: 5px; min-height: 1.4em; color: var(--hud-accent); font-size: 11px; line-height: 1.45; }
 
-/* ── The pilot's own layout: every placed control wears an offset (in
-   deck widths and heights) and a scale, set by the editor and kept. ── */
-.flight-hud [data-place] { transform: translate(calc(var(--dx, 0) * 100cqw), calc(var(--dy, 0) * 100cqh)) scale(var(--ds, 1)); }
 
 /* ── The look pad: the right of the glass. A finger dragged across it
    turns the nose; everything drawn over it takes its own touches first. ── */
@@ -921,50 +918,6 @@
 }
 .flight-hud__comms-from { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hud-accent); }
 .flight-hud__comms p { margin: 0; font-size: 12px; line-height: 1.5; }
-
-/* ── The layout editor: a ghost over every control, a bar to keep or drop
-   the result. The ghosts take every touch while it is open. ── */
-.flight-hud__editor { position: absolute; inset: 0; z-index: 9; pointer-events: auto; background: rgba(4, 8, 16, 0.28); touch-action: none; }
-.flight-hud__ghost {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border: 1.5px dashed rgba(77, 163, 255, 0.7);
-  border-radius: 14px;
-  background: rgba(77, 163, 255, 0.12);
-  color: var(--hud-ink);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-align: center;
-  cursor: grab;
-  touch-action: none;
-  overflow: hidden;
-}
-.flight-hud__ghost[hidden] { display: none; }
-.flight-hud__ghost span { padding: 2px 6px; border-radius: 999px; background: rgba(8, 14, 27, 0.8); }
-.flight-hud__ghost[data-picked='true'] { border-style: solid; background: rgba(77, 163, 255, 0.24); box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.2); }
-.flight-hud__editor-bar {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--edge-top) + 150px);
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 2 * var(--gutter));
-  padding: 6px;
-  border: 1px solid var(--hud-line);
-  border-radius: 999px;
-  background: var(--hud-deep);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-.flight-hud__editor-hint { padding: 0 10px; font-size: 11px; color: var(--hud-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
-.flight-hud .flight-hud__editor-bar button { width: 38px; height: 38px; border-radius: 50%; }
-.flight-hud .flight-hud__editor-bar .flight-hud__editor-save { width: auto; gap: 6px; padding: 0 14px; border-radius: 999px; border-color: rgba(77, 163, 255, 0.7); color: var(--hud-accent); font-weight: 600; }
-/* While editing, the deck is drawn in full even though the ship is paused. */
-.flight-hud[data-editing='true'] .flight-hud__keys button:disabled,
-.flight-hud[data-editing='true'] .flight-hud__console button:disabled { opacity: 1; }
 
 /* ── Controls card ── */
 .flight-hud__help {
@@ -3548,7 +3501,6 @@
   .solar-system__dockbtn { width: 44px; height: 44px; }
   .solar-system__ratebtn { min-height: 44px; }
   .flight-hud .flight-hud__help-head button { width: 44px; height: 44px; margin: -8px -10px -8px 0; }
-  .flight-hud .flight-hud__editor-bar button { min-height: 44px; }
   /* Every blurred layer resamples the live canvas each frame; on a phone
      GPU that is time the scene needs. A deeper glass reads the same. */
   .flight-hud button, .flight-hud .flight-hud__card, .flight-hud__console, .flight-hud .game-stick,
@@ -3811,3 +3763,8 @@
   .cosmic-loader__copy { gap: 6px; }
   .cosmic-loader__tip { min-height: 0; margin-top: 2px; }
 }
+/* The heading block under a thumb: the place, what it is, and one row of
+   numbers — never a second row running into the radar under it. */
+.flight-hud.flight-hud[data-hud-layout='on'] .flight-hud__readings { display: flex; gap: 12px; margin-top: 3px; }
+.flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='land'] .flight-hud__head { max-width: min(330px, calc(50cqw - 100px)); }
+.flight-hud.flight-hud[data-hud-layout='on'][data-hud-orient='port'] .flight-hud__head { max-width: calc(100cqw - 90px); }

@@ -69,7 +69,7 @@ const SIZES: Record<DeviceClass, Record<HudContext, Record<string, Size>>> = {
   },
   tablet: {
     flight: {
-      head: { w: 220, h: 70 }, radar: { w: 170, h: 58 }, status: { w: 190, h: 70 }, topkeys: { w: 212, h: 46 }, side: { w: 52, h: 52 },
+      head: { w: 230, h: 80 }, radar: { w: 170, h: 58 }, status: { w: 190, h: 70 }, topkeys: { w: 212, h: 46 }, side: { w: 52, h: 52 },
       land: { w: 260, h: 50 }, move: { w: 140, h: 140 }, fire: { w: 92, h: 92 }, weapon: { w: 58, h: 58 }, boost: { w: 58, h: 58 }, brake: { w: 58, h: 58 }, gear: { w: 58, h: 58 },
     },
     surface: {
@@ -100,7 +100,7 @@ function classicSpots(ctx: HudContext, orient: Orient): Record<string, Spot> {
   if (ctx === 'flight') {
     const common: Record<string, Spot> = {
       head: spot(0, 0, 0, 0, 0, 0),
-      radar: spot(0, 0, 0, 62, 0, 0),
+      radar: spot(0, 0, 0, 70, 0, 0),
       topkeys: spot(1, 0, 0, 0, 1, 0),
       move: spot(0, 1, 66, -66),
       fire: spot(1, 1, -50, -50),
@@ -119,7 +119,7 @@ function classicSpots(ctx: HudContext, orient: Orient): Record<string, Spot> {
     }
     return {
       ...common,
-      status: spot(0, 0, 140, 62, 0, 0),
+      status: spot(0, 0, 140, 70, 0, 0),
       side: spot(1, 0, -23, 210 + 23),
       land: spot(0, 1, 0, -150, 0, 1),
     };

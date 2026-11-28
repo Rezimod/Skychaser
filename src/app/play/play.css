@@ -1164,7 +1164,8 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
   z-index: 260;
   left: 50%;
   bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
-  transform: translateX(-50%);
+  /* `translate`, not `transform`: the entrance animation owns the transform. */
+  translate: -50% 0;
   width: max-content;
   max-width: min(520px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
   display: flex;
@@ -1195,8 +1196,20 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
   cursor: pointer;
 }
 .home-hint button::before, .turn-hint button::before { content: none; }
-/* The turn hint sits high on an upright phone: the thumbs own the bottom. */
-.turn-hint { bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 64px); }
+/* The turn hint sits in the open middle of an upright phone: the thumbs own
+   the bottom, the round keys the right edge. It lets touches through to the
+   look pad everywhere but its close key. */
+.turn-hint {
+  bottom: auto;
+  top: 36%;
+  left: max(12px, env(safe-area-inset-left));
+  right: calc(max(12px, env(safe-area-inset-right)) + 56px);
+  translate: none;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.turn-hint button { pointer-events: auto; }
 
 /* Settings: a whole-width key (Customize controls). */
 .game-setting__wide {
@@ -1217,7 +1230,7 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
 
 /* The pause menu on its side: what is being played and the livery on the
    left, the keys on the right — Resume is on the first screen, never below it. */
-@media (max-height: 500px) and (orientation: landscape) {
+@media (orientation: landscape) and (max-height: 860px) and (min-width: 700px) {
   .game-pause .game-menu__panel {
     width: min(100%, 780px);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -1434,3 +1447,12 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
 .hud-editor__panel[data-folded='true'] { width: min(340px, calc(100% - 24px)); }
 /* While a control is dragged the panel all but goes, and lets the finger through. */
 .hud-editor__panel[data-dragging='true'] { opacity: 0.12; pointer-events: none; transition: opacity 0.15s ease; }
+/* A room's badge under a thumb: below the deck's top row (the status pill and
+   the compass are top centre there), not over it. */
+@media (pointer: coarse) {
+  .game-shell .room-badge { top: calc(max(12px, env(safe-area-inset-top)) + 66px); }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .game-shell .room-badge { top: calc(max(12px, env(safe-area-inset-top)) + 122px); }
+}
+.game-shell[data-rotate='cw'] .room-badge { top: 78px; }

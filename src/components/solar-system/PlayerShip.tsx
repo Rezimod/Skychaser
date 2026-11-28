@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Aperture, ArrowDownToLine, Atom, Check, ChevronsUp, Crosshair, Eye, Globe, HelpCircle, LogOut, Menu, Moon,
+  Aperture, ArrowDownToLine, Atom, Check, ChevronsUp, CircleDot, Crosshair, Eye, Globe, HelpCircle, LogOut, Menu, Moon,
   Orbit, Pause, Play, Radio, Rocket, Ruler, Satellite, Shield, Smartphone, Sparkles, Star, Video, Volume2, VolumeX, X, Zap,
 } from 'lucide-react';
 import { photo } from '@/game/photo-mode';
@@ -73,7 +73,8 @@ const ARRIVAL_SKIP_AFTER = APPROACH_LEGS[0].seconds + 1;
 const STANDBY_AT = 0.62;
 const ICONS = [Shield, Zap, ChevronsUp];
 /** The weapons, in the order B steps through them. */
-const WEAPON_ICONS = { pulse: Crosshair, missile: Rocket, plasma: Atom } as const;
+/** The pulse cannon is not the fire key's crosshair: two keys must never wear the same face. */
+const WEAPON_ICONS = { pulse: CircleDot, missile: Rocket, plasma: Atom } as const;
 type WeaponName = keyof typeof WEAPON_ICONS;
 const MISSILE_PIPS = [0, 1, 2, 3];
 /** How long a passing moment stays up in the popup. */

@@ -104,7 +104,7 @@ function unlockKeyboard() {
 
 /** A phone turned on its side is a wider deck; only asked for on touch screens, and only in fullscreen. */
 function lockLandscape() {
-  if (!window.matchMedia('(pointer: coarse)').matches) return;
+  if (typeof window.matchMedia !== 'function' || !window.matchMedia('(pointer: coarse)').matches) return;
   try {
     const o = (screen.orientation as ScreenOrientation & OrientationLock | undefined);
     if (o?.lock) o.lock('landscape').catch(() => undefined);
