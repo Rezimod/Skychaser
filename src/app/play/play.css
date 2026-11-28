@@ -1128,7 +1128,7 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
 /* Photo mode under a thumb: 44 px keys, chips a finger can hit. */
 @media (pointer: coarse) {
   .photo-mode__icon { width: 44px; height: 44px; }
-  .photo-mode__chip { min-height: 40px; padding: 0 12px; }
+  .photo-mode__chip { min-height: 44px; padding: 0 12px; }
 }
 
 /* The title's fullscreen key: top right, inside the safe area. */
@@ -1241,6 +1241,12 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
   .game-pause .game-menu__panel > :not(.game-menu__list) { grid-column: 1; }
   .game-pause .game-pause__title, .game-pause .game-pause__mode { justify-self: start; }
   .game-pause .game-menu__list { grid-column: 2; grid-row: 1 / span 5; align-self: center; }
+}
+/* A small phone on its side: the keys' column gets the room (Georgian runs long). */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+  .game-pause .game-menu__panel { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr); gap: 10px 14px; }
+  .game-pause .game-menu__list .game-menu__item { padding-inline: 10px; gap: 8px; font-size: 14px; }
+  .game-pause .game-menu__list .game-menu__item span { min-width: 0; overflow-wrap: break-word; }
 }
 .game-shell[data-rotate='cw'] .game-pause .game-menu__panel {
   width: min(100%, 780px);
@@ -1456,3 +1462,7 @@ body[data-photo] .moon-surface > :not(.moon-surface__canvas) { visibility: hidde
   .game-shell .room-badge { top: calc(max(12px, env(safe-area-inset-top)) + 122px); }
 }
 .game-shell[data-rotate='cw'] .room-badge { top: 78px; }
+/* The title's two small keys on a small phone on its side: room for the longer languages. */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 760px) {
+  .game-title__row .game-menu__item { padding-inline: 8px; gap: 8px; font-size: 14px; }
+}

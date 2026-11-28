@@ -3717,37 +3717,39 @@
 .moon-hud[data-hud-layout='on'] [data-hud-ax='0'] > .moon-hud__menu { right: auto; left: 0; }
 .moon-hud[data-hud-layout='on'] [data-hud-ay='1'] > .moon-hud__menu { top: auto; bottom: calc(100% + 8px); }
 
-/* ── First flight under a thumb: three lines in a strip below the top row,
-   out of the view, through to the glass (a touch on it just closes it), and
-   gone by itself. The full card is still in the menu. ── */
+/* ── First flight under a thumb: three short lines, top centre over the
+   speed pill (a readout, not a key) and between the heading and the round
+   keys, so it covers nothing a thumb needs; a touch on it closes it, and it
+   goes by itself. The full card is still in the menu. ── */
 .flight-hud__coach {
   position: absolute;
-  top: calc(var(--edge-top) + 66px);
+  top: var(--edge-top);
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 8px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   width: max-content;
-  max-width: min(560px, calc(100% - 2 * var(--gutter) - 2 * var(--hud-round)));
-  padding: 7px 12px;
+  max-width: max(200px, calc(100cqw - 2 * var(--gutter) - 2 * 222px));
+  padding: 7px 10px;
   border: 1px solid var(--hud-line);
   border-radius: 16px;
   background: var(--hud-deep);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   font-size: 11px;
-  line-height: 1.35;
+  line-height: 1.3;
+  text-align: center;
   pointer-events: auto;
   animation: flight-coach 9s ease both;
 }
-.flight-hud__coach span { padding: 3px 8px; border-radius: 999px; background: rgba(94, 234, 212, 0.1); color: var(--hud-ink); }
-.flight-hud__coach small { flex-basis: 100%; text-align: center; color: var(--hud-dim); font-size: 10px; }
+.flight-hud__coach span { padding: 2px 8px; border-radius: 999px; background: rgba(94, 234, 212, 0.1); color: var(--hud-ink); }
+.flight-hud__coach small { text-align: center; color: var(--hud-dim); font-size: 10px; }
 @keyframes flight-coach { 0% { opacity: 0; } 5%, 88% { opacity: 1; } 100% { opacity: 0; } }
 @container viewport (max-width: 599px) {
-  .flight-hud__coach { top: auto; bottom: calc(var(--edge-bottom) + 200px); }
+  .flight-hud__coach { top: auto; bottom: calc(var(--edge-bottom) + 212px); max-width: calc(100cqw - 2 * var(--gutter) - 60px); }
 }
 /* The full card, asked for from the menu: on a short screen it scrolls rather than run off it. */
 @media (pointer: coarse) {
