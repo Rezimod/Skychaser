@@ -293,3 +293,20 @@ describe('the chains', () => {
     }
   });
 });
+
+describe('the current chain', () => {
+  it('is the newest still alive: a handover overlaps two, and whichever goes first leaves the other', async () => {
+    const { registerLook, currentLook } = await import('@/lib/solar-system/post-look');
+    const t = (name: string) => ({ name, setLook: () => undefined, setDof: () => undefined, look: () => makeLook(), dof: () => DOF_DEFAULT });
+    const a = t('flight'); const b = t('orbit'); const c = t('surface');
+    const offA = registerLook(a); const offB = registerLook(b);
+    expect(currentLook()).toBe(b);
+    const offC = registerLook(c);
+    offB();
+    expect(currentLook()).toBe(c);
+    offC();
+    expect(currentLook()).toBe(a);
+    offA();
+    expect(currentLook()).toBe(null);
+  });
+});

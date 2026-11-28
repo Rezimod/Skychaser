@@ -77,7 +77,7 @@ import {
 } from '@/lib/solar-system/player-ship';
 import { setShipEnvironment, shipEnvironment } from '@/lib/solar-system/ship-mesh';
 import { makeSpaceEnvironment, type SpaceEnv } from '@/lib/solar-system/space-env';
-import { motionFeel } from '@/lib/solar-system/post-look';
+import { installLookHook, motionFeel, registerLook } from '@/lib/solar-system/post-look';
 import { makeAlphaCentauri } from '@/lib/solar-system/star-systems';
 import { makeGargantua } from '@/lib/solar-system/black-hole';
 import { lightYearsBetween, resolveDestination } from '@/lib/solar-system/star-routes';
@@ -406,6 +406,8 @@ export function SolarSystemCanvas({
     const postFx = makePostFx(renderer, scene, camera, quality);
     // What the hull reflects: baked from the space around the ship where the
     // preset allows (space-env.ts), the stock sky otherwise.
+    const unregisterLook = registerLook(postFx);
+    if (QA_HOOKS) installLookHook();
     let spaceEnv: SpaceEnv | null = null;
     let envCheckAt = 0;
     const hullEnv = () => {
@@ -1737,7 +1739,6 @@ export function SolarSystemCanvas({
       setOrbitRingsFade(orbitRings, ship ? 0.14 : focus ? 0 : THREE.MathUtils.clamp((sysRadius - 9) / 9, 0, 1));
 
       if (!ship) postFx.setMotion(0, false, 1);
-      if (QA_HOOKS && !window.__stellarLook) window.__stellarLook = postFx;
       projectSunPoint(sunOrigin, camera, sunScreen);
       postFx.setSun(sunScreen.x, sunScreen.y, sunScreen.visible, sunScreen.edge);
       // Under the loader nothing is drawn until the programs are built: a
@@ -1911,7 +1912,7 @@ export function SolarSystemCanvas({
       // it frees only this context's copy; the next renderer re-uploads it.
       starSprite.dispose();
       releaseSaturnRingStripTexture();
-      if (QA_HOOKS && window.__stellarLook === postFx) delete window.__stellarLook;
+      unregisterLook();
       spaceEnv?.dispose();
       postFx.dispose();
       renderer.dispose();

@@ -18,7 +18,7 @@ import { projectSunDirection, type SunScreen } from '@/lib/solar-system/post-fla
 import { getSettings } from '@/game/settings';
 import { softSpriteTexture } from '@/lib/solar-system/soft-sprite';
 import { currentQuality, onQualityChange, pixelRatioFor, stepQualityDown, type QualityProfile } from '@/game/quality';
-import type { LookScene } from '@/lib/solar-system/post-look';
+import { installLookHook, registerLook, type LookScene } from '@/lib/solar-system/post-look';
 import { QA_HOOKS } from '@/game/qa';
 
 /** Seconds since the last frame, at most a tenth. 0 when no time has passed:
@@ -149,7 +149,8 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
   const shadowV = new THREE.Vector3();
 
   const post = makeMoonPost(renderer, scene, camera, quality, opts.look ?? 'world');
-  if (QA_HOOKS) window.__stellarLook = post;
+  const unregisterLook = registerLook(post);
+  if (QA_HOOKS) installLookHook();
   // The Sun the post chain flares from is this light: its direction is the
   // sprite's in every sky, and at infinity a direction is all the flare
   // needs. Its strength follows the light's own — Earth's key light is the
@@ -351,6 +352,7 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
     probe: (within) => probeCalls(renderer, post.scene(), () => post.render(0), within),
     dispose(release) {
       disposed = true;
+      unregisterLook();
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       perf.dispose();
@@ -367,7 +369,6 @@ export function makeSurfaceHost(mount: HTMLElement, opts: SurfaceHostOptions): S
         release();
         sun.shadow.dispose();
         for (const l of lightPool.lights) l.dispose();
-        if (QA_HOOKS && window.__stellarLook === post) delete window.__stellarLook;
         post.dispose();
         scene.environment?.dispose();
         // The soft sprite is one texture for the whole page: each renderer

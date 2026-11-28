@@ -58,15 +58,15 @@ export const LOOKS: Record<LookPreset, Look> = {
     ...LENS,
   },
   earthDay: {
-    tone: 'agx', ev: 0.5, contrast: 1.14, saturation: 1.2,
+    tone: 'agx', ev: 0.55, contrast: 1.18, saturation: 1.28,
     lift: [-0.008, -0.004, 0.008], gamma: [1, 1, 1], gain: [1.03, 1.01, 0.98],
-    shadowTint: [-0.04, 0.015, 0.06], highlightTint: [0.05, 0.025, -0.03], split: 0.45,
+    shadowTint: [-0.05, 0.02, 0.08], highlightTint: [0.07, 0.03, -0.04], split: 0.6,
     ...LENS, vignette: 0.22, grain: 0.035, chroma: 0.004, dirt: 0.35, streak: 0.2,
   },
   earthGolden: {
-    tone: 'agx', ev: 0.45, contrast: 1.15, saturation: 1.24,
+    tone: 'agx', ev: 0.5, contrast: 1.18, saturation: 1.3,
     lift: [-0.006, -0.008, 0.016], gamma: [0.98, 1, 1.03], gain: [1.08, 1, 0.9],
-    shadowTint: [-0.07, 0.01, 0.1], highlightTint: [0.12, 0.04, -0.07], split: 0.7,
+    shadowTint: [-0.07, 0.015, 0.11], highlightTint: [0.12, 0.045, -0.07], split: 0.8,
     ...LENS, grain: 0.035, dirt: 0.6, streak: 0.35,
   },
   earthNight: {
@@ -349,14 +349,45 @@ export function makeLookControl(grade: GradeSink, scene: LookScene, q: Pick<Qual
   };
 }
 
+/* ─────────────────────────────── the registry ─────────────────────────────── */
+
+/** What either chain offers photo mode (post-processing's LookApi). */
+export interface LookTarget {
+  setLook: (over: LookOverride | null) => void;
+  setDof: (req: Partial<DofSettings> | null) => void;
+  look: () => Look;
+  dof: () => DofSettings;
+}
+
+const live: LookTarget[] = [];
+
+/** A chain says it is drawing; the returned function takes it off again.
+ *  Scenes overlap on a handover (the next surface is built while the last
+ *  one still draws), so this is a stack, not a slot. */
+export function registerLook(t: LookTarget): () => void {
+  live.push(t);
+  return () => { const i = live.lastIndexOf(t); if (i >= 0) live.splice(i, 1); };
+}
+
+/** The chain made most recently and still alive: the one photo mode means. */
+export function currentLook(): LookTarget | null {
+  return live.length ? live[live.length - 1] : null;
+}
+
 declare global {
   interface Window {
-    /** QA builds: the look of whichever chain was made last (the surface's while one is up). */
-    __stellarLook?: {
-      setLook: (over: LookOverride | null) => void;
-      setDof: (req: Partial<DofSettings> | null) => void;
-      look: () => Look;
-      dof: () => DofSettings;
-    };
+    /** QA builds: the current chain's look (`currentLook`). */
+    __stellarLook?: LookTarget;
   }
+}
+
+/** QA builds: one hook that always reaches the current chain. */
+export function installLookHook() {
+  if (typeof window === 'undefined' || window.__stellarLook) return;
+  window.__stellarLook = {
+    setLook: (o) => currentLook()?.setLook(o),
+    setDof: (r) => currentLook()?.setDof(r),
+    look: () => currentLook()?.look() ?? makeLook(),
+    dof: () => currentLook()?.dof() ?? { ...DOF_DEFAULT },
+  };
 }

@@ -307,7 +307,7 @@ export class MotionBlurPass extends Pass {
       u.tDiffuse.value = readBuffer.texture;
       u.tDepth.value = depth;
       u.uInvViewProj.value.copy(this.viewProj).invert();
-      u.uRadial.value = 0.03 * this.feel * this.feel;
+      u.uRadial.value = 0.045 * this.feel * this.feel;
       u.uNear.value = cam.near;
       u.uFar.value = cam.far;
       u.uKeep.value = this.keepDist;
