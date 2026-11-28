@@ -148,9 +148,9 @@ export function paintSpaceSky({ width: W, height: H, seed }: SpaceSkyRequest): U
       light *= 1 - 0.88 * dust;
       // Colour: the core and the dust edges warm, the far disc blue-white.
       const warm = Math.min(1, core * 1.6 + dust * 0.5 + Math.exp(-dl * dl * 1.2) * 0.35);
-      let r = light * (0.78 + 0.27 * warm);
-      let g = light * (0.82 + 0.02 * warm);
-      let b = light * (1.0 - 0.38 * warm);
+      let r = light * (0.66 + 0.4 * warm);
+      let g = light * (0.76 + 0.02 * warm);
+      let b = light * (1.0 - 0.5 * warm);
       // Nebulae: a domain-warped cloud inside a soft circle, its own colour.
       for (const n of nebulae) {
         const d = x * n.dir[0] + y * n.dir[1] + z * n.dir[2];

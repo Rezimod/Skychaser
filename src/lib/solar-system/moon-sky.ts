@@ -291,7 +291,7 @@ export function makeMoonSky(sunDir: THREE.Vector3, stars: { faint: number; band:
       night.value = tex;
     });
     // The Milky Way's glow and dust, and the nebulae, at their true places.
-    deep = makeSpaceSky([1024, 512], 0.3, skyDetail(currentQuality().level));
+    deep = makeSpaceSky([1024, 512], 0.14, skyDetail(currentQuality().level));
     galacticBasis(frame, deep.mesh.matrix);
     deep.mesh.matrixAutoUpdate = false;
     group.add(deep.mesh);

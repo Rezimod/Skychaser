@@ -94,7 +94,7 @@ export interface SpaceSkyHandle {
 export const skyDetail = (level: string) => level === 'high' || level === 'ultra';
 
 /** `size` from spaceSkySize. Hidden until its pixels arrive. */
-export function makeSpaceSky([width, height]: [number, number], gain = 0.7, detail = false): SpaceSkyHandle {
+export function makeSpaceSky([width, height]: [number, number], gain = 0.3, detail = false): SpaceSkyHandle {
   const geom = new THREE.SphereGeometry(1, 48, 24);
   const mat = new THREE.ShaderMaterial({
     // The detail noise is the cloud sea's, shared and kept by its cache: never disposed here.

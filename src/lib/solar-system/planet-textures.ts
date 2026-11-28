@@ -154,7 +154,7 @@ const oceanGlint: ShaderMutator = (shader) => {
         vec3 a = diffuseColor.rgb;
         float water = smoothstep(0.01, 0.05, a.b - a.r) * (1.0 - smoothstep(0.08, 0.2, dot(a, vec3(0.3, 0.55, 0.15))));
         float nh = max(dot(gN, normalize(gL + gV)), 0.0);
-        float glint = pow(nh, 900.0) * 3.0 + pow(nh, 140.0) * 0.12;
+        float glint = pow(nh, 900.0) * 1.4 + pow(nh, 140.0) * 0.08;
         outgoingLight += vec3(1.0, 0.93, 0.8) * glint * water * smoothstep(0.0, 0.15, gMu);
       }
     }
