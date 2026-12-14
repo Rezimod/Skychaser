@@ -11,6 +11,7 @@ import type { NightSkyData } from '@/lib/skychaser/night-sky';
 import { compass, createSky } from './night-sky-canvas';
 import { WORDMARK_GLYPHS } from './wordmark';
 import { site, telescopeStatus } from '@/config/site';
+import Recognition from '@/components/skychaser/Recognition';
 
 export type FeatureCard = {
   designation: string;
@@ -810,6 +811,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               Orion, head to toe: Rogelio Bernal Andreo, CC BY-SA 3.0, turned and darkened · Night sky: Hipparcos stars and IAU figures via d3-celestial (BSD), positions by astronomy-engine · Orion Nebula,
               Pillars of Creation: NASA, ESA, Hubble · The Moon: NASA/GSFC/Arizona State University · The raw frame is an illustration.
             </span>
+            <Recognition className="recognition" />
             <nav aria-label="Legal">
               <Link href="/about">About</Link>
               <Link href="/faq">FAQ</Link>

@@ -6,6 +6,7 @@ import SiteNav from './SiteNav';
 import SkychaserAuth from './SkychaserAuth';
 import SkychaserLiving from './SkychaserLiving';
 import SkychaserHello from './SkychaserHello';
+import Recognition from './Recognition';
 import { site } from '@/config/site';
 
 const PARTNERS = [
@@ -89,6 +90,7 @@ export default function SkychaserShell({
                 </ul>
               </div>
             </div>
+            <Recognition className="sd-foot__legal sd-foot__recognition" />
             <div className="sd-foot__base">
               {EXPLORE.length > 0 && (
                 <nav aria-label="Explore" className="sd-foot__legal">

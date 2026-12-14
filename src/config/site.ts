@@ -29,6 +29,13 @@ export const site = {
     camera: TODO, // TODO_REZI: the camera as it should be printed (the node record says 'ZWO ASI585MC')
   },
 
+  /** Awards and grants for the footer. Empty: the footer prints nothing for it. */
+  recognition: [
+    // TODO_REZI: links needed before these can go in, e.g.
+    // { name: 'Tether Frontier — 1st place', href: 'TODO_REZI' },
+    // { name: 'Superteam grant', href: 'TODO_REZI' },
+  ] as { name: string; href: string }[],
+
   /** Pages that exist but are not ready to be linked. Off: the route still works, nothing links to it. */
   features: {
     vote: false,
