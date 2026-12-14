@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { SET_001_CARDS } from '@/lib/sets/set-001';
+import { site } from '@/config/site';
 
 const BASE = 'https://skychaser.io';
 
@@ -10,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/', changeFrequency: 'daily', priority: 1.0 },
     { path: '/genesis', changeFrequency: 'weekly', priority: 0.9 },
     ...SET_001_CARDS.map((c) => ({ path: `/card/${c.seed.designation}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
-    { path: '/vote', changeFrequency: 'weekly', priority: 0.5 },
+    ...(site.features.vote ? [{ path: '/vote', changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
     { path: '/capsules/log', changeFrequency: 'daily', priority: 0.5 },
     { path: '/about', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/faq', changeFrequency: 'monthly', priority: 0.4 },

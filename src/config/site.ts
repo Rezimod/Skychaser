@@ -29,6 +29,12 @@ export const site = {
     camera: TODO, // TODO_REZI: the camera as it should be printed (the node record says 'ZWO ASI585MC')
   },
 
+  /** Pages that exist but are not ready to be linked. Off: the route still works, nothing links to it. */
+  features: {
+    vote: false,
+    voyage: false,
+  },
+
   /** Who may buy. Every line here needs a lawyer before launch. */
   eligibility: {
     minimumAge: '18', // TODO_REZI: 18+ as briefed; confirm with a lawyer

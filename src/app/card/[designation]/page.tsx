@@ -22,7 +22,7 @@ import type { ObservationStatus } from '@/lib/skychaser/observability';
 import { cardAvailability } from '@/lib/skychaser/orders';
 import { photoFor } from '@/lib/skychaser/photos';
 import { posterFor } from '@/lib/skychaser/poster';
-import { PRIZE_WORDING } from '@/config/site';
+import { PRIZE_WORDING, site } from '@/config/site';
 import CardBuyBar from '@/components/skychaser/CardBuyBar';
 import ShareCard from '@/components/skychaser/ShareCard';
 
@@ -159,9 +159,11 @@ export default async function CardPage({ params }: { params: Promise<{ designati
             <div className="sd-cardhero__obs">
               <ObservationStatusMark status={seed.observationStatus as ObservationStatus} />
               <span className="sd-data">{card.observability.reason}</span>
-              <Link href="/vote" className="sd-link sd-data">
-                See this week’s vote
-              </Link>
+              {site.features.vote && (
+                <Link href="/vote" className="sd-link sd-data">
+                  See this week’s vote
+                </Link>
+              )}
             </div>
             <div className="sd-cardhero__share">
               <ShareCard title={`${seed.name} — Skychaser`} text={`${seed.name} — a Genesis card on Skychaser. ${record.line}`} url={`https://skychaser.io/card/${seed.designation}`} />

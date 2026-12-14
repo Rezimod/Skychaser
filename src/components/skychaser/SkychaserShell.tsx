@@ -6,6 +6,7 @@ import SiteNav from './SiteNav';
 import SkychaserAuth from './SkychaserAuth';
 import SkychaserLiving from './SkychaserLiving';
 import SkychaserHello from './SkychaserHello';
+import { site } from '@/config/site';
 
 const PARTNERS = [
   { src: '/brand-partners/astroman.png', alt: 'Astroman', width: 640, height: 169 },
@@ -15,8 +16,8 @@ const PARTNERS = [
 ];
 
 const EXPLORE = [
-  { href: '/vote', label: 'Vote' },
-  { href: '/voyage', label: 'Voyage' },
+  ...(site.features.vote ? [{ href: '/vote', label: 'Vote' }] : []),
+  ...(site.features.voyage ? [{ href: '/voyage', label: 'Voyage' }] : []),
 ];
 
 const LEGAL = [
@@ -89,13 +90,15 @@ export default function SkychaserShell({
               </div>
             </div>
             <div className="sd-foot__base">
-              <nav aria-label="Explore" className="sd-foot__legal">
-                {EXPLORE.map((l) => (
-                  <Link key={l.href} href={l.href}>
-                    {l.label}
-                  </Link>
-                ))}
-              </nav>
+              {EXPLORE.length > 0 && (
+                <nav aria-label="Explore" className="sd-foot__legal">
+                  {EXPLORE.map((l) => (
+                    <Link key={l.href} href={l.href}>
+                      {l.label}
+                    </Link>
+                  ))}
+                </nav>
+              )}
               <nav aria-label="Footer" className="sd-foot__legal">
                 {LEGAL.map((l) => (
                   <Link key={l.href} href={l.href}>

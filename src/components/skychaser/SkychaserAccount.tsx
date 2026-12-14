@@ -7,6 +7,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { usePrivySafe as usePrivy } from './usePrivySafe';
 import { useSkychaserHolder } from './useSkychaserHolder';
 import HolderOrb from './HolderOrb';
+import { site } from '@/config/site';
 
 const DEVNET = process.env.NEXT_PUBLIC_SOLANA_CLUSTER === 'devnet';
 /** Circle's USDC mint on the cluster the app runs on. */
@@ -233,9 +234,11 @@ export default function SkychaserAccount() {
           <Link role="menuitem" href="/collection" onClick={() => setMenuOpen(false)}>
             Your Collection <span aria-hidden="true">{short}</span>
           </Link>
-          <Link role="menuitem" href="/vote" onClick={() => setMenuOpen(false)}>
-            This week’s vote <span aria-hidden="true">→</span>
-          </Link>
+          {site.features.vote && (
+            <Link role="menuitem" href="/vote" onClick={() => setMenuOpen(false)}>
+              This week’s vote <span aria-hidden="true">→</span>
+            </Link>
+          )}
           <Link role="menuitem" href="/invite" onClick={() => setMenuOpen(false)}>
             Your invitation <span aria-hidden="true">→</span>
           </Link>
