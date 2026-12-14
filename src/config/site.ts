@@ -25,6 +25,8 @@ export const site = {
   telescope: {
     live: false,
     firstLightTarget: TODO, // TODO_REZI: target first-light date, once there is one
+    model: TODO, // TODO_REZI: the telescope as it should be printed (the site said 'NexStar 6SE · 150 mm')
+    camera: TODO, // TODO_REZI: the camera as it should be printed (the node record says 'ZWO ASI585MC')
   },
 
   /** Who may buy. Every line here needs a lawyer before launch. */

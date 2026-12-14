@@ -35,7 +35,7 @@ export type TelescopeScenes = {
   /** The night the sky is drawn for, as printed: "14 November". */
   nightDate: string;
   sky: NightSkyData;
-  scope: { site: string; optics: string; aperture: number; minutes: number };
+  scope: { site: string; model: string; camera: string; minutes: number };
 };
 
 type Props = {
@@ -674,7 +674,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               <em>on the roof.</em>
             </h2>
             <p>
-              Holders vote on the target, and a {telescope.scope.aperture} mm telescope on a {telescope.scope.site.split(',')[0]} roof works from {hhmm(nightFrom, 0)} until {hhmm(nightTo % 24, 0)}. This is
+              Holders vote on the target, and a telescope ({telescope.scope.model}) on a {telescope.scope.site.split(',')[0]} roof works from {hhmm(nightFrom, 0)} until {hhmm(nightTo % 24, 0)}. This is
               the real sky of {telescope.nightDate}.
             </p>
           </div>
@@ -741,9 +741,11 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 </div>
                 <div>
                   <dt>Optics</dt>
-                  <dd>
-                    {telescope.scope.optics} · {telescope.scope.aperture} mm
-                  </dd>
+                  <dd>{telescope.scope.model}</dd>
+                </div>
+                <div>
+                  <dt>Camera</dt>
+                  <dd>{telescope.scope.camera}</dd>
                 </div>
                 <div>
                   <dt>Session</dt>

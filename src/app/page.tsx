@@ -110,8 +110,8 @@ export default function HomePage() {
         sky: nightSky(NIGHT_START, node.lat, node.lon),
         scope: {
           site: node.site,
-          optics: node.instrument.optics.replace(/^Celestron /, ''),
-          aperture: node.instrument.apertureMm,
+          model: site.telescope.model,
+          camera: site.telescope.camera,
           minutes: SESSION_MINUTES,
         },
       }
