@@ -6,6 +6,7 @@ import Chapter from '@/components/skychaser/ui/Chapter';
 import { getDb } from '@/lib/db';
 import { auditLog, type AuditFlag, type LogRow } from '@/lib/skychaser/audit';
 import { readFullLog } from '@/lib/skychaser/capsule';
+import { site, TODO } from '@/config/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -118,6 +119,34 @@ export default async function LogPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      {/*
+        PROPOSAL (not built): anchor commitments on chain, so a listing's time does not rest on our database.
+        At each listing batch, hash the batch's commitments into a Merkle root and post it in an SPL Memo
+        (@solana-program/memo is already a dependency) from the merchant wallet; log the memo's signature and
+        slot with each 'listed' entry. A verifier then checks that the commitment is in the root and that the
+        memo's slot is earlier than the paying transfer's slot. Costs one transaction per batch; no change to
+        the draw itself.
+      */}
+      <section className="sd-container sd-chapter-block">
+        <Chapter title="How to verify" />
+        <ol className="sd-legal">
+          <li>Before a capsule is sold, its &lsquo;Listed&rsquo; entry publishes a commitment: the SHA-256 of a secret only the server holds.</li>
+          <li>At purchase, the buyer&rsquo;s nonce is logged.</li>
+          <li>The paying transfer lands in a Solana block whose hash no one could know in advance; that hash is logged at opening.</li>
+          <li>At opening, the secret is revealed. Anyone can check it against the commitment and recompute the draw from secret, nonce, capsule and block hash.</li>
+        </ol>
+        <p className="sd-note">
+          Each capsule&rsquo;s page has a Verify button, and <code>/api/skychaser/capsules/verify?capsuleId=…</code> returns every input.{' '}
+          {site.proof.verifierScriptUrl === TODO ? (
+            <>Public verifier script: {TODO}</>
+          ) : (
+            <a href={site.proof.verifierScriptUrl} target="_blank" rel="noopener noreferrer" className="sd-link">
+              Public verifier script ↗
+            </a>
+          )}
+        </p>
       </section>
 
       <section className="sd-container sd-chapter-block">

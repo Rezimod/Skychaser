@@ -65,6 +65,7 @@ export const site = {
     sampleCardSolscan: TODO, // TODO_REZI: a Solscan URL for one minted card
     paymentRecipient: TODO, // TODO_REZI: the program or wallet that receives capsule and card payments
     onChainSummary: TODO, // TODO_REZI: one plain sentence on what is on chain and what is not
+    verifierScriptUrl: TODO, // TODO_REZI: a public script that re-runs a capsule's draw from the log (e.g. a GitHub gist or repo file)
   },
 };
 
