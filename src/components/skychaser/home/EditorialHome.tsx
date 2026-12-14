@@ -806,7 +806,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
             </p>
           </div>
           <div className="legal">
-            <span>© 2026 Skychaser · Tbilisi</span>
+            <span>© {new Date().getFullYear()} Skychaser · Tbilisi</span>
             <span className="credits">
               Orion, head to toe: Rogelio Bernal Andreo, CC BY-SA 3.0, turned and darkened · Night sky: Hipparcos stars and IAU figures via d3-celestial (BSD), positions by astronomy-engine · Orion Nebula,
               Pillars of Creation: NASA, ESA, Hubble · The Moon: NASA/GSFC/Arizona State University · The raw frame is an illustration.

@@ -50,6 +50,12 @@ export const site = {
     voyage: false,
   },
 
+  /** The 'Last updated' line on each legal page. */
+  legalUpdated: {
+    terms: '23 September 2026', // TODO_REZI: move to the date the reviewed terms (eligibility, governing law, redemption) take effect
+    privacy: '23 September 2026',
+  },
+
   /** Who may buy. Every line here needs a lawyer before launch. */
   eligibility: {
     minimumAge: '18', // TODO_REZI: 18+ as briefed; confirm with a lawyer

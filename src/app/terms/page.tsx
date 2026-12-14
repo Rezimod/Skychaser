@@ -15,7 +15,7 @@ export default function TermsPage() {
   return (
     <SkychaserShell title="Terms">
       <article className="sd-container sd-top sd-legal">
-        <p className="sd-label">Last updated 23 September 2026</p>
+        <p className="sd-label">Last updated {site.legalUpdated.terms}</p>
 
         <section className="sd-chapter-block">
           <Chapter title="What Skychaser is" />
