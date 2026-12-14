@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type ReactNode } from 'react';
+import { preload } from 'react-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -96,11 +97,11 @@ function Wordmark({ className }: { className?: string }) {
 }
 
 /** One card face, floating, with the foil sheen passing over it. */
-function Card({ designation, alt, delay = 0, eager = false }: { designation: string; alt: string; delay?: number; eager?: boolean }) {
+function Card({ designation, alt, delay = 0 }: { designation: string; alt: string; delay?: number }) {
   return (
     <span className="float" style={{ animationDelay: `${-delay * 1.3}s` }}>
       <span className="card">
-        <img src={art(designation)} alt={alt} width={520} height={727} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        <img src={art(designation)} alt={alt} width={520} height={727} loading="lazy" decoding="async" />
         <i className="sheen" style={{ animationDelay: `${-delay * 0.9}s` }} />
       </span>
     </span>
@@ -120,6 +121,9 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
   const nightFrom = telescope?.nightFrom ?? 0;
   const nightTo = telescope?.nightTo ?? 0;
   const utc = (localHour: number) => (localHour - (telescope?.utcOffset ?? 0) + 24) % 24;
+  // The hero's first frame is the only image fetched ahead: the Orion photograph, wide or tall by screen.
+  preload('/home/orion-1280.webp', { as: 'image', imageSrcSet: '/home/orion-1280.webp 1280w, /home/orion-2200.webp 2200w', imageSizes: '100vw', media: '(min-width: 821px)', fetchPriority: 'high' });
+  preload('/home/orion-tall-900.webp', { as: 'image', imageSrcSet: '/home/orion-tall-900.webp 900w, /home/orion-tall-1400.webp 1400w', imageSizes: '100vw', media: '(max-width: 820px)', fetchPriority: 'high' });
   const root = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -491,6 +495,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 srcSet="/home/m42-raw-1280.webp 1280w, /home/m42-raw-1800.webp 1800w"
                 sizes="100vw"
                 alt="A raw, grainy black-and-white frame of the Orion Nebula"
+                loading="lazy"
                 decoding="async"
               />
               <i className="grain" />
@@ -502,6 +507,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 srcSet="/home/m42-1280.webp 1280w, /home/m42-2200.webp 2200w"
                 sizes="100vw"
                 alt="The Orion Nebula in full colour"
+                loading="lazy"
                 decoding="async"
               />
             </div>
@@ -510,18 +516,18 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 <div className="sealcase">
                   <div className="well">
                     <div className="slot">
-                      <img src={art('M42')} alt="The Orion Nebula card going into its black capsule case" width={520} height={727} decoding="async" />
+                      <img src={art('M42')} alt="The Orion Nebula card going into its black capsule case" width={520} height={727} loading="lazy" decoding="async" />
                     </div>
                   </div>
                 </div>
               </div>
             </div>
             <div className="bg keep">
-              <img className="blur" src="/home/m42-blur-800.webp" alt="" decoding="async" />
+              <img className="blur" src="/home/m42-blur-800.webp" alt="" loading="lazy" decoding="async" />
               <div className="pos">
                 <div className="kc">
                   <div className="tilt">
-                    <Card designation="M42" alt="The Orion Nebula card" eager />
+                    <Card designation="M42" alt="The Orion Nebula card" />
                   </div>
                 </div>
               </div>
@@ -606,7 +612,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                   {c.word}
                 </div>
                 <div className="tilt">
-                  <Card designation={c.designation} alt={`${c.name} card, No. ${c.no}, ${RARITY[c.rarity]}`} delay={i} eager={i < 2} />
+                  <Card designation={c.designation} alt={`${c.name} card, No. ${c.no}, ${RARITY[c.rarity]}`} delay={i} />
                 </div>
                 <div className="mi">
                   <span className="k" data-rarity={c.rarity}>

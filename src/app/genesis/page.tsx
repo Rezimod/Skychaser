@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { eq } from 'drizzle-orm';
-import AlmanacDate from '@/components/skychaser/AlmanacDate';
 import CapsuleCounter from '@/components/skychaser/CapsuleCounter';
 import ShelfFilter from '@/components/skychaser/ShelfFilter';
-import ShopCard from '@/components/skychaser/ShopCard';
+import ShelfRest from '@/components/skychaser/ShelfRest';
+import ShelfRow, { type ShelfRowData } from '@/components/skychaser/ShelfRow';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import SkychaserView from '@/components/skychaser/SkychaserView';
 import { getDb } from '@/lib/db';
@@ -16,9 +16,11 @@ import { capsulesOnSale, readSetSupply } from '@/lib/skychaser/capsule';
 import { cardPriceUsd } from '@/lib/skychaser/economics';
 import { nightRow } from '@/lib/skychaser/night';
 import { siteNightDate } from '@/lib/skychaser/target';
-import { supplyLine } from '@/config/site';
 
 export const revalidate = 60;
+
+/** Tiles in the page's HTML; the rest are drawn in the browser (ShelfRest). */
+const FIRST_ROWS = 24;
 
 export const metadata: Metadata = {
   title: 'Genesis — capsules and cards',
@@ -67,6 +69,23 @@ export default async function FirstLightPage() {
   const sorted = [...SET_001_CARDS].sort(
     (a, b) => RARITIES.indexOf(b.seed.rarity as Rarity) - RARITIES.indexOf(a.seed.rarity as Rarity),
   );
+  const rows: ShelfRowData[] = sorted.map((c, i) => {
+    const { seed, record } = c;
+    const rarity = seed.rarity as Rarity;
+    const sealed = cardStatus(c, now) === 'sealed';
+    return {
+      designation: seed.designation,
+      name: seed.name,
+      rarity,
+      family: record.family,
+      remaining: remaining.get(seed.designation) ?? seed.editionSize,
+      editionSize: seed.editionSize,
+      price: sealed ? 'Sealed' : `$${cardPriceUsd(seed.designation, rarity)}`,
+      almanac: record.section === 'almanac' ? { startUtc: record.eventStartUtc!, endUtc: record.eventEndUtc! } : undefined,
+      tag: seed.designation === tonight ? 'Tonight' : undefined,
+      eager: i < 8,
+    };
+  });
 
   return (
     <SkychaserShell>
@@ -82,31 +101,10 @@ export default async function FirstLightPage() {
           />
 
           <ul className="sd-fl__grid">
-            {sorted.map((c, i) => {
-              const { seed, record } = c;
-              const rarity = seed.rarity as Rarity;
-              const sealed = cardStatus(c, now) === 'sealed';
-              return (
-                <li key={seed.designation} data-shelf-item data-section={record.family} data-rarity={rarity} data-name={`${seed.name} ${seed.designation}`.toLowerCase()}>
-                  <ShopCard
-                    designation={seed.designation}
-                    name={seed.name}
-                    rarity={rarity}
-                    remaining={remaining.get(seed.designation) ?? seed.editionSize}
-                    sub={
-                      record.section === 'almanac' ? (
-                        <AlmanacDate startUtc={record.eventStartUtc!} endUtc={record.eventEndUtc!} countdown short />
-                      ) : (
-                        supplyLine(remaining.get(seed.designation) ?? seed.editionSize, seed.editionSize)
-                      )
-                    }
-                    price={sealed ? 'Sealed' : `$${cardPriceUsd(seed.designation, rarity)}`}
-                    tag={seed.designation === tonight ? 'Tonight' : undefined}
-                    eager={i < 8}
-                  />
-                </li>
-              );
-            })}
+            {rows.slice(0, FIRST_ROWS).map((row) => (
+              <ShelfRow key={row.designation} row={row} />
+            ))}
+            <ShelfRest rows={rows.slice(FIRST_ROWS)} />
           </ul>
         </section>
       </div>
