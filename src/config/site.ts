@@ -36,6 +36,14 @@ export const site = {
     // { name: 'Superteam grant', href: 'TODO_REZI' },
   ] as { name: string; href: string }[],
 
+  /**
+   * On: the shelf, card pages and the zoom sheet print the release ('Genesis') where they now print
+   * '38 of 1,800 left', and the home collection drops '1,800 editions'. Edition numbers (No. 07 of 1,800)
+   * on a held edition are its identity and stay.
+   */
+  hideEditionTotals: false,
+  releaseLabel: 'Genesis',
+
   /** Pages that exist but are not ready to be linked. Off: the route still works, nothing links to it. */
   features: {
     vote: false,
@@ -68,6 +76,11 @@ export const site = {
     verifierScriptUrl: TODO, // TODO_REZI: a public script that re-runs a capsule's draw from the log (e.g. a GitHub gist or repo file)
   },
 };
+
+/** What a card's supply line says: '38 of 1,800 left', or the release while totals are hidden. */
+export function supplyLine(remaining: number, editionSize: number): string {
+  return site.hideEditionTotals ? site.releaseLabel : `${remaining} of ${editionSize} left`;
+}
 
 /** The one promise every page makes about a physical item. */
 export const PRIZE_WORDING = `Reserved specimen, shipping opens ${site.redemption.shippingOpens}`;

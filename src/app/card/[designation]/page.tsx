@@ -22,7 +22,7 @@ import type { ObservationStatus } from '@/lib/skychaser/observability';
 import { cardAvailability } from '@/lib/skychaser/orders';
 import { photoFor } from '@/lib/skychaser/photos';
 import { posterFor } from '@/lib/skychaser/poster';
-import { PRIZE_WORDING, site } from '@/config/site';
+import { PRIZE_WORDING, site, supplyLine } from '@/config/site';
 import CardBuyBar from '@/components/skychaser/CardBuyBar';
 import ShareCard from '@/components/skychaser/ShareCard';
 
@@ -125,7 +125,7 @@ export default async function CardPage({ params }: { params: Promise<{ designati
                 ...(almanac ? [{ label: 'Date', value: <AlmanacDate startUtc={record.eventStartUtc!} endUtc={record.eventEndUtc!} countdown /> }] : []),
                 sealed
                   ? { label: 'Supply', value: 'Sealed' }
-                  : { label: 'Supply', value: `${seed.editionSize - (allocated ?? 0)} of ${seed.editionSize} left` },
+                  : { label: 'Supply', value: supplyLine(seed.editionSize - (allocated ?? 0), seed.editionSize) },
                 { label: 'Price', value: sealed ? 'Sealed' : `$${priceUsd}` },
               ]}
             />
@@ -193,13 +193,13 @@ export default async function CardPage({ params }: { params: Promise<{ designati
             { label: 'Rarity', value: rarityInfo(rarity).label },
             ...position,
             ...record.stats.map(([label, value]) => ({ label, value })),
-            { label: 'Editions issued', value: allocated === null ? `0 / ${seed.editionSize}` : `${allocated} / ${seed.editionSize}` },
+            ...(site.hideEditionTotals ? [] : [{ label: 'Editions issued', value: `${allocated ?? 0} / ${seed.editionSize}` }]),
             { label: 'Direct price', value: sealed ? 'Sealed' : `$${priceUsd}` },
           ]}
         />
       </section>
       {!sealed && available && (
-        <CardBuyBar name={seed.name} priceUsd={priceUsd} left={`${seed.editionSize - (allocated ?? 0)} of ${seed.editionSize} left`} target="buy" />
+        <CardBuyBar name={seed.name} priceUsd={priceUsd} left={supplyLine(seed.editionSize - (allocated ?? 0), seed.editionSize)} target="buy" />
       )}
     </SkychaserShell>
   );

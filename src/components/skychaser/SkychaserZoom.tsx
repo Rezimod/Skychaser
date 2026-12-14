@@ -8,6 +8,7 @@ import { cardStatus } from '@/lib/skychaser/almanac';
 import { cardPriceUsd } from '@/lib/skychaser/economics';
 import { perkFor } from '@/lib/skychaser/perks';
 import { plateFor } from '@/lib/skychaser/plate';
+import { site, supplyLine } from '@/config/site';
 import SkychaserCard from './card/SkychaserCard';
 import { accentFor, accentInkFor, faceSources } from './card/CardFront';
 
@@ -119,7 +120,7 @@ export default function ZoomedCard({ zoom, onClosed }: { zoom: Zoom; onClosed: (
           <h2 className="sd-zoom__name" id="sd-zoom-name">{plate.name}</h2>
           <p className="sd-zoom__line">{plate.poster.headline}</p>
           <dl className="sd-zoom__facts">
-            <div><dt>Edition size</dt><dd>{item.seed.editionSize}</dd></div>
+            {!site.hideEditionTotals && <div><dt>Edition size</dt><dd>{item.seed.editionSize}</dd></div>}
             <div><dt>Left</dt><dd>{left ?? '—'}</dd></div>
             <div><dt>Set number</dt><dd>{plate.num} / {plate.total}</dd></div>
           </dl>
@@ -127,7 +128,7 @@ export default function ZoomedCard({ zoom, onClosed }: { zoom: Zoom; onClosed: (
             <span className="sd-zoom__gem"><Diamond size={20} fill="currentColor" strokeWidth={1} /></span>
             <div><span className="sd-zoom__label">Unlocks{perk.soon ? ' · Coming soon' : ''}</span><strong>{perk.short}</strong><p>{perk.line}</p></div>
           </div>
-          <div className="sd-zoom__pricing"><p className="sd-zoom__price">{price}</p>{left != null && <span><i />{left} of {item.seed.editionSize} left</span>}</div>
+          <div className="sd-zoom__pricing"><p className="sd-zoom__price">{price}</p>{left != null && <span><i />{supplyLine(Number(left), item.seed.editionSize)}</span>}</div>
           <div className="sd-zoom__cta">
             {price !== 'Sealed' && <Link href={`${href}#buy`} className="sd-btn sd-btn--light" onClick={onClosed}>Buy — {price}</Link>}
             <Link href={href} className="sd-btn" onClick={onClosed}>Details</Link>

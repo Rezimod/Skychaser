@@ -16,6 +16,7 @@ import { capsulesOnSale, readSetSupply } from '@/lib/skychaser/capsule';
 import { cardPriceUsd } from '@/lib/skychaser/economics';
 import { nightRow } from '@/lib/skychaser/night';
 import { siteNightDate } from '@/lib/skychaser/target';
+import { supplyLine } from '@/config/site';
 
 export const revalidate = 60;
 
@@ -95,7 +96,7 @@ export default async function FirstLightPage() {
                       record.section === 'almanac' ? (
                         <AlmanacDate startUtc={record.eventStartUtc!} endUtc={record.eventEndUtc!} countdown short />
                       ) : (
-                        `${remaining.get(seed.designation) ?? seed.editionSize} of ${seed.editionSize} left`
+                        supplyLine(remaining.get(seed.designation) ?? seed.editionSize, seed.editionSize)
                       )
                     }
                     price={sealed ? 'Sealed' : `$${cardPriceUsd(seed.designation, rarity)}`}

@@ -639,7 +639,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
             </div>
             <span className="k" data-rarity={f.rarity}>
               <i className="dot" />
-              {RARITY[f.rarity]} · {f.editions} editions
+              {RARITY[f.rarity]} · {site.hideEditionTotals ? site.releaseLabel : `${f.editions} editions`}
             </span>
           </div>
           <div className={`corner bl sw${cardOut ? ' out' : ''}`}>
