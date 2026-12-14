@@ -12,7 +12,10 @@ export default function OddsBar({ oddsBps }: { oddsBps: Record<Rarity, number> }
     <div className="sd-oddsbar">
       <div className="sd-oddsbar__head">
         <span className="sd-oddsbar__h">Odds per card</span>
-        <Link href="/capsules/log" className="sd-oddsbar__fair">Provably fair — verify ↗</Link>
+        <span className="sd-oddsbar__links">
+          <Link href="/capsules/log" className="sd-oddsbar__fair">Provably fair — verify ↗</Link>
+          <Link href="/proof" className="sd-oddsbar__fair">On-chain proof ↗</Link>
+        </span>
       </div>
       <div className="sd-oddsbar__bar" role="img" aria-label={shown.map((r) => `${rarityInfo(r).label} ${formatOdds(oddsBps[r])}`).join(', ')}>
         {shown.map((r) => (

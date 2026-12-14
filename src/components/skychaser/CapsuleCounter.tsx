@@ -120,6 +120,9 @@ export default function CapsuleCounter({ onSale }: { onSale: Record<string, numb
         <Link href="/capsules/log" className="sd-counter__fair">
           Checkable by anyone
         </Link>
+        <Link href="/proof" className="sd-counter__fair">
+          On-chain proof
+        </Link>
       </div>
 
       {sheet && (

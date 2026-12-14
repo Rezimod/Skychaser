@@ -418,6 +418,7 @@ img[data-fade][data-on] { opacity: 1; animation: none; }
 .sd-oddsbar__h { font: 600 12px var(--sd-mono); letter-spacing: .16em; text-transform: uppercase; color: #d6d5cf; }
 .sd-oddsbar__fair { color: #f1f0eb; font: 500 13px var(--sd-sans); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; white-space: nowrap; }
 .sd-oddsbar__fair:hover { color: #fff; }
+.sd-oddsbar__links { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; justify-content: flex-end; }
 .sd-oddsbar__bar { display: flex; gap: 4px; height: 10px; }
 .sd-oddsbar__bar i { flex-basis: 0; min-width: 10px; border-radius: 99px; background: linear-gradient(180deg, color-mix(in srgb, var(--r) 70%, #fff), var(--r)); box-shadow: 0 0 12px -2px color-mix(in srgb, var(--r) 70%, transparent); }
 .sd-oddsbar__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }

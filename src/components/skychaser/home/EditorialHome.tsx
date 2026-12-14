@@ -811,6 +811,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               Pillars of Creation: NASA, ESA, Hubble · The Moon: NASA/GSFC/Arizona State University · The raw frame is an illustration.
             </span>
             <nav aria-label="Legal">
+              <Link href="/proof">On-chain proof</Link>
               <Link href="/contact">Contact</Link>
               <Link href="/terms">Terms</Link>
               <Link href="/privacy">Privacy</Link>

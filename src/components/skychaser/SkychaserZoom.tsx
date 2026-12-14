@@ -132,7 +132,7 @@ export default function ZoomedCard({ zoom, onClosed }: { zoom: Zoom; onClosed: (
             {price !== 'Sealed' && <Link href={`${href}#buy`} className="sd-btn sd-btn--light" onClick={onClosed}>Buy — {price}</Link>}
             <Link href={href} className="sd-btn" onClick={onClosed}>Details</Link>
           </div>
-          <div className="sd-zoom__trust"><span>Numbered editions</span><Link href="/capsules/log" onClick={onClosed}>Provably fair · verify ↗</Link></div>
+          <div className="sd-zoom__trust"><span>Numbered editions</span><span><Link href="/capsules/log" onClick={onClosed}>Provably fair · verify ↗</Link> · <Link href="/proof" onClick={onClosed}>On-chain proof ↗</Link></span></div>
         </div>
       </div>
     </div>

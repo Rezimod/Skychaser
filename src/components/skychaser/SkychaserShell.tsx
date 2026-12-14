@@ -20,6 +20,7 @@ const EXPLORE = [
 ];
 
 const LEGAL = [
+  { href: '/proof', label: 'On-chain proof' },
   { href: '/contact', label: 'Contact' },
   { href: '/terms', label: 'Terms' },
   { href: '/privacy', label: 'Privacy' },
