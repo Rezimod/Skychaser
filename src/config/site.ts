@@ -27,6 +27,14 @@ export const site = {
     firstLightTarget: TODO, // TODO_REZI: target first-light date, once there is one
   },
 
+  /** Who may buy. Every line here needs a lawyer before launch. */
+  eligibility: {
+    minimumAge: '18', // TODO_REZI: 18+ as briefed; confirm with a lawyer
+    regions: TODO, // TODO_REZI: the countries where capsules and cards may be bought
+    sanctions: TODO, // TODO_REZI: the sanctions clause (which lists, which countries are excluded)
+    governingLaw: TODO, // TODO_REZI: the governing law and courts
+  },
+
   /** Physical prizes (specimens today; instruments and stones may follow). */
   redemption: {
     shippingOpens: TODO, // TODO_REZI: when shipping of physical items opens

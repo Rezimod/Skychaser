@@ -72,7 +72,7 @@ export default async function FirstLightPage() {
       <div className="sd-fl">
         <CapsuleCounter onSale={onSale} />
 
-        <section className="sd-fl__set" aria-labelledby="fl-title">
+        <section className="sd-fl__set" id="cards" aria-labelledby="fl-title">
           <ShelfFilter
             title="In this set"
             meta={`${SET_001_CARDS.length} cards · rarest first${status !== 'released' ? ' · Pre-release' : ''}`}

@@ -90,6 +90,9 @@ export default function CapsuleCounter({ onSale }: { onSale: Record<string, numb
         >
           {stock === 0 ? 'None on sale' : `Buy & detonate — $${tier.priceUsd}`}
         </button>
+        <Link href="#cards" className="sd-btn sd-btn--block">
+          Or buy a card directly, at its listed price
+        </Link>
       </div>
 
       <OddsBar oddsBps={tier.oddsBps} />

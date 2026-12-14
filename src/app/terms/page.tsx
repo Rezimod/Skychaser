@@ -26,6 +26,13 @@ export default function TermsPage() {
         </section>
 
         <section className="sd-chapter-block">
+          <Chapter title="Who can buy" />
+          <p>You must be at least {site.eligibility.minimumAge} years old to buy a capsule or a card.</p>
+          <p>Eligible regions: {site.eligibility.regions}</p>
+          <p>Sanctions: {site.eligibility.sanctions}</p>
+        </section>
+
+        <section className="sd-chapter-block">
           <Chapter title="Your account" />
           <p>
             You log in through Privy with email or a wallet. Your cards are held against the Solana wallet on that account.
@@ -70,6 +77,11 @@ export default function TermsPage() {
             If a payment lands and nothing is delivered, because a card sold out between order and payment or a capsule was
             withdrawn, write to us with the transaction and we will refund it by hand. Opened capsules are final.
           </p>
+        </section>
+
+        <section className="sd-chapter-block">
+          <Chapter title="Governing law" />
+          <p>{site.eligibility.governingLaw}</p>
         </section>
 
         <section className="sd-chapter-block">

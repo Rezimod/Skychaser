@@ -572,8 +572,8 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                   <Btn href="/genesis" tone="w">
                     Open a capsule · from {fromPrice}
                   </Btn>
-                  <Btn href="/genesis" tone="o">
-                    Browse the cards
+                  <Btn href="/genesis#cards" tone="o">
+                    Buy a card directly
                   </Btn>
                 </div>
               </div>
