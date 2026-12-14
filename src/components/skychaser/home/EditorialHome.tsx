@@ -623,7 +623,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                     <b>{c.note}</b>
                     <span className="end">
                       <span className="price">{c.price}</span>
-                      <Link className="circ" href={`/card/${c.designation}`} aria-label={`See the ${c.name} card`}>
+                      <Link className="circ" href={`/card/${c.designation}`} aria-label={`See the ${c.name.replace(/^The /, '')} card`}>
                         <Arrow />
                       </Link>
                     </span>
@@ -663,7 +663,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
           </div>
           <div className={`corner br sw${cardOut ? ' out' : ''}`}>
             <span className="price">{f.price}</span>
-            <Link className="circ" href={`/card/${f.designation}`} aria-label={`See the ${f.name} card`}>
+            <Link className="circ" href={`/card/${f.designation}`} aria-label={`See the ${f.name.replace(/^The /, '')} card`}>
               <Arrow />
             </Link>
           </div>
