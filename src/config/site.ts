@@ -27,6 +27,15 @@ export const site = {
     firstLightTarget: TODO, // TODO_REZI: target first-light date, once there is one
   },
 
+  /** Physical prizes (specimens today; instruments and stones may follow). */
+  redemption: {
+    shippingOpens: TODO, // TODO_REZI: when shipping of physical items opens
+    regions: TODO, // TODO_REZI: where physical items can be sent
+    shippingAndDuties: TODO, // TODO_REZI: who pays shipping and import duties
+    timeline: TODO, // TODO_REZI: how long from a redemption request to delivery
+    meaning: TODO, // TODO_REZI: what 'redeem' means: what the holder does, what happens to the card
+  },
+
   /** What /proof points at on chain. A value left TODO prints as a dash, never as a link. */
   proof: {
     collectionAddress: TODO, // TODO_REZI: the cards' collection address
@@ -35,6 +44,9 @@ export const site = {
     onChainSummary: TODO, // TODO_REZI: one plain sentence on what is on chain and what is not
   },
 };
+
+/** The one promise every page makes about a physical item. */
+export const PRIZE_WORDING = `Reserved specimen, shipping opens ${site.redemption.shippingOpens}`;
 
 /** A mailto link for an address, or null while it is still TODO. */
 export function mailto(address: string): string | null {

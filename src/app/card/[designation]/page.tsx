@@ -22,6 +22,7 @@ import type { ObservationStatus } from '@/lib/skychaser/observability';
 import { cardAvailability } from '@/lib/skychaser/orders';
 import { photoFor } from '@/lib/skychaser/photos';
 import { posterFor } from '@/lib/skychaser/poster';
+import { PRIZE_WORDING } from '@/config/site';
 import CardBuyBar from '@/components/skychaser/CardBuyBar';
 import ShareCard from '@/components/skychaser/ShareCard';
 
@@ -143,7 +144,11 @@ export default async function CardPage({ params }: { params: Promise<{ designati
               </div>
             )}
             {almanac && !sealed && <p className="sd-note">If clouds cover the night, there is no capture; the card still seals when the event ends.</p>}
-            {record.physical && <p className="sd-note">How to receive the specimen will be published before the first one ships.</p>}
+            {record.physical && (
+              <p className="sd-note">
+                {PRIZE_WORDING}. <Link href="/redemption">How redemption works</Link>
+              </p>
+            )}
             {pair && (
               <div className="sd-cardhero__pair">
                 <span className="sd-label">Pairs with</span>

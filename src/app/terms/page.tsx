@@ -3,7 +3,7 @@ import Link from 'next/link';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import Chapter from '@/components/skychaser/ui/Chapter';
 import Email from '@/components/skychaser/ui/Email';
-import { site, TELESCOPE_WHEN, telescopeSentence } from '@/config/site';
+import { PRIZE_WORDING, site, TELESCOPE_WHEN, telescopeSentence } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Terms — Skychaser',
@@ -54,8 +54,8 @@ export default function TermsPage() {
         <section className="sd-chapter-block">
           <Chapter title="What each rarity gives" />
           <p>
-            Legendary cards carry a physical item: a piece of the meteorite, or of the Moon, that the card shows. These items are
-            planned, not yet shipping. How to redeem one, and where it can be sent, will be published here before any item ships.
+            Legendary cards carry a physical item: a piece of the meteorite, or of the Moon, that the card shows. {PRIZE_WORDING}. How
+            to redeem one, and where it can be sent, is set out on <Link href="/redemption">Redemption</Link> and will be complete before any item ships.
           </p>
           <p>
             Each edition of an Epic card is one 30-minute session on the Live Telescope, and each edition of a Rare card is one entry

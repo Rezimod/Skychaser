@@ -19,6 +19,7 @@
  */
 
 import type { Rarity } from '@/lib/rarity';
+import { PRIZE_WORDING } from '@/config/site';
 
 /** How long one Epic session lasts. */
 export const SESSION_MINUTES = 30;
@@ -51,7 +52,7 @@ export type Perk = {
 export function perkFor(designation: string, rarity: Rarity): Perk {
   switch (rarity) {
     case 'legendary':
-      return { short: 'Real specimen', tile: 'Real specimen', reason: 'Redeem · Real specimen', line: 'Carries a real piece of the meteorite it shows, sent to its holder.', soon: false };
+      return { short: 'Real specimen', tile: 'Real specimen', reason: 'Redeem · Real specimen', line: `Carries a real piece of the meteorite it shows. ${PRIZE_WORDING}.`, soon: false };
     case 'epic':
       return { short: `${SESSION_MINUTES}-min session`, tile: 'Session', reason: `Pilot · ${SESSION_MINUTES}-min session`, line: `Each edition is a ${SESSION_MINUTES}-minute session on the Live Telescope.`, soon: true };
     case 'rare':
@@ -70,7 +71,7 @@ export function perkFor(designation: string, rarity: Rarity): Perk {
 export function perkLine(rarity: Rarity, name = 'the stone it shows'): string {
   switch (rarity) {
     case 'legendary':
-      return `A real piece of ${name}. Redeemable — we’ll be in touch.`;
+      return `A real piece of ${name}. ${PRIZE_WORDING}.`;
     case 'epic':
       return `A ${SESSION_MINUTES}-minute session at the telescope — yours to book after first light.`;
     case 'rare':

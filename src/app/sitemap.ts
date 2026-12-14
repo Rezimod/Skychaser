@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/vote', changeFrequency: 'weekly', priority: 0.5 },
     { path: '/capsules/log', changeFrequency: 'daily', priority: 0.5 },
     { path: '/about', changeFrequency: 'monthly', priority: 0.4 },
+    { path: '/redemption', changeFrequency: 'monthly', priority: 0.3 },
     { path: '/proof', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/contact', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/terms', changeFrequency: 'monthly', priority: 0.3 },
