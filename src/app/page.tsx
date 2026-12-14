@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import EditorialHome, { type FeatureCard, type NightStep } from '@/components/skychaser/home/EditorialHome';
+import EditorialHome, { type FeatureCard, type NightStep, type TelescopeScenes } from '@/components/skychaser/home/EditorialHome';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import SkychaserView from '@/components/skychaser/SkychaserView';
 import { getNode } from '@/lib/observatory/nodes';
@@ -10,6 +10,7 @@ import { cardPriceUsd } from '@/lib/skychaser/economics';
 import { nightSky } from '@/lib/skychaser/night-sky';
 import { perkFor, SESSION_MINUTES } from '@/lib/skychaser/perks';
 import { TIERS } from '@/lib/skychaser/tiers';
+import { site } from '@/config/site';
 import '@/styles/skychaser-editorial.css';
 
 // Archivo, the family the Skychaser wordmark is drawn in, over its width axis:
@@ -97,10 +98,24 @@ export default function HomePage() {
       rgb: f.rgb,
     };
   });
-  const night: NightStep[] = NIGHT.map((n) => {
-    const c = facts(n.d);
-    return { at: n.at, aim: n.aim, title: n.title, text: n.text, designation: n.d, card: `${c.name} · No. ${c.no}`, perk: `${RARITY_NAME[c.rarity]} · ${c.perk.short}` };
-  });
+  const telescope: TelescopeScenes | null = site.telescope.live
+    ? {
+        night: NIGHT.map((n): NightStep => {
+          const c = facts(n.d);
+          return { at: n.at, aim: n.aim, title: n.title, text: n.text, designation: n.d, card: `${c.name} · No. ${c.no}`, perk: `${RARITY_NAME[c.rarity]} · ${c.perk.short}` };
+        }),
+        nightFrom: hours.fromHourLocal,
+        nightTo: hours.toHourLocal,
+        nightDate: NIGHT_START.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: node.timezone }),
+        sky: nightSky(NIGHT_START, node.lat, node.lon),
+        scope: {
+          site: node.site,
+          optics: node.instrument.optics.replace(/^Celestron /, ''),
+          aperture: node.instrument.apertureMm,
+          minutes: SESSION_MINUTES,
+        },
+      }
+    : null;
 
   return (
     <SkychaserShell bare>
@@ -110,16 +125,7 @@ export default function HomePage() {
         setSize={SET_001_CARDS.length}
         fromPrice={`$${FROM_USD}`}
         feature={feature}
-        night={night}
-        nightFrom={hours.fromHourLocal}
-        nightTo={hours.toHourLocal}
-        sky={nightSky(NIGHT_START, node.lat, node.lon)}
-        scope={{
-          site: node.site,
-          optics: node.instrument.optics.replace(/^Celestron /, ''),
-          aperture: node.instrument.apertureMm,
-          minutes: SESSION_MINUTES,
-        }}
+        telescope={telescope}
       />
     </SkychaserShell>
   );

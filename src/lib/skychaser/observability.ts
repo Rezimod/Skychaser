@@ -39,6 +39,7 @@ import { LIMITS } from '@/lib/observatory/safety';
 import { SIM_TARGET_BY_ID, unattendedStack } from '@/lib/observatory/sim-targets';
 import { limitingMagnitude } from '@/lib/observatory/sky-field';
 import type { ObservatoryNode } from '@/lib/observatory/types';
+import { TELESCOPE_WHEN } from '@/config/site';
 
 export type ObservationStatus = 'dedicated' | 'eligible' | 'not_available';
 
@@ -165,10 +166,10 @@ export function observability(subject: ObservabilitySubject, node: ObservatoryNo
     subject.resolveArcsec !== null &&
     subject.resolveArcsec >= DEDICATED_ELEMENTS * limit
   ) {
-    return { status: 'dedicated', reason: `A showcase: bright and large, the Live Telescope will photograph it often after first light in November.` };
+    return { status: 'dedicated', reason: `A showcase: bright and large, the Live Telescope will photograph it often ${TELESCOPE_WHEN}.` };
   }
 
-  return { status: 'eligible', reason: 'The Live Telescope can photograph it after first light in November.' };
+  return { status: 'eligible', reason: `The Live Telescope can photograph it ${TELESCOPE_WHEN}.` };
 }
 
 function formatArcsec(arcsec: number): string {

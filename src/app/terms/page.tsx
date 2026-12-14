@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import Chapter from '@/components/skychaser/ui/Chapter';
+import { TELESCOPE_WHEN, telescopeSentence } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Terms — Skychaser',
@@ -19,8 +20,7 @@ export default function TermsPage() {
           <Chapter title="What Skychaser is" />
           <p>
             Skychaser is a set of collectible cards, each a numbered edition of a real object or a dated event in the sky. It is run
-            by Astroman (astroman.ge). The Live Telescope, the telescope that will photograph the night&rsquo;s card, sees first light in November 2026: until it
-            is operational, no photograph is promised.
+            by Astroman (astroman.ge). {telescopeSentence()} Until it is operational, no photograph is promised.
           </p>
         </section>
 
@@ -58,8 +58,7 @@ export default function TermsPage() {
           </p>
           <p>
             Each edition of an Epic card is one 30-minute session on the Live Telescope, and each edition of a Rare card is one entry
-            in the draw for a visitor&rsquo;s seat at a live session. The Live Telescope sees first light in November 2026; sessions and visitor
-            seats open with it, and how they are booked and drawn will be published here first. Every card votes on the night&rsquo;s
+            in the draw for a visitor&rsquo;s seat at a live session. Sessions and visitor seats open {TELESCOPE_WHEN}, and how they are booked and drawn will be published here first. Every card votes on the night&rsquo;s
             target, with the weight shown on the card.
           </p>
         </section>

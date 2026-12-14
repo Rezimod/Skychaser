@@ -10,6 +10,7 @@ import type { Rarity } from '@/lib/rarity';
 import type { NightSkyData } from '@/lib/skychaser/night-sky';
 import { compass, createSky } from './night-sky-canvas';
 import { WORDMARK_GLYPHS } from './wordmark';
+import { telescopeStatus } from '@/config/site';
 
 export type FeatureCard = {
   designation: string;
@@ -26,16 +27,23 @@ export type FeatureCard = {
 };
 export type NightStep = { at: number; aim: string; title: string; text: string; designation: string; card: string; perk: string };
 
+/** The night on the roof and the telescope: shown only once the Live Telescope is running. */
+export type TelescopeScenes = {
+  night: NightStep[];
+  nightFrom: number;
+  nightTo: number;
+  /** The night the sky is drawn for, as printed: "14 November". */
+  nightDate: string;
+  sky: NightSkyData;
+  scope: { site: string; optics: string; aperture: number; minutes: number };
+};
+
 type Props = {
   fontClass: string;
   setSize: number;
   fromPrice: string;
   feature: FeatureCard[];
-  night: NightStep[];
-  nightFrom: number;
-  nightTo: number;
-  sky: NightSkyData;
-  scope: { site: string; optics: string; aperture: number; minutes: number };
+  telescope: TelescopeScenes | null;
 };
 
 const CONTACT = 'info@astroman.ge';
@@ -104,7 +112,10 @@ function Card({ designation, alt, delay = 0, eager = false }: { designation: str
  * Reduced motion gets each scene at its last state. Every number is passed in
  * from the set and the telescope's record.
  */
-export default function EditorialHome({ fontClass, setSize, fromPrice, feature, night, nightFrom, nightTo, sky, scope }: Props) {
+export default function EditorialHome({ fontClass, setSize, fromPrice, feature, telescope }: Props) {
+  const night = telescope?.night ?? [];
+  const nightFrom = telescope?.nightFrom ?? 0;
+  const nightTo = telescope?.nightTo ?? 0;
   const root = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -209,7 +220,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
     };
     fitWords();
     window.addEventListener('resize', fitWords);
-    if (skyCanvas.current) skyRef.current = createSky(skyCanvas.current, sky, night);
+    if (skyCanvas.current && telescope) skyRef.current = createSky(skyCanvas.current, telescope.sky, night);
     const redrawSky = () => {
       skyRef.current?.resize();
       setNight(nightMin.current);
@@ -327,26 +338,30 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
         .to({}, { duration: 0.3 }, 4);
       snaps.add({ st: tl.scrollTrigger!, points: bgs.map((_, i) => i / tl.duration()) });
 
-      // The night, as a clock
-      const clock = { m: 0 };
-      setNight(0);
-      gsap
-        .timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: { trigger: one('.night'), start: 'top top', end: '+=240%', pin: true, scrub: 0.8, refreshPriority: 2 },
-        })
-        .to(clock, { m: nightMinutes, duration: 11, onUpdate: () => setNight(clock.m) }, 0)
-        .to(one('.night .head'), { opacity: 0, y: -20, duration: 1 }, 3.4);
+      if (telescope) {
+        // The night, as a clock
+        const clock = { m: 0 };
+        setNight(0);
+        gsap
+          .timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: { trigger: one('.night'), start: 'top top', end: '+=240%', pin: true, scrub: 0.8, refreshPriority: 2 },
+          })
+          .to(clock, { m: nightMinutes, duration: 11, onUpdate: () => setNight(clock.m) }, 0)
+          .to(one('.night .head'), { opacity: 0, y: -20, duration: 1 }, 3.4);
 
-      // The telescope and the sign-off rise in
-      gsap.from(q('.scope .rise'), {
-        y: 50,
-        opacity: 0,
-        stagger: 0.12,
-        duration: 1.1,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: one('.scope'), start: 'top 75%', refreshPriority: -1 },
-      });
+        // The telescope rises in
+        gsap.from(q('.scope .rise'), {
+          y: 50,
+          opacity: 0,
+          stagger: 0.12,
+          duration: 1.1,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: one('.scope'), start: 'top 75%', refreshPriority: -1 },
+        });
+      }
+
+      // The sign-off rises in
       gsap.fromTo(
         one('.foot .bgi'),
         { yPercent: -6 },
@@ -643,14 +658,16 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
           </div>
         </section>
 
+        {telescope && n && (
+        <>
         {/* ── One night at the telescope ──────────────────── */}
         <section className="night" id="night" aria-label="One night on the roof">
-          <canvas ref={skyCanvas} className="sky" role="img" aria-label="The sky over Tbilisi on the night of 14 November, hour by hour, with the telescope's target marked" />
+          <canvas ref={skyCanvas} className="sky" role="img" aria-label={`The sky over ${telescope.scope.site.split(',')[0]} on the night of ${telescope.nightDate}, hour by hour, with the telescope's target marked`} />
           <div className="shade" />
           <div className="head">
             <span className="status glass">
               <i />
-              First light · November
+              {telescopeStatus()}
             </span>
             <h2 className="xl2">
               One night
@@ -658,8 +675,8 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               <em>on the roof.</em>
             </h2>
             <p>
-              Holders vote on the target, and a {scope.aperture} mm telescope on a {scope.site.split(',')[0]} roof works from {hhmm(nightFrom, 0)} until {hhmm(nightTo % 24, 0)}. This is
-              the real sky of 14 November.
+              Holders vote on the target, and a {telescope.scope.aperture} mm telescope on a {telescope.scope.site.split(',')[0]} roof works from {hhmm(nightFrom, 0)} until {hhmm(nightTo % 24, 0)}. This is
+              the real sky of {telescope.nightDate}.
             </p>
           </div>
           <article className="ncard glass">
@@ -710,28 +727,28 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
             <div>
               <span className="status glass rise">
                 <i />
-                First light · November
+                {telescopeStatus()}
               </span>
               <h2 className="xl2 rise">
                 Then point it
                 <br />
                 <em>yourself.</em>
               </h2>
-              <p className="lead rise">Epic cards include a {scope.minutes}-minute session on the telescope in Tbilisi, booked after first light.</p>
+              <p className="lead rise">Epic cards include a {telescope.scope.minutes}-minute session on the telescope in Tbilisi, booked after first light.</p>
               <dl className="rise">
                 <div>
                   <dt>Site</dt>
-                  <dd>{scope.site.split(',')[0]}</dd>
+                  <dd>{telescope.scope.site.split(',')[0]}</dd>
                 </div>
                 <div>
                   <dt>Optics</dt>
                   <dd>
-                    {scope.optics} · {scope.aperture} mm
+                    {telescope.scope.optics} · {telescope.scope.aperture} mm
                   </dd>
                 </div>
                 <div>
                   <dt>Session</dt>
-                  <dd>{scope.minutes} min</dd>
+                  <dd>{telescope.scope.minutes} min</dd>
                 </div>
               </dl>
               <div className="acts rise">
@@ -747,11 +764,13 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               <img src="/home/moon-1000.webp" alt="The Moon" width={1000} height={1250} loading="lazy" decoding="async" />
               <figcaption className="tag">
                 <span>The Moon</span>
-                <span className="pill glass">{scope.minutes}-min session</span>
+                <span className="pill glass">{telescope.scope.minutes}-min session</span>
               </figcaption>
             </figure>
           </div>
         </section>
+        </>
+        )}
 
         {/* ── Sign-off ────────────────────────────────────── */}
         <footer className="foot" id="signup">

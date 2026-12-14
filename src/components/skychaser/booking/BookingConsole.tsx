@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CANCEL_HOURS, LEAD_HOURS, sessionCost, type Board, type BoardSlot, type HolderBooking, type RedeemableEdition, type SessionMinutes } from '@/lib/skychaser/booking';
+import { telescopeStatus } from '@/config/site';
 import { usePrivySafe as usePrivy } from '../usePrivySafe';
 import { useSkychaserHolder } from '../useSkychaserHolder';
 import type { SkychaserOrder } from '../SkychaserPay';
@@ -203,7 +204,7 @@ export default function BookingConsole({ board: initial }: { board: Board }) {
     <div className="sd-container sd-book">
       <header className="sd-book__head">
         <div>
-          <p className="sd-eyebrow">Live Telescope V1 · from November</p>
+          <p className="sd-eyebrow">{telescopeStatus()}</p>
           <h1 className="sd-book__title">Book the telescope</h1>
         </div>
         <ul className="sd-book__facts">
