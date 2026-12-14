@@ -489,6 +489,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 decoding="async"
               />
               <i className="grain" />
+              <span className="illus">Illustration</span>
             </div>
             <div className="bg dev">
               <img
@@ -531,7 +532,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                     <em>Orion.</em>
                   </Mask>
                 </h1>
-                <p>One patch of sky, chosen by the people who hold its card.</p>
+                <p>Collectible cards of real objects in the night sky. Capsules from {fromPrice}.</p>
               </div>
               <div className="ln">
                 <h2 className="xl">

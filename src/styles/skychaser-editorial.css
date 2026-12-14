@@ -98,6 +98,7 @@ html.lenis, html.lenis body { height: auto; }
 /* the colour develops out from the middle, its edge soft */
 .ed .hero .dev { --r: 84vmax; -webkit-mask-image: radial-gradient(circle at 50% 52%, #000 calc(var(--r) - 14vmax), transparent var(--r)); mask-image: radial-gradient(circle at 50% 52%, #000 calc(var(--r) - 14vmax), transparent var(--r)); }
 .ed .hero .raw img { filter: contrast(1.1); }
+.ed .hero .illus { position: absolute; top: 96px; right: var(--pad); padding: 5px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: rgba(255, 255, 255, 0.85); font: 500 11px/1 var(--font-geist), system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
 .ed .hero .grain { position: absolute; inset: 0; opacity: 0.3; mix-blend-mode: overlay; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E"); }
 
 /* step 4: the card going into its case, drawn rather than photographed */
