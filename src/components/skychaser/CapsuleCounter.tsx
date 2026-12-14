@@ -91,7 +91,7 @@ export default function CapsuleCounter({ onSale }: { onSale: Record<string, numb
           {stock === 0 ? 'None on sale' : `Buy & detonate — $${tier.priceUsd}`}
         </button>
         <Link href="#cards" className="sd-btn sd-btn--block">
-          Or buy a card directly, at its listed price
+          Or buy a card directly
         </Link>
       </div>
 
@@ -122,9 +122,6 @@ export default function CapsuleCounter({ onSale }: { onSale: Record<string, numb
         <span>{stock === null ? 'Sale not read' : `${stock} ${tier.name} on sale`}</span>
         <Link href="/capsules/log" className="sd-counter__fair">
           Checkable by anyone
-        </Link>
-        <Link href="/proof" className="sd-counter__fair">
-          On-chain proof
         </Link>
       </div>
 
