@@ -81,10 +81,14 @@ export default async function LogPage() {
   }
   const audit = entries ? auditLog(entries) : null;
   const newestFirst = entries ? [...entries].sort((a, b) => b.seq - a.seq) : [];
+  // A note above the log, set by an admin in the deployment's environment (a change needs a redeploy).
+  const note = process.env.SKYCHASER_LOG_NOTE?.trim();
 
   return (
     <SkychaserShell title="Public log">
       <section className="sd-container sd-top">
+        {note && <p className="sd-lede">{note}</p>}
+        {newestFirst.length > 0 && <p className="sd-label">Last updated {newestFirst[0].at.replace('T', ' ').slice(0, 16)} UTC</p>}
         {audit && (
           <DataRow
             className="sd-strip"
