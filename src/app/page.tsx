@@ -69,8 +69,8 @@ const FEATURE: { d: string; word: string; note: string; rgb: [number, number, nu
  */
 const NIGHT_START = new Date(Date.UTC(2026, 10, 14, 16));
 const NIGHT: { at: number; title: string; text: string; d: string; aim: string }[] = [
-  { at: 0, title: 'Set up on the roof.', text: 'A thin crescent Moon, low in the south-west. It sets at 21:27.', d: 'MOON', aim: 'Moon' },
-  { at: 30, title: 'Saturn, climbing south.', text: `It is highest at 22:00. Epic holders take the first ${SESSION_MINUTES}-minute sessions.`, d: 'SATURN', aim: 'Saturn' },
+  { at: 0, title: 'Set up on the roof.', text: 'A thin crescent Moon, low in the south-west. It sets at 17:27 UTC.', d: 'MOON', aim: 'Moon' },
+  { at: 30, title: 'Saturn, climbing south.', text: `It is highest at 18:00 UTC. Epic holders take the first ${SESSION_MINUTES}-minute sessions.`, d: 'SATURN', aim: 'Saturn' },
   { at: 100, title: 'Andromeda, nearly overhead.', text: 'A galaxy 2.5 million light years away, almost straight up.', d: 'M31', aim: 'M31' },
   { at: 180, title: 'Orion clears the rooftops.', text: 'Holders voted for its nebula. Clear of the roofs, it is high enough to start.', d: 'M42', aim: 'M42' },
   { at: 240, title: '120-second exposures.', text: 'The camera stacks the nebula frame by frame. Rare holders drawn for a seat watch live.', d: 'M42', aim: 'M42' },
@@ -106,6 +106,7 @@ export default function HomePage() {
         }),
         nightFrom: hours.fromHourLocal,
         nightTo: hours.toHourLocal,
+        utcOffset: hours.fromHourLocal - NIGHT_START.getUTCHours(),
         nightDate: NIGHT_START.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: node.timezone }),
         sky: nightSky(NIGHT_START, node.lat, node.lon),
         scope: {

@@ -31,8 +31,11 @@ export type NightStep = { at: number; aim: string; title: string; text: string; 
 /** The night on the roof and the telescope: shown only once the Live Telescope is running. */
 export type TelescopeScenes = {
   night: NightStep[];
+  /** The telescope's working hours, local to its site. */
   nightFrom: number;
   nightTo: number;
+  /** The site's offset from UTC that night, in hours (Tbilisi: 4). Times are printed in UTC first. */
+  utcOffset: number;
   /** The night the sky is drawn for, as printed: "14 November". */
   nightDate: string;
   sky: NightSkyData;
@@ -116,6 +119,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
   const night = telescope?.night ?? [];
   const nightFrom = telescope?.nightFrom ?? 0;
   const nightTo = telescope?.nightTo ?? 0;
+  const utc = (localHour: number) => (localHour - (telescope?.utcOffset ?? 0) + 24) % 24;
   const root = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -160,7 +164,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
           aimRef.current.textContent = a;
         }
       }
-      const h = (nightFrom + Math.floor(min / 60)) % 24;
+      const h = utc(nightFrom + Math.floor(min / 60));
       const t = hhmm(h, Math.floor((min % 60) / 10) * 10);
       if (t !== clockText.current && clockRef.current) {
         clockText.current = t;
@@ -676,19 +680,19 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               <em>on the roof.</em>
             </h2>
             <p>
-              Holders vote on the target, and a telescope ({telescope.scope.model}) on a {telescope.scope.site.split(',')[0]} roof works from {hhmm(nightFrom, 0)} until {hhmm(nightTo % 24, 0)}. This is
+              Holders vote on the target, and a telescope ({telescope.scope.model}) on a {telescope.scope.site.split(',')[0]} roof works from {hhmm(utc(nightFrom), 0)} until {hhmm(utc(nightTo), 0)} UTC ({hhmm(nightFrom, 0)}–{hhmm(nightTo % 24, 0)} there). This is
               the real sky of {telescope.nightDate}.
             </p>
           </div>
           <article className="ncard glass">
             <div className="top">
               <div className="clock" ref={clockRef}>
-                {hhmm(nightFrom, 0)}
+                {hhmm(utc(nightFrom), 0)}
               </div>
               <span className="lbl">
-                Tbilisi
+                UTC
                 <br />
-                GMT+4
+                ({telescope.scope.site.split(',')[0]} +{telescope.utcOffset})
               </span>
             </div>
             <div className="aim">
@@ -714,8 +718,8 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 <i key={i} style={{ left: `${(x.at / nightMinutes) * 100}%` }} />
               ))}
               <div className="ends">
-                <span>{hhmm(nightFrom, 0)}</span>
-                <span>{hhmm(nightTo % 24, 0)}</span>
+                <span>{hhmm(utc(nightFrom), 0)}</span>
+                <span>{hhmm(utc(nightTo), 0)}</span>
               </div>
             </div>
           </article>
