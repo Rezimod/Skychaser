@@ -7,10 +7,10 @@ import { LEGACY_HOST } from '@/lib/skychaser/legacy';
 const RETIRED_CARD = /^\/card\/(TRANQUILITY-BASE|TWIN-SUN|TIDE-WORLD|RING-HABITAT|UNIT-7|SENTINEL|BLACK-SLAB)\/?$/i;
 
 /** The pages the card product serves. */
-const CARD_PAGES = /^\/($|(genesis|set|card|edition|collection|capsules?|tonight|vote|node|book|voyage|invite|terms|privacy|contact|proof|about|redemption)(\/|$))/;
+const CARD_PAGES = /^\/($|(genesis|set|card|edition|collection|capsules?|tonight|vote|node|book|voyage|invite|terms|privacy|contact|proof|about|redemption|faq)(\/|$))/;
 
 /** The legacy app's pages, which now live on its own domain. Anything else is the card product's 404. */
-const LEGACY_PAGES = /^\/(en|ka|accessibility|admin|chat|club|cookie-policy|darksky|earn|faq|feed|field|first-light|games|hub|leaderboard|learn|marketplace|missions|moon|network|nfts|observations|observatory|observe|play|profile|returns|security-policy|settings|shop|sky|solar-system|star|u)(\/|$)/;
+const LEGACY_PAGES = /^\/(en|ka|accessibility|admin|chat|club|cookie-policy|darksky|feed|field|first-light|games|hub|leaderboard|learn|marketplace|missions|moon|network|nfts|observations|observatory|observe|play|profile|returns|security-policy|settings|shop|sky|solar-system|star|u)(\/|$)/;
 
 /**
  * The closed beta. While STELLAR_INVITE_CODES names any code, a page opens only

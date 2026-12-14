@@ -757,9 +757,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 <Btn href="#signup" tone="w" onClick={toHash}>
                   Join the first-light list
                 </Btn>
-                <Btn href="/contact" tone="o">
-                  Own a telescope? Earn from it
-                </Btn>
+                {/* 'Own a telescope? Earn from it' removed (audit 2026-12): it only led to /contact. Bring it back with its own page once the operator offer is defined. */}
               </div>
             </div>
             <figure className="moon rise">
@@ -814,6 +812,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
             </span>
             <nav aria-label="Legal">
               <Link href="/about">About</Link>
+              <Link href="/faq">FAQ</Link>
               <Link href="/proof">On-chain proof</Link>
               <Link href="/contact">Contact</Link>
               <Link href="/terms">Terms</Link>

@@ -21,6 +21,7 @@ const EXPLORE = [
 
 const LEGAL = [
   { href: '/about', label: 'About' },
+  { href: '/faq', label: 'FAQ' },
   { href: '/proof', label: 'On-chain proof' },
   { href: '/contact', label: 'Contact' },
   { href: '/terms', label: 'Terms' },
