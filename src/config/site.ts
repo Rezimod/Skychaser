@@ -15,7 +15,10 @@ export const site = {
   operatorDisclosure: TODO, // TODO_REZI: who operates the site and sells the capsules, in one sentence
 
   /** The brand's own profiles, for the footer and the JSON-LD sameAs. */
-  social: [{ name: 'X', handle: '@SkychaserIO', href: 'https://x.com/SkychaserIO' }],
+  social: [
+    { name: 'X', handle: '@SkychaserIO', href: 'https://x.com/SkychaserIO' },
+    { name: 'Telegram', handle: 'Telegram', href: TODO }, // TODO_REZI: the Telegram channel or group link
+  ],
 
   /**
    * The Live Telescope is a later goal; the cards and capsules come first. While

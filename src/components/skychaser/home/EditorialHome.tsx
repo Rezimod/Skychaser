@@ -13,6 +13,7 @@ import { compass, createSky } from './night-sky-canvas';
 import { WORDMARK_GLYPHS } from './wordmark';
 import { site, telescopeStatus } from '@/config/site';
 import Recognition from '@/components/skychaser/Recognition';
+import SocialLinks from '@/components/skychaser/SocialLinks';
 
 export type FeatureCard = {
   designation: string;
@@ -829,6 +830,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               <Link href="/contact">Contact</Link>
               <Link href="/terms">Terms</Link>
               <Link href="/privacy">Privacy</Link>
+              <SocialLinks />
             </nav>
           </div>
         </footer>
