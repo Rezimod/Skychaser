@@ -26,8 +26,9 @@ export default function ShelfFilter({ title, meta, total }: { title: string; met
       t.hidden = !show;
       if (show) n++;
     }
-    setShown(n);
-  }, [family, query]);
+    // Unfiltered, every tile counts, including the ones still being drawn in the browser (ShelfRest).
+    setShown(family === 'all' && !q ? total : n);
+  }, [family, query, total]);
 
   const filtered = shown < total;
 
