@@ -1,4 +1,4 @@
-import { telescopeSentence } from '@/config/site';
+import { site, telescopeSentence } from '@/config/site';
 
 /**
  * Site-wide structured data (JSON-LD), rendered once in the root layout.
@@ -13,7 +13,7 @@ export default function JsonLd() {
         name: 'Skychaser',
         url: 'https://skychaser.io',
         logo: 'https://skychaser.io/apple-touch-icon.png',
-        sameAs: ['https://astroman.ge'],
+        sameAs: site.social.map((s) => s.href),
         description: `Skychaser issues real astronomical objects as numbered card editions, sold in sealed capsules. ${telescopeSentence()}`,
       },
       {

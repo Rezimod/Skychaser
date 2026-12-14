@@ -10,7 +10,7 @@ import type { Rarity } from '@/lib/rarity';
 import type { NightSkyData } from '@/lib/skychaser/night-sky';
 import { compass, createSky } from './night-sky-canvas';
 import { WORDMARK_GLYPHS } from './wordmark';
-import { telescopeStatus } from '@/config/site';
+import { site, telescopeStatus } from '@/config/site';
 
 export type FeatureCard = {
   designation: string;
@@ -46,7 +46,6 @@ type Props = {
   telescope: TelescopeScenes | null;
 };
 
-const CONTACT = 'info@astroman.ge';
 const RARITY: Record<Rarity, string> = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
 const art = (designation: string, small = false) => `/cards/plate/${designation}/card${small ? '-sm' : ''}.webp?v=specimen11`;
 const hhmm = (h: number, m: number) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
@@ -189,8 +188,8 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
     e.preventDefault();
     const email = String(new FormData(e.currentTarget).get('email') ?? '');
     const body = `Please write to ${email} when a new Skychaser series opens.`;
-    window.location.href = `mailto:${CONTACT}?subject=${encodeURIComponent('New series — tell me')}&body=${encodeURIComponent(body)}`;
-    setMailNote(`Your mail app opens with a note to ${CONTACT}. Send it and you are on the list.`);
+    window.location.href = `mailto:${site.signupEmail}?subject=${encodeURIComponent('New series — tell me')}&body=${encodeURIComponent(body)}`;
+    setMailNote(`Your mail app opens with a note to ${site.signupEmail}. Send it and you are on the list.`);
   };
 
   const toHash = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -811,6 +810,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               Pillars of Creation: NASA, ESA, Hubble · The Moon: NASA/GSFC/Arizona State University · The raw frame is an illustration.
             </span>
             <nav aria-label="Legal">
+              <Link href="/about">About</Link>
               <Link href="/proof">On-chain proof</Link>
               <Link href="/contact">Contact</Link>
               <Link href="/terms">Terms</Link>

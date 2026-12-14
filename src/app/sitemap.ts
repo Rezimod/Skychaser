@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SET_001_CARDS.map((c) => ({ path: `/card/${c.seed.designation}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     { path: '/vote', changeFrequency: 'weekly', priority: 0.5 },
     { path: '/capsules/log', changeFrequency: 'daily', priority: 0.5 },
+    { path: '/about', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/proof', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/contact', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/terms', changeFrequency: 'monthly', priority: 0.3 },

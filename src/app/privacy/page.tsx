@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import Chapter from '@/components/skychaser/ui/Chapter';
+import Email from '@/components/skychaser/ui/Email';
+import { site } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Privacy — Skychaser',
@@ -45,7 +47,7 @@ export default function PrivacyPage() {
         <section className="sd-chapter-block">
           <Chapter title="Removing it" />
           <p>
-            Write to <a href="mailto:info@astroman.ge">info@astroman.ge</a> from the account&rsquo;s email and we will delete
+            Write to <Email address={site.contactEmail} /> from the account&rsquo;s email and we will delete
             everything we hold about you. Payments already on Solana, and your capsules&rsquo; lines in the public log, cannot be
             removed; the log keeps no name. More on <Link href="/contact">Contact</Link>.
           </p>

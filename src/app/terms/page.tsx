@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import Chapter from '@/components/skychaser/ui/Chapter';
-import { TELESCOPE_WHEN, telescopeSentence } from '@/config/site';
+import Email from '@/components/skychaser/ui/Email';
+import { site, TELESCOPE_WHEN, telescopeSentence } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Terms — Skychaser',
@@ -75,7 +76,7 @@ export default function TermsPage() {
           <Chapter title="Changes" />
           <p>
             These terms change as Skychaser does. The date above moves when they do, and continuing to use Skychaser after a change
-            means accepting it. Questions go to <Link href="/contact">Contact</Link>.
+            means accepting it. Questions go to <Email address={site.contactEmail} />, or see <Link href="/contact">Contact</Link>.
           </p>
         </section>
       </article>

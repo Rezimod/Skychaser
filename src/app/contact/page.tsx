@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import DataRow from '@/components/skychaser/ui/DataRow';
-import { telescopeStatus } from '@/config/site';
+import Email from '@/components/skychaser/ui/Email';
+import { site, telescopeStatus } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Contact — Skychaser',
@@ -21,7 +22,7 @@ export default function ContactPage() {
           layout="stacked"
           className="sd-legal__ledger"
           items={[
-            { label: 'Email', value: <a href="mailto:info@astroman.ge">info@astroman.ge</a> },
+            { label: 'Email', value: <Email address={site.contactEmail} /> },
             { label: 'Store', value: <a href="https://astroman.ge" target="_blank" rel="noopener noreferrer">astroman.ge</a> },
             { label: 'Live Telescope', value: telescopeStatus() },
           ]}

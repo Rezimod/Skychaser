@@ -6,6 +6,17 @@
 export const TODO = '—';
 
 export const site = {
+  contactEmail: TODO, // TODO_REZI: the contact mailbox (intended hello@skychaser.io, once it receives mail)
+  /** Where the home page's 'new series' sign-up note is mailed. Kept as it was until contactEmail is set. */
+  signupEmail: 'info@astroman.ge', // TODO_REZI: switch to contactEmail once that mailbox exists
+
+  founder: { name: 'Rezi', x: 'https://x.com/Rezz992', handle: '@Rezz992' },
+  legalEntity: TODO, // TODO_REZI: the legal entity that operates Skychaser
+  operatorDisclosure: TODO, // TODO_REZI: who operates the site and sells the capsules, in one sentence
+
+  /** The brand's own profiles, for the footer and the JSON-LD sameAs. */
+  social: [{ name: 'X', handle: '@SkychaserIO', href: 'https://x.com/SkychaserIO' }],
+
   /**
    * The Live Telescope is a later goal; the cards and capsules come first. While
    * `live` is false the home page leaves out its night and telescope scenes and
@@ -24,6 +35,11 @@ export const site = {
     onChainSummary: TODO, // TODO_REZI: one plain sentence on what is on chain and what is not
   },
 };
+
+/** A mailto link for an address, or null while it is still TODO. */
+export function mailto(address: string): string | null {
+  return address === TODO ? null : `mailto:${address}`;
+}
 
 /** A Solscan account link for an address, or null while the address is still TODO. */
 export function solscanAccount(address: string): string | null {
