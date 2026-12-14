@@ -28,6 +28,7 @@ const FROM_USD = Math.min(...TIERS.map((t) => t.priceUsd));
 export const metadata: Metadata = {
   title: 'Skychaser — Collect the cosmos',
   description: `${SET_001_CARDS.length} numbered cards of real objects in the night sky, sealed in capsules from $${FROM_USD}.`,
+  alternates: { canonical: '/' },
 };
 
 const NUMBER = new Map(SET_001_CARDS.map((c, i) => [c.seed.designation, i + 1]));

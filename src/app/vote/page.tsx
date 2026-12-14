@@ -8,6 +8,7 @@ import { TELESCOPE_WHEN, telescopeStatus } from '@/config/site';
 export const metadata: Metadata = {
   title: 'Vote — the week’s observation',
   description: `One object a week, chosen by the holders among what the Live Telescope can photograph. Voting opens ${TELESCOPE_WHEN}.`,
+  alternates: { canonical: '/vote' },
 };
 
 /** The vote is not open yet. Only the cards are live; this page says so and offers nothing else. */

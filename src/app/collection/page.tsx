@@ -13,6 +13,8 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Collection — Skychaser',
+  description: 'Your Skychaser collection: every card edition you hold.',
+  alternates: { canonical: '/collection' },
   robots: { index: false },
 }
 

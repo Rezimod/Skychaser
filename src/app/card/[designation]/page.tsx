@@ -36,7 +36,7 @@ export async function generateMetadata({
   const { designation } = await params;
   const card = SET_001_CARD_BY_DESIGNATION.get(designation.toUpperCase());
   if (!card) return { title: 'Card not found — Skychaser' };
-  return { title: `${card.seed.name} — Genesis · Skychaser`, description: card.seed.blurb };
+  return { title: `${card.seed.name} — Genesis · Skychaser`, description: card.seed.blurb, alternates: { canonical: `/card/${card.seed.designation}` } };
 }
 
 /** A selenographic degree, with a real minus sign rather than a hyphen. */

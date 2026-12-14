@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: `${seed.name} No. ${pad(parsed.number)} of ${seed.editionSize} — Skychaser`,
     description: `One numbered edition of ${seed.name}, held on Skychaser. ${record.line}`,
+    alternates: { canonical: `/edition/${seed.designation}/${parsed.number}` },
   };
 }
 

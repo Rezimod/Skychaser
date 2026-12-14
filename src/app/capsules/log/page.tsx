@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Public log — Skychaser',
   description: 'Every capsule listed, bought, opened, released and withdrawn, in the order it happened.',
+  alternates: { canonical: '/capsules/log' },
 };
 
 const EVENT: Record<LogRow['event'], string> = {

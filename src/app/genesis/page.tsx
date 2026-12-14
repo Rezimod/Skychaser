@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   title: 'Genesis — capsules and cards',
   description:
     'Genesis: real objects of the cosmos, each held as a numbered edition. Opened from sealed capsules, from $5.',
+  alternates: { canonical: '/genesis' },
 };
 
 export default async function FirstLightPage() {
