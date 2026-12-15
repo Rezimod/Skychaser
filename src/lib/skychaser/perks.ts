@@ -19,7 +19,10 @@
  */
 
 import type { Rarity } from '@/lib/rarity';
-import { PRIZE_WORDING } from '@/config/site';
+import { PRIZE_WORDING, site } from '@/config/site';
+
+/** The common perk is a vote, and voting is off until the vote page is switched on. */
+const VOTE_SOON = !site.features.vote;
 
 /** How long one Epic session lasts. */
 export const SESSION_MINUTES = 30;
@@ -59,7 +62,7 @@ export function perkFor(designation: string, rarity: Rarity): Perk {
       return { short: 'Visitor seat', tile: 'Visitor seat', reason: 'Visitor · Live seat', line: 'Each edition enters the draw for a visitor’s seat at a live session.', soon: true };
     default: {
       const v = votePower(designation, rarity);
-      return { short: `Vote ×${v}`, tile: `Vote ×${v}`, reason: `Vote ×${v} · Tonight’s target`, line: `Each edition adds ${v} to its holder’s vote on the night’s target.`, soon: false };
+      return { short: `Vote ×${v}`, tile: `Vote ×${v}`, reason: `Vote ×${v} · Tonight’s target`, line: `Each edition adds ${v} to its holder’s vote on the night’s target.`, soon: VOTE_SOON };
     }
   }
 }
@@ -83,7 +86,7 @@ export function perkLine(rarity: Rarity, name = 'the stone it shows'): string {
 
 /** What each tier gives, for the guide under the odds, from common up to legendary. */
 export const TIER_PERKS: { rarity: Rarity; title: string; line: string; soon: boolean }[] = [
-  { rarity: 'common', title: 'Nightly vote', line: perkLine('common'), soon: false },
+  { rarity: 'common', title: 'Nightly vote', line: perkLine('common'), soon: VOTE_SOON },
   { rarity: 'rare', title: 'Visitor seat', line: perkLine('rare'), soon: true },
   { rarity: 'epic', title: `${SESSION_MINUTES}-min session`, line: perkLine('epic'), soon: true },
   { rarity: 'legendary', title: 'Real meteorite', line: perkLine('legendary'), soon: false },
