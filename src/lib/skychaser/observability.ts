@@ -166,10 +166,10 @@ export function observability(subject: ObservabilitySubject, node: ObservatoryNo
     subject.resolveArcsec !== null &&
     subject.resolveArcsec >= DEDICATED_ELEMENTS * limit
   ) {
-    return { status: 'dedicated', reason: `A showcase: bright and large, the Live Telescope will photograph it often ${TELESCOPE_WHEN}.` };
+    return { status: 'dedicated', reason: `A showcase: bright and large, it will be photographed often ${TELESCOPE_WHEN}.` };
   }
 
-  return { status: 'eligible', reason: `The Live Telescope can photograph it ${TELESCOPE_WHEN}.` };
+  return { status: 'eligible', reason: `It can be photographed ${TELESCOPE_WHEN}.` };
 }
 
 function formatArcsec(arcsec: number): string {
