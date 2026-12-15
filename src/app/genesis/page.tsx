@@ -14,6 +14,7 @@ import { SET_001, SET_001_CARDS } from '@/lib/sets/set-001';
 import { cardStatus } from '@/lib/skychaser/almanac';
 import { capsulesOnSale, readSetSupply } from '@/lib/skychaser/capsule';
 import { cardPriceUsd } from '@/lib/skychaser/economics';
+import { TIERS } from '@/lib/skychaser/tiers';
 import { nightRow } from '@/lib/skychaser/night';
 import { siteNightDate } from '@/lib/skychaser/target';
 
@@ -25,7 +26,7 @@ const FIRST_ROWS = 24;
 export const metadata: Metadata = {
   title: 'Genesis — capsules and cards',
   description:
-    'Genesis: real objects of the cosmos, each held as a numbered edition. Opened from sealed capsules, from $5.',
+    `Genesis: real objects of the cosmos, each held as a numbered edition. Opened from sealed capsules, from $${Math.min(...TIERS.map((t) => t.priceUsd))}.`,
   alternates: { canonical: '/genesis' },
 };
 
