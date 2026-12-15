@@ -24,7 +24,7 @@ export const DEEP_CARDS: AuthoredCard[] = [
     deepSky('m16'),
     {
       stats: [['DISTANCE', '~6,500 ly'], ['TALLEST', '~4 ly'], ['PICTURED', '1995']],
-      story: ['The pillars stand about 7,000 light-years away.', 'Webb saw them again in infrared in 2022.'],
+      story: ['The pillars stand about 6,500 light-years away.', 'Webb saw them again in infrared in 2022.'],
       glow: '#e8c07a',
       noun: 'the Pillars of Creation',
     },
@@ -43,7 +43,7 @@ export const DEEP_CARDS: AuthoredCard[] = [
     deepSky('m57'),
     {
       stats: [['DISTANCE', '~2,300 ly'], ['SIZE', '~1.3 ly'], ['MAGNITUDE', '8.8']],
-      story: ['It lies about 2,500 light-years away.', 'Even a small telescope shows its hollow centre.'],
+      story: ['It lies about 2,300 light-years away.', 'Even a small telescope shows its hollow centre.'],
       glow: '#8ad8c0',
       noun: 'the Ring Nebula',
     },
@@ -81,13 +81,13 @@ export const DEEP_CARDS: AuthoredCard[] = [
     deepSky('m20'),
     {
       stats: [['DISTANCE', '~5,200 ly'], ['LOBES', '3'], ['MAGNITUDE', '6.3']],
-      story: ['It is about 4,000 light-years away.', 'New stars are still forming in its dark lanes.'],
+      story: ['It is about 5,200 light-years away.', 'New stars are still forming in its dark lanes.'],
       glow: '#ff7aa0',
       noun: 'the Trifid Nebula',
     },
   ),
   deep(
-    { designation: 'VEIL', name: 'The Veil', objectType: 'supernova remnant', rarity: 'common', catalogRef: 'NGC 6960 · 6992', blurb: 'Its brightest strand is called the Witch’s Broom.' },
+    { designation: 'VEIL', name: 'The Veil', objectType: 'supernova remnant', rarity: 'common', catalogRef: 'NGC 6960 · 6992', blurb: 'Its western strand is called the Witch’s Broom.' },
     fixed(20.9403, 31.717, 7.0, [180, 160]),
     {
       stats: [['DISTANCE', '~2,400 ly'], ['AGE', '~15,000 yr'], ['SPAN', '3°']],
@@ -136,7 +136,7 @@ export const DEEP_CARDS: AuthoredCard[] = [
     },
   ),
   deep(
-    { designation: 'OMEGA-CEN', name: 'Omega Centauri', objectType: 'globular cluster', rarity: 'common', catalogRef: 'NGC 5139', blurb: 'Halley saw it was a cluster, in 1677.' },
+    { designation: 'OMEGA-CEN', name: 'Omega Centauri', objectType: 'globular cluster', rarity: 'common', catalogRef: 'NGC 5139', blurb: 'Halley saw it was no star, in 1677.' },
     fixed(13.4467, -47.4794, 3.9, [36, 36]),
     {
       stats: [['DISTANCE', '~17,000 ly'], ['STARS', '~10 million'], ['MAGNITUDE', '3.9']],

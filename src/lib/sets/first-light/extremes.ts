@@ -41,9 +41,9 @@ export const EXTREME_CARDS: AuthoredCard[] = [
     sn1987a.optics,
     {
       ...extremes,
-      stats: [['DISTANCE', '~168,000 ly'], ['SEEN', '23 Feb 1987'], ['NEUTRINOS', '~25 caught']],
+      stats: [['DISTANCE', '~168,000 ly'], ['ARRIVED', '23 Feb 1987'], ['NEUTRINOS', '~25 caught']],
       line: 'It went off in a neighbour galaxy, the Large Magellanic Cloud.',
-      story: ['First seen on 24 February 1987.', 'Its star was a blue supergiant, not a red one.'],
+      story: ['Spotted on 24 February 1987.', 'Its star was a blue supergiant, not a red one.'],
       glow: '#ffb8d0',
     },
   ),

@@ -39,7 +39,7 @@ const STORY: Record<string, [string, string]> = {
   EUROPA: ['Its ice shell may be tens of kilometres thick.', 'It is a little smaller than our Moon.'],
   SATURN: ['Ice as small as sand, as big as houses.', 'Seen edge on, the rings all but vanish.'],
   HALLEY: ['Recorded at every return since 240 BC.', 'Its dust falls as the Orionids each October.'],
-  'VOYAGER-1': ['It passed Jupiter in 1979 and Saturn in 1980.', 'Its radio signal takes nearly a day to reach us.'],
+  'VOYAGER-1': ['It passed Jupiter in 1979 and Saturn in 1980.', 'Its radio signal takes about a day to reach us.'],
   M45: ['Most eyes count six, not seven.', 'Over a thousand stars belong to it.'],
   M42: ['It is about 1,300 light-years away.', 'Its newborn stars light up the gas around them.'],
   M1: ['The first object in Messier’s catalogue.', 'It glows in every kind of light, from radio to gamma rays.'],

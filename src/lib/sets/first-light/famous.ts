@@ -26,12 +26,12 @@ const triangle = fixed(19.5, 30.0, null, [1800, 1500]);
 export const FAMOUS_CARDS: AuthoredCard[] = [
   // ── The Solar System
   authorKept(
-    { designation: 'EARTH', name: 'Earth', objectType: 'planet', rarity: 'epic', catalogRef: 'Pale Blue Dot · Voyager 1, 1990', blurb: 'Taken on Valentine’s Day 1990, looking back.' },
+    { designation: 'EARTH', name: 'Earth', objectType: 'planet', rarity: 'epic', catalogRef: 'Blue Marble · Apollo 17, 1972', blurb: 'The whole Earth, photographed by Apollo 17 in 1972.' },
     'The Live Telescope stands on it.',
     {
       ...near,
       stats: [['DIAMETER', '12,742 km'], ['AGE', '4.54 billion yr'], ['MOONS', '1']],
-      line: 'Taken on Valentine’s Day 1990, looking back.',
+      line: 'The whole Earth, photographed by Apollo 17 in 1972.',
       story: ['Seven parts in ten of its surface are ocean.', 'The only world known to hold life.'],
       glow: '#8fc4ff',
     },

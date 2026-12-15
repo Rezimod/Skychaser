@@ -7,7 +7,7 @@
  * Galaxies and the Extremes are real things, every one of them well known;
  * the Rare Sights are what the sky does now and then — eclipses, aurorae,
  * great comets; the Almanac is real dated events, each sold until its event
- * ends, then sealed. The first twenty-four are written here; the rest by
+ * ends, then sealed. Twenty-three are written here; the rest by
  * family in ./first-light/. Phobos, the special card, came last of all and
  * is numbered after the Almanac (No. 106) so no card that came before moved;
  * the Roadster, the first limited card, follows it (No. 107). The Telescopes

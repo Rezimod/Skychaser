@@ -18,7 +18,7 @@ export type Poster = {
 type Row = [title: string, epithet: string, quote: string | null, headline: string, sub: string];
 
 const ROWS: Record<string, Row> = {
-  EARTH: ['EARTH', 'The pale blue dot', 'Everyone you know lives on that point.', 'Less than a pixel', 'Seen by Voyager 1 from six billion kilometres away'],
+  EARTH: ['EARTH', 'The Blue Marble', 'The whole planet, lit full by the Sun.', 'On the way to the Moon', 'Apollo 17 took it from about 29,000 kilometres away'],
   EARTHRISE: ['EARTHRISE', 'Christmas Eve, 1968', 'We came to explore the Moon, and found the Earth.', 'Taken in a hurry', 'Anders grabbed colour film as it came over the horizon'],
   CHICXULUB: ['DINOSAUR\nASTEROID', 'The end of an age', 'Sixty-six million years ago, the sky fell.', 'A city-sized rock', 'Mammals inherited the world it emptied'],
   TUNGUSKA: ['TUNGUSKA', 'The Siberian blast', 'Eighty million trees fell, and no one knew why.', 'An explosion in the air', 'No crater was ever found'],
@@ -45,7 +45,7 @@ const ROWS: Record<string, Row> = {
   'FIRST-LIGHT': ['FIRST\nLIGHT', 'The shutter opens', 'Whatever the sky gives, you hold.', 'Frame number one', 'One night, one exposure, one image for every holder'],
   IMILAC: ['IMILAC', 'Heart of a broken world', 'Found in the driest desert on Earth, 1822.', 'Green crystal set in iron', 'As old as the Solar System'],
   'LUNAR-FRAGMENT': ['MOON ROCK', 'Thrown across the dark', 'An impact up there. A landing down here.', 'It crossed 384,400 km', 'It left the Moon faster than 2.4 km a second'],
-  TYCHO: ['TYCHO', 'The bright scar', 'One strike, and the Moon wore rays forever.', 'Eighty-five kilometres wide', 'Struck 108 million years ago, still the brightest mark'],
+  TYCHO: ['TYCHO', 'The bright scar', 'One strike, and the Moon wore rays forever.', 'Eighty-five kilometres wide', 'Struck 108 million years ago, its rays still the boldest'],
   SUN: ['THE SUN', 'The star we live beside', 'Its light takes eight minutes to reach you.', 'Halfway through its life', 'Four million tonnes of itself burned every second'],
   MERCURY: ['MERCURY', 'The scorched messenger', 'A year shorter than its own day.', 'The smallest planet', 'From 430 °C at noon to −180 °C by night'],
   VENUS: ['VENUS', 'Under a lid of cloud', 'The evening star is hot enough to melt lead.', 'A day longer than its year', 'Its sky rains acid that never reaches the ground'],
@@ -106,7 +106,7 @@ const ROWS: Record<string, Row> = {
   VEIL: ['THE VEIL', 'Lace in the Swan', 'Six full Moons wide, and still expanding.', 'Threads of a shock wave', 'A star exploded here fifteen thousand years ago'],
   M8: ['LAGOON', 'The pink harbour', 'Visible to the eye from a dark summer field.', '110 light-years wide', 'At its heart, a bright knot called the Hourglass'],
   M20: ['TRIFID', 'Split three ways', 'Red gas, blue light and black dust in one field.', 'Lit from within', 'Its young cluster is only 300,000 years old'],
-  M16: ['PILLARS OF\nCREATION', 'Towers of the Eagle', 'Each pillar is taller than the gap to the next star.', 'Stars hatching inside', 'Light from young stars is slowly eating them away'],
+  M16: ['PILLARS OF\nCREATION', 'Towers of the Eagle', 'The tallest is about four light-years high.', 'Stars hatching inside', 'Light from young stars is slowly eating them away'],
   M1: ['CRAB\nNEBULA', 'The guest star', 'In 1054, a star died so bright it shone in daylight.', 'Eleven light-years wide', 'Its dead core still spins 30 times a second'],
   CARINA: ['CARINA', 'Cliffs of creation', 'The brightest nebula in the whole sky.', 'Four times Orion’s size', 'Home to some of the most massive stars known'],
   'OMEGA-CEN': ['OMEGA\nCENTAURI', 'Ten million suns', 'It may be the heart of a galaxy we swallowed.', 'The greatest cluster in our sky', 'Ptolemy listed it as a single star'],
@@ -145,7 +145,7 @@ const ROWS: Record<string, Row> = {
 };
 
 const FIGURES: Record<string, Poster['figures']> = {
-  SATURN: [['282,000 KM', 'Ring span'], ['OVER 1.2 BN KM', 'From Earth'], ['OVER 70 MIN', 'Light delay to Earth']],
+  SATURN: [['282,000 KM', 'Ring span'], ['OVER 1.2 BN KM', 'From Earth'], ['OVER AN HOUR', 'Light delay to Earth']],
   M1: [['6,500 LY', 'Away'], ['TAURUS', 'Constellation'], ['1,500 KM/S', 'Still expanding']],
 };
 
