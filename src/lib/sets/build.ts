@@ -26,7 +26,7 @@ export type CardOptics = Pick<ObservabilitySubject, 'resolveArcsec' | 'magnitude
 export type Section = 'object' | 'almanac';
 
 /** Where a card sits on the shelf. The Rare Sights are what the sky does now and then — eclipses, aurorae, great comets — not things in it. */
-export type Family = 'near' | 'stars' | 'deep' | 'galaxies' | 'extremes' | 'sights' | 'almanac' | 'instruments' | 'treasures';
+export type Family = 'near' | 'stars' | 'deep' | 'galaxies' | 'extremes' | 'sights' | 'almanac' | 'instruments' | 'treasures' | 'fleet';
 
 /** What the card prints and how it is sold, beyond the row the database keeps. */
 export type CardRecord = {
@@ -44,7 +44,7 @@ export type CardRecord = {
   directOnly: boolean;
   /** The designation of the card this one is paired with, if any. */
   pairsWith: string | null;
-  /** Includes a physical fragment, redeemable later. */
+  /** Carries a physical item, redeemable later: a meteorite fragment, or a Fleet card's metal model. */
   physical: boolean;
   /** Three figures on the face: label and value. */
   stats: [[string, string], [string, string], [string, string]];
