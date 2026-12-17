@@ -28,6 +28,10 @@ export type FeatureCard = {
   note: string;
   rgb: [number, number, number];
 };
+/** One rarity in the set, for the ladder under the hero. */
+export type RarityRow = { rarity: Rarity; name: string; cards: number; editions: number; odds: string; line: string };
+/** A kind of physical item that ships today, shown by a card that stands for it. */
+export type ShipItem = { designation: string; title: string; text: string };
 export type NightStep = { at: number; aim: string; title: string; text: string; designation: string; card: string; perk: string };
 
 /** The night on the roof and the telescope: shown only once the Live Telescope is running. */
@@ -49,6 +53,10 @@ type Props = {
   setSize: number;
   fromPrice: string;
   feature: FeatureCard[];
+  rarities: RarityRow[];
+  /** The cheapest capsule, whose odds the ladder prints. */
+  starterName: string;
+  ships: ShipItem[];
   telescope: TelescopeScenes | null;
 };
 
@@ -110,14 +118,16 @@ function Card({ designation, alt, delay = 0 }: { designation: string; alt: strin
 }
 
 /**
- * The home page as one scroll story: how light becomes a card (pinned), the
- * collection (pinned, sideways), one night at the telescope (pinned, a clock),
- * then the telescope and the sign-off. GSAP
+ * The home page as one scroll story: the cards (pinned, four steps, with Launch
+ * in view from the first frame), the rarities, the collection (pinned,
+ * sideways), what ships today, the roadmap, then the sign-off. Once the Live
+ * Telescope is running, one night at the telescope (pinned, a clock) and the
+ * telescope take the roadmap's place. GSAP
  * ScrollTrigger drives every scene; Lenis smooths the wheel and feeds it.
  * Reduced motion gets each scene at its last state. Every number is passed in
  * from the set and the telescope's record.
  */
-export default function EditorialHome({ fontClass, setSize, fromPrice, feature, telescope }: Props) {
+export default function EditorialHome({ fontClass, setSize, fromPrice, feature, rarities, starterName, ships, telescope }: Props) {
   const night = telescope?.night ?? [];
   const nightFrom = telescope?.nightFrom ?? 0;
   const nightTo = telescope?.nightTo ?? 0;
@@ -283,14 +293,14 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
     const mm = gsap.matchMedia(el);
 
     const ctx = gsap.context(() => {
-      // The hero: four quick transitions, the scroll snapping from one step to the next.
-      // 1→2 the telescope dives into the nebula, 2→3 the colour develops from the middle,
-      // 3→4 the picture shrinks into the card and the card into its case, 4→5 the case opens.
+      // The hero: three quick transitions, the scroll snapping from one step to the next.
+      // 1→2 the sky zooms into the nebula and its colour opens from the middle,
+      // 2→3 the picture shrinks into the card and the card into its case, 3→4 the case opens.
       const hero = one('.hero');
       const bgs = q('.hero .bg') as HTMLElement[];
       const lns = q('.hero .ln') as HTMLElement[];
       const N = bgs.length;
-      const [orion, raw, colour, seal, keep] = bgs;
+      const [orion, colour, seal, keep] = bgs;
       const pic = orion.querySelector('picture') as HTMLElement;
       const slot = one('.seal .slot');
       const words = (i: number) => lns[i].querySelectorAll('.m > span');
@@ -312,7 +322,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
         scrollTrigger: {
           trigger: hero,
           start: 'top top',
-          end: '+=200%',
+          end: '+=150%',
           pin: true,
           refreshPriority: 4,
           scrub: 0.35,
@@ -329,22 +339,18 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
           .fromTo(para(i + 1), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out' }, i + 0.56);
       }
       tl.fromTo(pic, { scale: 1 }, { scale: 3, duration: 0.8, ease: 'power3.in' }, 0.04)
-        .to(orion, { opacity: 0, duration: 0.24 }, 0.6)
-        .fromTo(raw, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' }, 0.56)
-        .set(colour, { opacity: 1 }, 1.04)
-        .fromTo(colour, { '--r': '0vmax' }, { '--r': '84vmax', duration: 0.78, ease: 'power2.inOut' }, 1.04)
-        .to(raw, { scale: 1.08, duration: 0.78, ease: 'power1.in' }, 1.04)
-        .set(raw, { opacity: 0 }, 2.04)
-        .fromTo(colour, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: cardClip, duration: 0.5, ease: 'power3.inOut' }, 2.04)
-        .fromTo(seal, { opacity: 0 }, { opacity: 1, duration: 0.24 }, 2.4)
-        .to(colour, { opacity: 0, duration: 0.16 }, 2.58)
-        .fromTo(slot, { yPercent: -5 }, { yPercent: 0, duration: 0.3, ease: 'power2.out' }, 2.5)
-        .to(one('.sealcase'), { scale: 0.9, opacity: 0, duration: 0.36, ease: 'power2.in' }, 3.06)
-        .fromTo(keep, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 3.2)
-        .fromTo(one('.keep .blur'), { scale: 1.25 }, { scale: 1, duration: 0.7, ease: 'power2.out' }, 3.2)
-        .fromTo(one('.keep .kc'), { yPercent: 26, rotate: 14, scale: 0.78 }, { yPercent: 0, rotate: 0, scale: 1, duration: 0.62, ease: 'power3.out' }, 3.26)
-        .fromTo(one('.hero .cta'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 3.66)
-        .to({}, { duration: 0.3 }, 4);
+        .set(colour, { opacity: 1 }, 0.3)
+        .fromTo(colour, { '--r': '0vmax' }, { '--r': '84vmax', duration: 0.7, ease: 'power2.inOut' }, 0.3)
+        .set(orion, { opacity: 0 }, 1.0)
+        .fromTo(colour, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: cardClip, duration: 0.5, ease: 'power3.inOut' }, 1.04)
+        .fromTo(seal, { opacity: 0 }, { opacity: 1, duration: 0.24 }, 1.4)
+        .to(colour, { opacity: 0, duration: 0.16 }, 1.58)
+        .fromTo(slot, { yPercent: -5 }, { yPercent: 0, duration: 0.3, ease: 'power2.out' }, 1.5)
+        .to(one('.sealcase'), { scale: 0.9, opacity: 0, duration: 0.36, ease: 'power2.in' }, 2.06)
+        .fromTo(keep, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.2)
+        .fromTo(one('.keep .blur'), { scale: 1.25 }, { scale: 1, duration: 0.7, ease: 'power2.out' }, 2.2)
+        .fromTo(one('.keep .kc'), { yPercent: 26, rotate: 14, scale: 0.78 }, { yPercent: 0, rotate: 0, scale: 1, duration: 0.62, ease: 'power3.out' }, 2.26)
+        .to({}, { duration: 0.3 }, 3);
       snaps.add({ st: tl.scrollTrigger!, points: bgs.map((_, i) => i / tl.duration()) });
 
       if (telescope) {
@@ -367,6 +373,18 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
           duration: 1.1,
           ease: 'power3.out',
           scrollTrigger: { trigger: one('.scope'), start: 'top 75%', refreshPriority: -1 },
+        });
+      }
+
+      // The rarities, what ships and the roadmap rise in
+      for (const sec of q('.rar, .ship, .road') as HTMLElement[]) {
+        gsap.from(sec.querySelectorAll('.rise'), {
+          y: 40,
+          opacity: 0,
+          stagger: 0.08,
+          duration: 1,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: sec, start: 'top 75%', refreshPriority: -1 },
         });
       }
 
@@ -474,7 +492,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
 
       <main id="main">
         {/* ── How light becomes a card ─────────────────────── */}
-        <section className="hero" aria-label="How light becomes a card">
+        <section className="hero" aria-label="Skychaser cards">
           <div className="bgs">
             <div className="bg">
               {/* Wide screens: turned a quarter, north to the left, the way Orion rises in the east. */}
@@ -489,18 +507,6 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                   decoding="async"
                 />
               </picture>
-            </div>
-            <div className="bg raw">
-              <img
-                src="/home/m42-raw-1280.webp"
-                srcSet="/home/m42-raw-1280.webp 1280w, /home/m42-raw-1800.webp 1800w"
-                sizes="100vw"
-                alt="A raw, grainy black-and-white frame of the Orion Nebula"
-                loading="lazy"
-                decoding="async"
-              />
-              <i className="grain" />
-              <span className="illus">Illustration</span>
             </div>
             <div className="bg dev">
               <img
@@ -539,39 +545,30 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
             <div className="steps">
               <div className="ln">
                 <h1 className="xl">
-                  <Mask>Aimed at</Mask>
+                  <Mask>Collect</Mask>
                   <Mask>
-                    <em>Orion.</em>
+                    <em>the cosmos.</em>
                   </Mask>
                 </h1>
-                <p>Collectible cards of real objects in the night sky. Capsules from {fromPrice}.</p>
+                <p>{setSize} numbered cards of real things in the sky and on Earth. Capsules from {fromPrice}.</p>
               </div>
               <div className="ln">
                 <h2 className="xl">
-                  <Mask>Exposed</Mask>
+                  <Mask>Four</Mask>
                   <Mask>
-                    <em>120 seconds.</em>
+                    <em>rarities.</em>
                   </Mask>
                 </h2>
-                <p>Light that left the nebula 1,344 years ago lands on the sensor.</p>
+                <p>Common, Rare, Epic and Legendary. The scarcer the rarity, the fewer editions exist.</p>
               </div>
               <div className="ln">
                 <h2 className="xl">
-                  <Mask>Stacked</Mask>
+                  <Mask>Detonate</Mask>
                   <Mask>
-                    <em>by hand.</em>
+                    <em>a star.</em>
                   </Mask>
                 </h2>
-                <p>Dozens of frames, aligned and cleaned until the colour comes through.</p>
-              </div>
-              <div className="ln">
-                <h2 className="xl">
-                  <Mask>Sealed in</Mask>
-                  <Mask>
-                    <em>a capsule.</em>
-                  </Mask>
-                </h2>
-                <p>One card, numbered and sealed. The odds are published before sale.</p>
+                <p>Each capsule holds one numbered card. The odds are published before sale.</p>
               </div>
               <div className="ln last">
                 <h2 className="xl">
@@ -580,17 +577,60 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                     <em>to keep.</em>
                   </Mask>
                 </h2>
-                <p>{setSize} cards in the Genesis series. Start with one.</p>
-                <div className="cta acts">
-                  <Btn href="/genesis" tone="w">
-                    Open a capsule · from {fromPrice}
-                  </Btn>
-                  <Btn href="/genesis#cards" tone="o">
-                    Buy a card directly
-                  </Btn>
-                </div>
+                <p>Every card stays in your Collection. Some stand for a real object you can hold.</p>
               </div>
             </div>
+            <div className="cta acts">
+              <Btn href="/genesis" tone="w">
+                Launch
+              </Btn>
+              <Btn href="#cards" tone="o" onClick={toHash}>
+                See the cards
+              </Btn>
+            </div>
+          </div>
+        </section>
+
+        {/* ── The rarities ────────────────────────────────── */}
+        <section className="rar" id="rarities" aria-label="The four rarities">
+          <div className="in">
+            <div className="hd">
+              <h2 className="xl2 rise">
+                Four rarities.
+                <br />
+                <em>Fewer at the top.</em>
+              </h2>
+              <p className="rise">
+                Genesis holds {setSize} cards. Odds shown are for the {starterName} capsule, {fromPrice}. Dearer capsules carry better odds.
+              </p>
+            </div>
+            <ol className="ladder">
+              {rarities.map((r) => (
+                <li key={r.rarity} className="rise" data-rarity={r.rarity}>
+                  <span className="k">
+                    <i className="dot" />
+                    {r.name}
+                  </span>
+                  <div className="nums">
+                    <div>
+                      <b>{r.odds}</b>
+                      <span className="lbl">Chance</span>
+                    </div>
+                    <div>
+                      <b>{r.cards}</b>
+                      <span className="lbl">Cards</span>
+                    </div>
+                    {!site.hideEditionTotals && (
+                      <div>
+                        <b>{r.editions.toLocaleString('en-US')}</b>
+                        <span className="lbl">Editions</span>
+                      </div>
+                    )}
+                  </div>
+                  <p>{r.line}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -618,7 +658,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 <div className="mi">
                   <span className="k" data-rarity={c.rarity}>
                     <i className="dot" />
-                    {RARITY[c.rarity]} · No. {c.no} · {c.perk}
+                    {RARITY[c.rarity]} · No. {c.no} · {site.hideEditionTotals ? site.releaseLabel : `${c.editions} editions`}
                   </span>
                   <div className="row">
                     <b>{c.note}</b>
@@ -669,6 +709,67 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
             </Link>
           </div>
         </section>
+
+        {/* ── What ships today ────────────────────────────── */}
+        <section className="ship" id="ships" aria-label="What ships today">
+          <div className="in">
+            <div className="hd">
+              <h2 className="xl2 rise">
+                Things you can hold.
+                <br />
+                <em>Shipping today.</em>
+              </h2>
+              <p className="rise">The objects behind the cards. These are the ones we send out now.</p>
+            </div>
+            <ul className="grid">
+              {ships.map((x) => (
+                <li key={x.designation} className="rise">
+                  <span className="pic">
+                    <img src={art(x.designation, true)} alt="" width={260} height={364} loading="lazy" decoding="async" />
+                  </span>
+                  <b>{x.title}</b>
+                  <p>{x.text}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="acts rise">
+              <Btn href="/genesis" tone="w">
+                Launch
+              </Btn>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Roadmap: the Live Telescope, while it is not yet running ── */}
+        {!telescope && (
+          <section className="road" id="roadmap" aria-label="Roadmap">
+            <div className="lines" aria-hidden="true" />
+            <div className="in">
+              <span className="lbl rise">Roadmap</span>
+              <ol>
+                <li className="rise">
+                  <span className="when">Now</span>
+                  <b>Genesis</b>
+                  <p>{setSize} cards, capsules from {fromPrice}, odds published before sale.</p>
+                </li>
+                <li className="rise">
+                  <span className="when">Now</span>
+                  <b>Real objects, shipped</b>
+                  <p>Meteorites, stones, telescopes, accessories and spaceship models.</p>
+                </li>
+                <li className="rise next">
+                  <span className="when">Next</span>
+                  <b>The Live Telescope</b>
+                  <p>A telescope in Tbilisi run for holders: they vote on the night&rsquo;s target, and every holder of that card gets the picture.</p>
+                  <span className="status glass">
+                    <i />
+                    {telescopeStatus()}
+                  </span>
+                </li>
+              </ol>
+            </div>
+          </section>
+        )}
 
         {telescope && n && (
         <>
@@ -820,7 +921,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
             <span>© {new Date().getFullYear()} Skychaser · Tbilisi</span>
             <span className="credits">
               Orion, head to toe: Rogelio Bernal Andreo, CC BY-SA 3.0, turned and darkened · Night sky: Hipparcos stars and IAU figures via d3-celestial (BSD), positions by astronomy-engine · Orion Nebula,
-              Pillars of Creation: NASA, ESA, Hubble · The Moon: NASA/GSFC/Arizona State University · The raw frame is an illustration.
+              Pillars of Creation: NASA, ESA, Hubble · The Moon: NASA/GSFC/Arizona State University
             </span>
             <Recognition className="recognition" />
             <nav aria-label="Legal">

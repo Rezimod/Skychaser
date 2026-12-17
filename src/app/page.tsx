@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import EditorialHome, { type FeatureCard, type NightStep, type TelescopeScenes } from '@/components/skychaser/home/EditorialHome';
+import EditorialHome, { type FeatureCard, type NightStep, type RarityRow, type ShipItem, type TelescopeScenes } from '@/components/skychaser/home/EditorialHome';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import SkychaserView from '@/components/skychaser/SkychaserView';
 import { getNode } from '@/lib/observatory/nodes';
-import type { Rarity } from '@/lib/rarity';
+import { RARITIES, type Rarity } from '@/lib/rarity';
 import { SET_001_CARDS } from '@/lib/sets/set-001';
 import { cardPriceUsd } from '@/lib/skychaser/economics';
 import { nightSky } from '@/lib/skychaser/night-sky';
@@ -60,6 +60,33 @@ const FEATURE: { d: string; word: string; note: string; rgb: [number, number, nu
   { d: 'BETELGEUSE', word: 'Betelgeuse', note: 'Large enough to reach past the orbit of Mars.', rgb: [150, 40, 28] },
   { d: 'JUPITER', word: 'Jupiter', note: 'A storm wider than Earth, turning for centuries.', rgb: [156, 96, 50] },
   { d: 'CANYON-DIABLO', word: 'Diablo', note: 'Comes with a real piece of the meteorite.', rgb: [88, 84, 80] },
+];
+
+/** Each rarity in Genesis: how many cards, how many editions, and its chance in the Starter capsule. */
+const STARTER = TIERS[0];
+const RARITY_LINE: Record<Rarity, string> = {
+  common: 'Stars, galaxies, moons, eclipses and the first telescopes. Where every collection starts.',
+  rare: 'The Moon, the brightest nebulae, meteor nights, gems and the mounted telescopes.',
+  epic: 'The planets, gold, emerald, diamond and the largest telescope.',
+  legendary: 'Meteorites and moon rock. The card carries a real piece of the stone it shows.',
+};
+const RARITY_ROWS: RarityRow[] = RARITIES.map((rarity) => {
+  const cards = SET_001_CARDS.filter((c) => c.seed.rarity === rarity);
+  return {
+    rarity,
+    name: RARITY_NAME[rarity],
+    cards: cards.length,
+    editions: cards.reduce((n, c) => n + (c.seed.editionSize ?? 0), 0),
+    odds: `${(STARTER.oddsBps[rarity] / 100).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`,
+    line: RARITY_LINE[rarity],
+  };
+});
+
+/** What ships today, each shown by a card from the set that stands for it. */
+const SHIPS: ShipItem[] = [
+  { designation: 'CANYON-DIABLO', title: 'Meteorites and stones', text: 'Pieces of real meteorites, and stones from amethyst to moldavite.' },
+  { designation: 'NEXSTAR-6', title: 'Telescopes and accessories', text: 'From a first travel refractor to a computerised Schmidt-Cassegrain, with eyepieces and other accessories.' },
+  { designation: 'SPUTNIK-1', title: 'Spaceship models', text: 'Models of the craft that went to space.' },
 ];
 
 /**
@@ -127,6 +154,9 @@ export default function HomePage() {
         setSize={SET_001_CARDS.length}
         fromPrice={`$${FROM_USD}`}
         feature={feature}
+        rarities={RARITY_ROWS}
+        starterName={STARTER.name}
+        ships={SHIPS}
         telescope={telescope}
       />
     </SkychaserShell>
