@@ -69,7 +69,7 @@ export const site = {
 
   /** Physical prizes (specimens today; instruments and stones may follow). */
   redemption: {
-    shippingOpens: TODO, // TODO_REZI: when shipping of physical items opens
+    shippingOpens: 'now', // 'now' while items ship today; otherwise a date, or TODO
     regions: TODO, // TODO_REZI: where physical items can be sent
     shippingAndDuties: TODO, // TODO_REZI: who pays shipping and import duties
     timeline: TODO, // TODO_REZI: how long from a redemption request to delivery
@@ -92,7 +92,10 @@ export function supplyLine(remaining: number, editionSize: number): string {
 }
 
 /** The one promise every page makes about a physical item. */
-export const PRIZE_WORDING = `Reserved specimen, shipping opens ${site.redemption.shippingOpens}`;
+export const PRIZE_WORDING =
+  site.redemption.shippingOpens === 'now'
+    ? 'Reserved specimen, ready to ship now'
+    : `Reserved specimen, shipping opens ${site.redemption.shippingOpens}`;
 
 /** A mailto link for an address, or null while it is still TODO. */
 export function mailto(address: string): string | null {
