@@ -323,7 +323,7 @@ export default function SkychaserReveal({
           No. {pad(flown.editionNumber)} / {flown.editionSize}
         </span>
       </a>
-      <span className="sn-tag__perk">{perkLine(rarity, flown.name)}</span>
+      <span className="sn-tag__perk">{perkLine(rarity, flown.name, flown.designation)}</span>
     </p>
   );
 

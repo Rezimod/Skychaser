@@ -1,7 +1,7 @@
 /**
  * First Light.
  *
- * A hundred and twenty-four cards in nine families, numbered outward from Earth: the Solar
+ * A hundred and thirty-seven cards in ten families, numbered outward from Earth: the Solar
  * System (from the observatory's own first frame and two fragments held in
  * the hand, out to a visitor from another star), the Stars, the Deep Sky, the
  * Galaxies and the Extremes are real things, every one of them well known;
@@ -11,7 +11,8 @@
  * family in ./first-light/. Phobos, the special card, came last of all and
  * is numbered after the Almanac (No. 106) so no card that came before moved;
  * the Roadster, the first limited card, follows it (No. 107). The Telescopes
- * and the Treasures, two shelves of their own, came after (Nos. 108–124).
+ * and the Treasures, two shelves of their own, came after (Nos. 108–124), and
+ * the Fleet, Skychaser's die-cast spacecraft, after them (Nos. 125–137).
  *
  * Rarity is a decision made here and stored; it has nothing to do with whether
  * Live Telescope V1 can photograph the object — that is judged from the instrument and
@@ -30,6 +31,7 @@ import { GALAXY_CARDS } from './first-light/galaxies';
 import { NEAR_CARDS } from './first-light/near';
 import { NO_POSITION, OFF_MOON, body, deepSky } from './first-light/shared';
 import { STAR_CARDS } from './first-light/stars';
+import { FLEET_CARDS } from './first-light/fleet';
 import { TELESCOPE_CARDS, TREASURE_CARDS } from './first-light/vault';
 
 export const SET_001 = {
@@ -376,10 +378,13 @@ const ORDER = [
   // The Treasures, Nos. 114–124, bronze to diamond.
   'BRONZE-MIRROR', 'MOUNTAIN-CRYSTAL', 'MOONSTONE', 'SILVER-BAR', 'AMETHYST', 'RUBY', 'SAPPHIRE', 'MOLDAVITE',
   'EMERALD', 'GOLD-NUGGET', 'DIAMOND',
+  // The Fleet, Nos. 125–137, in the order they flew: each card redeemable for its metal model.
+  'FLEET-SPUTNIK', 'FLEET-VOSTOK', 'FLEET-MERCURY', 'FLEET-GEMINI', 'FLEET-SOYUZ', 'FLEET-LUNAR-MODULE', 'FLEET-SHUTTLE',
+  'FLEET-HUBBLE', 'FLEET-SATURN-V', 'FLEET-VOYAGER', 'FLEET-ROVER', 'FLEET-ISS', 'FLEET-WEBB',
 ];
 
 const AUTHORED = new Map(
-  [...FIRST_24, ...NEAR_CARDS, ...STAR_CARDS, ...DEEP_CARDS, ...GALAXY_CARDS, ...EXTREME_CARDS, ...FAMOUS_CARDS, ...SPECIMENS, ...LIMITED, ...TELESCOPE_CARDS, ...TREASURE_CARDS].map((c) => [c.seed.designation, c]),
+  [...FIRST_24, ...NEAR_CARDS, ...STAR_CARDS, ...DEEP_CARDS, ...GALAXY_CARDS, ...EXTREME_CARDS, ...FAMOUS_CARDS, ...SPECIMENS, ...LIMITED, ...TELESCOPE_CARDS, ...TREASURE_CARDS, ...FLEET_CARDS].map((c) => [c.seed.designation, c]),
 );
 if (AUTHORED.size !== ORDER.length || ORDER.some((d) => !AUTHORED.has(d))) {
   throw new Error('First Light: ORDER and the authored cards disagree');
