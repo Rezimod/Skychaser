@@ -13,6 +13,9 @@
  * The Telescopes and the Treasures sit in the tiers by a collector's call, not
  * by the telescope, and are never legendary: they take the tier's perk.
  *
+ * The Fleet (designations FLEET-*) is the exception to all of it: every Fleet
+ * card, whatever its tier, redeems for the die-cast metal model it shows.
+ *
  * Every edition votes; the tiers above common vote with a fixed weight.
  * PROVISIONAL (Gate 4): sessions and visitor seats open with the telescope,
  * which is commissioning.
@@ -52,7 +55,14 @@ export type Perk = {
   soon: boolean;
 };
 
+/** A Fleet card: one of Skychaser's die-cast spacecraft, redeemable for the metal model. */
+export const isFleet = (designation: string) => designation.startsWith('FLEET-');
+
+/** The Fleet's one line: what every Fleet card redeems for. */
+const FLEET_LINE = `Redeems for the die-cast metal model it shows. Reserved model, shipping opens ${site.redemption.shippingOpens}.`;
+
 export function perkFor(designation: string, rarity: Rarity): Perk {
+  if (isFleet(designation)) return { short: 'Metal model', tile: 'Metal model', reason: 'Redeem · Metal model', line: FLEET_LINE, soon: false };
   switch (rarity) {
     case 'legendary':
       return { short: 'Real specimen', tile: 'Real specimen', reason: 'Redeem · Real specimen', line: `Carries a real piece of the meteorite it shows. ${PRIZE_WORDING}.`, soon: false };
@@ -71,7 +81,8 @@ export function perkFor(designation: string, rarity: Rarity): Perk {
  * What a card unlocks, in one line: under the card after the reveal, and on the
  * Genesis tier tiles. The telescope perks always wait for first light.
  */
-export function perkLine(rarity: Rarity, name = 'the stone it shows'): string {
+export function perkLine(rarity: Rarity, name = 'the stone it shows', designation = ''): string {
+  if (isFleet(designation)) return FLEET_LINE;
   switch (rarity) {
     case 'legendary':
       return `A real piece of ${name}. ${PRIZE_WORDING}.`;

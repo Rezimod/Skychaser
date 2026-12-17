@@ -122,5 +122,18 @@
  "MOLDAVITE": "hsl(66 82% 58%)",
  "EMERALD": "hsl(164 82% 58%)",
  "GOLD-NUGGET": "hsl(52 82% 58%)",
- "DIAMOND": "#dfe3ea"
+ "DIAMOND": "#dfe3ea",
+ "FLEET-SPUTNIK": "#dfe3ea",
+ "FLEET-VOSTOK": "hsl(356 82% 58%)",
+ "FLEET-MERCURY": "hsl(357 82% 58%)",
+ "FLEET-GEMINI": "hsl(358 82% 58%)",
+ "FLEET-SOYUZ": "hsl(28 82% 58%)",
+ "FLEET-LUNAR-MODULE": "hsl(52 82% 58%)",
+ "FLEET-SHUTTLE": "#dfe3ea",
+ "FLEET-HUBBLE": "#dfe3ea",
+ "FLEET-SATURN-V": "hsl(4 82% 58%)",
+ "FLEET-VOYAGER": "hsl(49 82% 58%)",
+ "FLEET-ROVER": "hsl(358 82% 58%)",
+ "FLEET-ISS": "hsl(30 82% 58%)",
+ "FLEET-WEBB": "hsl(46 82% 58%)"
 }

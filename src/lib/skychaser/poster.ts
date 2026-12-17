@@ -142,6 +142,20 @@ const ROWS: Record<string, Row> = {
   'CAMPO-DEL-CIELO': ['CAMPO DEL CIELO', 'Field of the sky', 'Thousands of years ago, iron rained on the Chaco.', 'A shower of iron', 'Its largest pieces weigh around thirty tonnes'],
   MUONIONALUSTA: ['MUONIONALUSTA', 'The ancient iron', 'It lay under the ice through several ice ages.', 'Older than the Earth', 'Found in Swedish Lapland in 1906'],
   ALLENDE: ['ALLENDE', 'The oldest grains', 'Its white flecks formed before any planet did.', 'The most studied stone', 'It fell over Mexico in 1969, as labs prepared for Apollo'],
+  // The Fleet: Skychaser's die-cast spacecraft. Each card redeems for the metal model.
+  'FLEET-SPUTNIK': ['SPUTNIK 1', 'Fleet No. 1', 'A polished ball with four whip aerials.', 'The first satellite, 1957', 'Redeems for the metal model'],
+  'FLEET-VOSTOK': ['VOSTOK 1', 'Fleet No. 2', 'The ball that carried the first person to orbit.', 'Gagarin’s flight, 1961', 'Redeems for the metal model'],
+  'FLEET-MERCURY': ['MERCURY', 'Fleet No. 3', 'A capsule barely bigger than its pilot.', 'America’s first crews, 1961', 'Redeems for the metal model'],
+  'FLEET-GEMINI': ['GEMINI', 'Fleet No. 4', 'Two seats, and the first walks outside.', 'The bridge to the Moon, 1965', 'Redeems for the metal model'],
+  'FLEET-SOYUZ': ['SOYUZ', 'Fleet No. 5', 'The rocket that never stopped flying.', 'In service since 1967', 'Redeems for the metal model'],
+  'FLEET-LUNAR-MODULE': ['LUNAR\nMODULE', 'Fleet No. 6', 'Wrapped in gold foil, built only for the Moon.', 'First landing, 1969', 'Redeems for the metal model'],
+  'FLEET-SHUTTLE': ['SPACE\nSHUTTLE', 'Fleet No. 7', 'It flew to orbit and landed on a runway.', 'First flight, 1981', 'Redeems for the metal model'],
+  'FLEET-HUBBLE': ['HUBBLE', 'Fleet No. 8', 'A school-bus-sized eye above the air.', 'Launched in 1990', 'Redeems for the metal model'],
+  'FLEET-SATURN-V': ['SATURN V', 'Fleet No. 9', 'Taller than the Statue of Liberty.', 'It sent crews to the Moon', 'Redeems for the metal model'],
+  'FLEET-VOYAGER': ['VOYAGER', 'Fleet No. 10', 'It carries a golden record into the dark.', 'Launched in 1977', 'Redeems for the metal model'],
+  'FLEET-ROVER': ['MARS\nROVER', 'Fleet No. 11', 'Six wheels on another world.', 'Landed on Mars, 2012', 'Redeems for the metal model'],
+  'FLEET-ISS': ['SPACE\nSTATION', 'Fleet No. 12', 'Wings of gold arrays, crewed every day.', 'Crewed since 2000', 'Redeems for the metal model'],
+  'FLEET-WEBB': ['JAMES WEBB', 'Fleet No. 13', 'A golden mirror on a silver sunshield.', 'Launched in 2021', 'Redeems for the metal model'],
 };
 
 const FIGURES: Record<string, Poster['figures']> = {

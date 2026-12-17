@@ -5,13 +5,14 @@ import { perkFor, votePower } from '@/lib/skychaser/perks';
 import { RARITIES, type Rarity } from '@/lib/rarity';
 
 const VAULT = new Set(['instruments', 'treasures']);
-/** The sky's own cards; the Telescopes and the Treasures take their rarity as a collector's call, not from the telescope. */
-const SKY = SET_001_CARDS.filter((c) => !VAULT.has(c.record.family));
+/** The sky's own cards; the Telescopes, the Treasures and the Fleet take their rarity as a collector's call, not from the telescope. */
+const SKY = SET_001_CARDS.filter((c) => !VAULT.has(c.record.family) && c.record.family !== 'fleet');
+const FLEET = SET_001_CARDS.filter((c) => c.record.family === 'fleet');
 const of = (r: Rarity) => SKY.filter((c) => c.seed.rarity === r).map((c) => c.seed.designation);
 
 describe('the perk tiers', () => {
   it('makes the meteorites and the moon rock, and only they, legendary', () => {
-    expect(of('legendary')).toEqual(SET_001_CARDS.filter((c) => c.record.physical).map((c) => c.seed.designation));
+    expect(of('legendary')).toEqual(SKY.filter((c) => c.record.physical).map((c) => c.seed.designation));
     expect(of('legendary')).toHaveLength(7);
   });
 
@@ -34,6 +35,18 @@ describe('the perk tiers', () => {
     expect(vault).toHaveLength(17);
     for (const c of vault) expect(c.seed.rarity, c.seed.designation).not.toBe('legendary');
     expect(vault.filter((c) => c.seed.rarity === 'epic').map((c) => c.seed.designation)).toEqual(['NEXSTAR-6', 'EMERALD', 'GOLD-NUGGET', 'DIAMOND']);
+  });
+
+  it('makes the Fleet thirteen models, four common, four rare, four epic and one legendary, each redeemable for its metal model', () => {
+    expect(FLEET).toHaveLength(13);
+    const count = (r: Rarity) => FLEET.filter((c) => c.seed.rarity === r).length;
+    expect([count('common'), count('rare'), count('epic'), count('legendary')]).toEqual([4, 4, 4, 1]);
+    expect(FLEET.filter((c) => c.seed.rarity === 'legendary').map((c) => c.seed.designation)).toEqual(['FLEET-WEBB']);
+    for (const c of FLEET) {
+      expect(c.record.physical, c.seed.designation).toBe(true);
+      expect(c.record.directOnly, c.seed.designation).toBe(false);
+      expect(perkFor(c.seed.designation, c.seed.rarity as Rarity).short).toBe('Metal model');
+    }
   });
 
   it('gives every card a perk and every edition a vote', () => {

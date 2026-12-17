@@ -146,7 +146,7 @@ export default async function CardPage({ params }: { params: Promise<{ designati
             {almanac && !sealed && <p className="sd-note">If clouds cover the night, there is no capture; the card still seals when the event ends.</p>}
             {record.physical && (
               <p className="sd-note">
-                {PRIZE_WORDING}. <Link href="/redemption">How redemption works</Link>
+                {record.family === 'fleet' ? `Redeem this card for the metal model. Shipping opens ${site.redemption.shippingOpens}` : PRIZE_WORDING}. <Link href="/redemption">How redemption works</Link>
               </p>
             )}
             {pair && (
