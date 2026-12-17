@@ -59,7 +59,10 @@ export type Perk = {
 export const isFleet = (designation: string) => designation.startsWith('FLEET-');
 
 /** The Fleet's one line: what every Fleet card redeems for. */
-const FLEET_LINE = `Redeems for the die-cast metal model it shows. Reserved model, shipping opens ${site.redemption.shippingOpens}.`;
+const FLEET_LINE =
+  site.redemption.shippingOpens === 'now'
+    ? 'Redeems for the die-cast metal model it shows. Reserved model, ready to ship now.'
+    : `Redeems for the die-cast metal model it shows. Reserved model, shipping opens ${site.redemption.shippingOpens}.`;
 
 export function perkFor(designation: string, rarity: Rarity): Perk {
   if (isFleet(designation)) return { short: 'Metal model', tile: 'Metal model', reason: 'Redeem · Metal model', line: FLEET_LINE, soon: false };
