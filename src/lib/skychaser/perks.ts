@@ -15,7 +15,7 @@
  * the tier's perk.
  *
  * The Fleet (designations FLEET-*) is the exception to all of it: every Fleet
- * card, whatever its tier, redeems for the die-cast metal model it shows.
+ * card, whatever its tier, redeems for the metal model it shows.
  *
  * Every edition votes; the tiers above common vote with a fixed weight.
  * PROVISIONAL (Gate 4): sessions and visitor seats open with the telescope,
@@ -56,14 +56,14 @@ export type Perk = {
   soon: boolean;
 };
 
-/** A Fleet card: one of Skychaser's die-cast spacecraft, redeemable for the metal model. */
+/** A Fleet card: one of Skychaser's metal spacecraft models, redeemable for the metal model. */
 export const isFleet = (designation: string) => designation.startsWith('FLEET-');
 
 /** The Fleet's one line: what every Fleet card redeems for. */
 const FLEET_LINE =
   site.redemption.shippingOpens === 'now'
-    ? 'Redeems for the die-cast metal model it shows. Reserved model, ready to ship now.'
-    : `Redeems for the die-cast metal model it shows. Reserved model, shipping opens ${site.redemption.shippingOpens}.`;
+    ? 'Redeems for the metal model it shows. Reserved model, ready to ship now.'
+    : `Redeems for the metal model it shows. Reserved model, shipping opens ${site.redemption.shippingOpens}.`;
 
 export function perkFor(designation: string, rarity: Rarity): Perk {
   if (isFleet(designation)) return { short: 'Metal model', tile: 'Metal model', reason: 'Redeem · Metal model', line: FLEET_LINE, soon: false };

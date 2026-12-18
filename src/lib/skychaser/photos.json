@@ -1271,5 +1271,135 @@
   "license": "Astroman",
   "url": "https://astroman.ge/celestron-landscout/",
   "focus": "50% 50%"
+ },
+ "FLEET-SATURN-V": {
+  "file": "/cards/photo/FLEET-SATURN-V.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/apollo-saturn-v-with-gantry",
+  "focus": "50% 50%"
+ },
+ "FLEET-APOLLO-CSM": {
+  "file": "/cards/photo/FLEET-APOLLO-CSM.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/apollo-csm-with-lem",
+  "focus": "50% 50%"
+ },
+ "FLEET-LUNAR-MODULE": {
+  "file": "/cards/photo/FLEET-LUNAR-MODULE.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/apollo-lunar-module",
+  "focus": "50% 50%"
+ },
+ "FLEET-LUNAR-ROVER": {
+  "file": "/cards/photo/FLEET-LUNAR-ROVER.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/apollo-lunar-rover",
+  "focus": "50% 50%"
+ },
+ "FLEET-VOYAGER": {
+  "file": "/cards/photo/FLEET-VOYAGER.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/voyager",
+  "focus": "50% 50%"
+ },
+ "FLEET-SHUTTLE": {
+  "file": "/cards/photo/FLEET-SHUTTLE.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/space-shuttle-discovery-color",
+  "focus": "50% 50%"
+ },
+ "FLEET-HUBBLE": {
+  "file": "/cards/photo/FLEET-HUBBLE.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/hubble-telescope",
+  "focus": "50% 50%"
+ },
+ "FLEET-ISS": {
+  "file": "/cards/photo/FLEET-ISS.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/premium/international-space-station",
+  "focus": "50% 50%"
+ },
+ "FLEET-FALCON-9": {
+  "file": "/cards/photo/FLEET-FALCON-9.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/falcon-9",
+  "focus": "50% 50%"
+ },
+ "FLEET-STARLINER": {
+  "file": "/cards/photo/FLEET-STARLINER.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/boeing/boeing-starliner",
+  "focus": "50% 50%"
+ },
+ "FLEET-ROVER": {
+  "file": "/cards/photo/FLEET-ROVER.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/mars-rover-perseverance-ingenuity-helicopter",
+  "focus": "50% 50%"
+ },
+ "FLEET-WEBB": {
+  "file": "/cards/photo/FLEET-WEBB.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/space/james-webb-space-telescope",
+  "focus": "50% 50%"
+ },
+ "FLEET-ARTEMIS": {
+  "file": "/cards/photo/FLEET-ARTEMIS.webp",
+  "kind": "photo",
+  "credit": "Metal Earth",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Metal Earth",
+  "url": "https://www.metalearth.com/premium/artemis-moon-rocket",
+  "focus": "50% 50%"
  }
 }

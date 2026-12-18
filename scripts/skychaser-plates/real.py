@@ -31,22 +31,11 @@ ART = 'public/cards/art'
 PHOTO = 'public/cards/photo'
 MASKS = os.path.join(os.path.dirname(__file__), 'real-masks')
 
-# studio: x centre; top + height (instruments, standing on the floor) or cy + w (objects resting on it)
+# studio: x centre; top + height (standing on the floor) or cy + w (objects resting on it).
+# The Fleet, Telescopes and Binoculars are set in front of the sky by showcase.py instead.
 # globe:  w = object width / card width, cy = its centre; pad = how far the frame runs past the object
 # field:  fx, fy = focus in the photo (0-1), zoom > 1 crops in
-SCOPE = dict(kind='studio', stand=True, top=0.13, height=0.61)
 CARDS = {
-    'FORESEEN-70':      SCOPE,
-    'BRESSER-VENUS':    SCOPE,
-    'NATGEO-90':        SCOPE,
-    'ASTROMASTER-114':  SCOPE,
-    'NEXSTAR-90':       SCOPE,
-    'NEXSTAR-6':        SCOPE,
-    'BINO-8X21':        dict(kind='studio', w=0.66, cy=0.44),
-    'NATGEO-10X25':     dict(kind='studio', w=0.56, cy=0.43),
-    'FORESEEN-10X50':   dict(kind='studio', w=0.72, cy=0.43),
-    'NATGEO-8X42':      dict(kind='studio', w=0.80, cy=0.44),
-    'LANDSCOUT-8X40':   dict(kind='studio', w=0.88, cy=0.44),
     'BRONZE-MIRROR':    dict(kind='studio', w=0.70, cy=0.43),
     'MOUNTAIN-CRYSTAL': dict(kind='studio', w=0.52, cy=0.43),
     'MOONSTONE':        dict(kind='studio', w=0.62, cy=0.44),

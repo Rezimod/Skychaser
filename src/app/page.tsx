@@ -85,7 +85,7 @@ const RARITY_ROWS: RarityRow[] = RARITIES.map((rarity) => {
 
 /** What ships today, each shown by a card from the set that stands for it. */
 const SHIPS: ShipItem[] = [
-  { designation: 'FLEET-SATURN-V', title: 'Spaceship models', text: 'Thirteen die-cast craft, Sputnik to James Webb. Each Fleet card redeems for its metal model.' },
+  { designation: 'FLEET-SATURN-V', title: 'Spaceship models', text: 'Thirteen metal models, Saturn V to James Webb. Each Fleet card redeems for its model.' },
   { designation: 'CANYON-DIABLO', title: 'Meteorites and stones', text: 'Pieces of real meteorites, and stones from amethyst to moldavite.' },
   { designation: 'NEXSTAR-6', title: 'Telescopes', text: 'From a first travel refractor to a computerised Schmidt-Cassegrain.' },
   { designation: 'FORESEEN-10X50', title: 'Binoculars', text: 'From a pocket pair to the classic 10x50 for the night sky.' },

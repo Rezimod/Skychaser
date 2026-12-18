@@ -17,7 +17,7 @@ const byDesignation = (d: string) => SET_001_CARD_BY_DESIGNATION.get(d)!.seed;
 const objects = SET_001_CARDS.filter((c) => c.record.section === 'object');
 const almanac = SET_001_CARDS.filter((c) => c.record.section === 'almanac');
 const pointable = objects.filter((c) => c.seed.targetId !== 'kept' && c.seed.targetId !== 'sight');
-const FLEET = ['FLEET-SPUTNIK', 'FLEET-VOSTOK', 'FLEET-MERCURY', 'FLEET-GEMINI', 'FLEET-SOYUZ', 'FLEET-LUNAR-MODULE', 'FLEET-SHUTTLE', 'FLEET-HUBBLE', 'FLEET-SATURN-V', 'FLEET-VOYAGER', 'FLEET-ROVER', 'FLEET-ISS', 'FLEET-WEBB'];
+const FLEET = ['FLEET-SATURN-V', 'FLEET-APOLLO-CSM', 'FLEET-LUNAR-MODULE', 'FLEET-LUNAR-ROVER', 'FLEET-VOYAGER', 'FLEET-SHUTTLE', 'FLEET-HUBBLE', 'FLEET-ISS', 'FLEET-FALCON-9', 'FLEET-ROVER', 'FLEET-ARTEMIS', 'FLEET-STARLINER', 'FLEET-WEBB'];
 const MOVING = new Set(['moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'halley']);
 
 describe('First Light', () => {
@@ -39,8 +39,8 @@ describe('First Light', () => {
     expect(SET_001_CARDS[123].seed.designation).toBe('DIAMOND');
     expect(plateFor('DIAMOND')!.num).toBe('124');
     // The Fleet came after them, as Nos. 125–137.
-    expect(SET_001_CARDS[124].seed.designation).toBe('FLEET-SPUTNIK');
-    expect(plateFor('FLEET-SPUTNIK')!.num).toBe('125');
+    expect(SET_001_CARDS[124].seed.designation).toBe('FLEET-SATURN-V');
+    expect(plateFor('FLEET-SATURN-V')!.num).toBe('125');
     expect(SET_001_CARDS[136].seed.designation).toBe('FLEET-WEBB');
     expect(plateFor('FLEET-WEBB')!.num).toBe('137');
     // The Binoculars came last, as Nos. 138–142.

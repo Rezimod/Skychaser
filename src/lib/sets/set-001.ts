@@ -12,7 +12,7 @@
  * is numbered after the Almanac (No. 106) so no card that came before moved;
  * the Roadster, the first limited card, follows it (No. 107). The Telescopes
  * and the Treasures, two shelves of their own, came after (Nos. 108–124), and
- * the Fleet, Skychaser's die-cast spacecraft, after them (Nos. 125–137),
+ * the Fleet, Skychaser's metal spacecraft models, after them (Nos. 125–137),
  * then the Binoculars (Nos. 138–142).
  *
  * Rarity is a decision made here and stored; it has nothing to do with whether
@@ -380,8 +380,8 @@ const ORDER = [
   'BRONZE-MIRROR', 'MOUNTAIN-CRYSTAL', 'MOONSTONE', 'SILVER-BAR', 'AMETHYST', 'RUBY', 'SAPPHIRE', 'MOLDAVITE',
   'EMERALD', 'GOLD-NUGGET', 'DIAMOND',
   // The Fleet, Nos. 125–137, in the order they flew: each card redeemable for its metal model.
-  'FLEET-SPUTNIK', 'FLEET-VOSTOK', 'FLEET-MERCURY', 'FLEET-GEMINI', 'FLEET-SOYUZ', 'FLEET-LUNAR-MODULE', 'FLEET-SHUTTLE',
-  'FLEET-HUBBLE', 'FLEET-SATURN-V', 'FLEET-VOYAGER', 'FLEET-ROVER', 'FLEET-ISS', 'FLEET-WEBB',
+  'FLEET-SATURN-V', 'FLEET-APOLLO-CSM', 'FLEET-LUNAR-MODULE', 'FLEET-LUNAR-ROVER', 'FLEET-VOYAGER', 'FLEET-SHUTTLE',
+  'FLEET-HUBBLE', 'FLEET-ISS', 'FLEET-FALCON-9', 'FLEET-ROVER', 'FLEET-ARTEMIS', 'FLEET-STARLINER', 'FLEET-WEBB',
   // The Binoculars, Nos. 138–142, pocket pair to waterproof Porro.
   'BINO-8X21', 'NATGEO-10X25', 'FORESEEN-10X50', 'NATGEO-8X42', 'LANDSCOUT-8X40',
 ];

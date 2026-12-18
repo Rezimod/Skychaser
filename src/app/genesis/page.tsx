@@ -27,7 +27,7 @@ type Shelf = 'fleet' | 'stones' | 'telescopes' | 'binoculars' | 'sky';
 
 /** The shelves, in the order the page shows them: the things you can hold, then the sky. */
 const SHELVES: { key: Shelf; title: string; line: string }[] = [
-  { key: 'fleet', title: 'Spaceship models', line: 'Die-cast spacecraft. Each card redeems for the metal model it shows.' },
+  { key: 'fleet', title: 'Spaceship models', line: 'Metal spacecraft models. Each card redeems for the metal model it shows.' },
   { key: 'stones', title: 'Meteorites and stones', line: 'Real meteorites, moon rock, gems and metals.' },
   { key: 'telescopes', title: 'Telescopes', line: 'Instruments from the Astroman shop, from a first refractor to a GoTo.' },
   { key: 'binoculars', title: 'Binoculars', line: 'From a pocket pair to the classic 10x50 for the night sky.' },
