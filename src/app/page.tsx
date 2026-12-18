@@ -27,7 +27,7 @@ const FROM_USD = Math.min(...TIERS.map((t) => t.priceUsd));
 
 export const metadata: Metadata = {
   title: 'Skychaser — Collect the cosmos',
-  description: `${SET_001_CARDS.length} numbered cards of real objects in the night sky, sealed in capsules from $${FROM_USD}.`,
+  description: `Spaceship models, meteorites, telescopes and binoculars, and the sky they point at: ${SET_001_CARDS.length} numbered cards, sealed in capsules from $${FROM_USD}.`,
   alternates: { canonical: '/' },
 };
 
@@ -52,23 +52,24 @@ function facts(designation: string) {
   };
 }
 
-/** The shelf: six cards across the set, each lit in the colour its art is printed in, with one field note. */
+/** The shelf: the things you can hold first, then one of the sky they point at, each lit in the colour its art is printed in, with one field note. */
 const FEATURE: { d: string; word: string; note: string; rgb: [number, number, number] }[] = [
-  { d: 'SATURN', word: 'Saturn', note: 'Ice as small as sand, as big as houses.', rgb: [150, 108, 52] },
-  { d: 'ORION', word: 'Orion', note: 'Seven bright stars, one hunter, seen from everywhere on Earth.', rgb: [40, 56, 150] },
-  { d: 'M31', word: 'Andromeda', note: 'Its light set out 2.5 million years ago.', rgb: [78, 52, 140] },
-  { d: 'BETELGEUSE', word: 'Betelgeuse', note: 'Large enough to reach past the orbit of Mars.', rgb: [150, 40, 28] },
-  { d: 'JUPITER', word: 'Jupiter', note: 'A storm wider than Earth, turning for centuries.', rgb: [156, 96, 50] },
+  { d: 'FLEET-WEBB', word: 'Webb', note: 'Eighteen gold mirrors. Redeems for the metal model.', rgb: [150, 112, 30] },
+  { d: 'FLEET-SATURN-V', word: 'Saturn V', note: 'The Moon rocket in metal, its stages made to come apart.', rgb: [140, 60, 50] },
   { d: 'CANYON-DIABLO', word: 'Diablo', note: 'Comes with a real piece of the meteorite.', rgb: [88, 84, 80] },
+  { d: 'MOLDAVITE', word: 'Moldavite', note: 'Green glass thrown out by an asteroid strike.', rgb: [44, 110, 52] },
+  { d: 'NEXSTAR-6', word: 'NexStar', note: 'Six inches of aperture that find their own way across the sky.', rgb: [40, 70, 150] },
+  { d: 'FORESEEN-10X50', word: '10x50', note: 'The classic pair for the night sky.', rgb: [40, 100, 70] },
+  { d: 'SATURN', word: 'Saturn', note: 'What the telescope sees: ice as small as sand, as big as houses.', rgb: [150, 108, 52] },
 ];
 
 /** Each rarity in Genesis: how many cards, how many editions, and its chance in the Starter capsule. */
 const STARTER = TIERS[0];
 const RARITY_LINE: Record<Rarity, string> = {
-  common: 'Stars, galaxies, moons, eclipses and the first telescopes. Where every collection starts.',
-  rare: 'The Moon, the brightest nebulae, meteor nights, gems and the mounted telescopes.',
-  epic: 'The planets, gold, emerald, diamond and the largest telescope.',
-  legendary: 'Meteorites and moon rock. The card carries a real piece of the stone it shows.',
+  common: 'The first spacecraft models, pocket binoculars, a first telescope, crystal, then stars and galaxies.',
+  rare: 'Rocket, lander and shuttle models, the 10x50s, mounted telescopes, gems, the Moon and the brightest nebulae.',
+  epic: 'Saturn V, Voyager, the rover and the station, the largest telescope, gold, diamond and the planets.',
+  legendary: 'Meteorites, moon rock and the James Webb model. Each redeems for the real piece or model it shows.',
 };
 const RARITY_ROWS: RarityRow[] = RARITIES.map((rarity) => {
   const cards = SET_001_CARDS.filter((c) => c.seed.rarity === rarity);
@@ -84,9 +85,10 @@ const RARITY_ROWS: RarityRow[] = RARITIES.map((rarity) => {
 
 /** What ships today, each shown by a card from the set that stands for it. */
 const SHIPS: ShipItem[] = [
+  { designation: 'FLEET-SATURN-V', title: 'Spaceship models', text: 'Thirteen die-cast craft, Sputnik to James Webb. Each Fleet card redeems for its metal model.' },
   { designation: 'CANYON-DIABLO', title: 'Meteorites and stones', text: 'Pieces of real meteorites, and stones from amethyst to moldavite.' },
-  { designation: 'NEXSTAR-6', title: 'Telescopes and accessories', text: 'From a first travel refractor to a computerised Schmidt-Cassegrain, with eyepieces and other accessories.' },
-  { designation: 'SPUTNIK-1', title: 'Spaceship models', text: 'Models of the craft that went to space.' },
+  { designation: 'NEXSTAR-6', title: 'Telescopes', text: 'From a first travel refractor to a computerised Schmidt-Cassegrain.' },
+  { designation: 'FORESEEN-10X50', title: 'Binoculars', text: 'From a pocket pair to the classic 10x50 for the night sky.' },
 ];
 
 /**

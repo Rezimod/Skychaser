@@ -225,6 +225,15 @@
 .sd-fl__set { min-width: 0; container-type: inline-size; }
 .skychaser .sd-fl__title { margin: 0; font: 400 34px/1.05 var(--sd-display); letter-spacing: 0; text-transform: uppercase; }
 .sd-fl__meta { margin: 7px 0 0; font: 400 11px/1.5 var(--sd-sans); letter-spacing: 0; color: var(--sd-ink-3); }
+/* Genesis's shelves: a heading over each, hidden while a filter leaves it empty. */
+.sd-fl__group { scroll-margin-top: calc(var(--sd-bar-h, 64px) + 16px); }
+.sd-fl__group + .sd-fl__group { margin-top: 56px; }
+.sd-fl__group:not(:has(.sd-fl__grid > li:not([hidden]))) { display: none; }
+.sd-fl__ghead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 16px; margin: 0 0 22px; padding-bottom: 14px; border-bottom: 1px solid var(--sd-line); }
+.skychaser .sd-fl__ghead h2 { margin: 0; font: 400 24px/1.1 var(--sd-display); letter-spacing: 0; text-transform: uppercase; color: var(--sd-ink); }
+.sd-fl__ghead p { grid-column: 1; margin: 0; font-size: 14px; line-height: 1.5; color: var(--sd-ink-3); }
+.sd-fl__ghead span { grid-column: 2; grid-row: 1; font: 600 10.5px/1.5 var(--sd-spaced); letter-spacing: 0.2em; text-transform: uppercase; color: var(--sd-ink-small); white-space: nowrap; }
+.sd-fl__group[data-shelf='sky'] { padding-top: 8px; }
 .sd-fl__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 14px; }
 @container (min-width: 560px) { .sd-fl__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; } }
 @container (min-width: 860px) { .sd-fl__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 24px; } }

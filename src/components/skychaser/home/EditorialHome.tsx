@@ -523,7 +523,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 <div className="sealcase">
                   <div className="well">
                     <div className="slot">
-                      <img src={art('M42')} alt="The Orion Nebula card going into its black capsule case" width={520} height={727} loading="lazy" decoding="async" />
+                      <img src={art('FLEET-WEBB')} alt="The James Webb Model card going into its black capsule case" width={520} height={727} loading="lazy" decoding="async" />
                     </div>
                   </div>
                 </div>
@@ -534,7 +534,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
               <div className="pos">
                 <div className="kc">
                   <div className="tilt">
-                    <Card designation="M42" alt="The Orion Nebula card" />
+                    <Card designation="FLEET-WEBB" alt="The James Webb Model card" />
                   </div>
                 </div>
               </div>
@@ -550,7 +550,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                     <em>the cosmos.</em>
                   </Mask>
                 </h1>
-                <p>{setSize} numbered cards of real things in the sky and on Earth. Capsules from {fromPrice}.</p>
+                <p>Spaceship models, meteorites, telescopes and binoculars, and the sky they point at: {setSize} numbered cards. Capsules from {fromPrice}.</p>
               </div>
               <div className="ln">
                 <h2 className="xl">
@@ -577,7 +577,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                     <em>to keep.</em>
                   </Mask>
                 </h2>
-                <p>Every card stays in your Collection. Some stand for a real object you can hold.</p>
+                <p>Every card stays in your Collection. Many stand for a real object you can hold.</p>
               </div>
             </div>
             <div className="cta acts">
@@ -755,7 +755,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 <li className="rise">
                   <span className="when">Now</span>
                   <b>Real objects, shipped</b>
-                  <p>Meteorites, stones, telescopes, accessories and spaceship models.</p>
+                  <p>Spaceship models, meteorites, stones, telescopes and binoculars.</p>
                 </li>
                 <li className="rise next">
                   <span className="when">Next</span>
