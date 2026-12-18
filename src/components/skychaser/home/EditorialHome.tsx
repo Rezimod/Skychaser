@@ -550,7 +550,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                     <em>the cosmos.</em>
                   </Mask>
                 </h1>
-                <p>Spaceship models, meteorites, telescopes and binoculars, and the sky they point at: {setSize} numbered cards. Capsules from {fromPrice}.</p>
+                <p>Metal spacecraft and planet models, meteorites, gems, space vintage and telescope hunts: {setSize} numbered cards. Capsules from {fromPrice}.</p>
               </div>
               <div className="ln">
                 <h2 className="xl">
@@ -755,7 +755,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 <li className="rise">
                   <span className="when">Now</span>
                   <b>Real objects, shipped</b>
-                  <p>Spaceship models, meteorites, stones, telescopes and binoculars.</p>
+                  <p>Spaceship and planet models, meteorites, gems and space vintage.</p>
                 </li>
                 <li className="rise next">
                   <span className="when">Next</span>

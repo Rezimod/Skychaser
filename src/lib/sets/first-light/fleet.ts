@@ -3,7 +3,9 @@
  * Treasures (Nos. 125–137) so every card before them keeps its number.
  *
  * Thirteen models, in the order they first flew, ending on the golden
- * telescope: four common, four rare, four epic and one legendary. Every Fleet
+ * telescope: eight rare, four epic and one legendary (the four commons moved
+ * up to rare on 2026-12-19: a model worth about $24 can't sit in a Starter's
+ * base odds). Every Fleet
  * card is a card first and a model second: whoever holds an edition can
  * redeem it for the metal model it shows. Each card's art is the maker's own
  * product photograph of that model (Metal Earth, credited in photos.json),
@@ -57,7 +59,7 @@ export const FLEET_CARDS: AuthoredCard[] = [
     glow: '#e9eef6',
   }),
   fleet({
-    designation: 'FLEET-APOLLO-CSM', name: 'Apollo Spacecraft Model', objectType: 'metal model spacecraft', rarity: 'common', no: 2,
+    designation: 'FLEET-APOLLO-CSM', name: 'Apollo Spacecraft Model', objectType: 'metal model spacecraft', rarity: 'rare', no: 2,
     year: '1968', finish: 'Steel, gold',
     line: 'The command ship and the lander, docked nose to nose.',
     story: ['Three astronauts rode in the cone-shaped command module.', 'Only the command module came home; the rest was left in space.'],
@@ -71,7 +73,7 @@ export const FLEET_CARDS: AuthoredCard[] = [
     glow: '#e9eef6',
   }),
   fleet({
-    designation: 'FLEET-LUNAR-ROVER', name: 'Lunar Rover Model', objectType: 'metal model rover', rarity: 'common', no: 4,
+    designation: 'FLEET-LUNAR-ROVER', name: 'Lunar Rover Model', objectType: 'metal model rover', rarity: 'rare', no: 4,
     year: '1971', finish: 'Steel',
     line: 'The electric car driven on the Moon, dish raised.',
     story: ['Apollo 15, 16 and 17 each took one, folded up on the lander.', 'All three are still parked where the crews left them.'],
@@ -106,7 +108,7 @@ export const FLEET_CARDS: AuthoredCard[] = [
     glow: '#c8b8ff',
   }),
   fleet({
-    designation: 'FLEET-FALCON-9', name: 'Falcon 9 Model', objectType: 'metal model rocket', rarity: 'common', no: 9,
+    designation: 'FLEET-FALCON-9', name: 'Falcon 9 Model', objectType: 'metal model rocket', rarity: 'rare', no: 9,
     year: '2010', finish: 'Printed steel',
     line: 'The rocket that lands its own first stage and flies again.',
     story: ['Its first stage came back to land upright in December 2015.', 'Some boosters have now flown more than twenty times.'],
@@ -127,7 +129,7 @@ export const FLEET_CARDS: AuthoredCard[] = [
     glow: '#ffb070',
   }),
   fleet({
-    designation: 'FLEET-STARLINER', name: 'Starliner Model', objectType: 'metal model capsule', rarity: 'common', no: 12,
+    designation: 'FLEET-STARLINER', name: 'Starliner Model', objectType: 'metal model capsule', rarity: 'rare', no: 12,
     year: '2024', finish: 'Printed steel',
     line: 'A crew capsule built to ferry astronauts to the station.',
     story: ['It carried its first crew to the station in June 2024.', 'Its capsule lands under parachutes and airbags, on the ground.'],

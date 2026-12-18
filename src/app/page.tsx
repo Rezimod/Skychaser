@@ -24,10 +24,12 @@ const archivo = localFont({
 });
 
 const FROM_USD = Math.min(...TIERS.map((t) => t.priceUsd));
+/** Cards on the shelf: the set less the ones retired on 2026-12-19. */
+const SHOWN = SET_001_CARDS.filter((c) => c.record.pool !== 'retired').length;
 
 export const metadata: Metadata = {
   title: 'Skychaser — Collect the cosmos',
-  description: `Spaceship models, meteorites, telescopes and binoculars, and the sky they point at: ${SET_001_CARDS.length} numbered cards, sealed in capsules from $${FROM_USD}.`,
+  description: `Metal spacecraft and planet models, meteorites, gems and space vintage, and telescope hunts: ${SHOWN} numbered cards, sealed in capsules from $${FROM_USD}.`,
   alternates: { canonical: '/' },
 };
 
@@ -58,21 +60,21 @@ const FEATURE: { d: string; word: string; note: string; rgb: [number, number, nu
   { d: 'FLEET-SATURN-V', word: 'Saturn V', note: 'The Moon rocket in metal, its stages made to come apart.', rgb: [140, 60, 50] },
   { d: 'CANYON-DIABLO', word: 'Diablo', note: 'Comes with a real piece of the meteorite.', rgb: [88, 84, 80] },
   { d: 'MOLDAVITE', word: 'Moldavite', note: 'Green glass thrown out by an asteroid strike.', rgb: [44, 110, 52] },
-  { d: 'NEXSTAR-6', word: 'NexStar', note: 'Six inches of aperture that find their own way across the sky.', rgb: [40, 70, 150] },
-  { d: 'FORESEEN-10X50', word: '10x50', note: 'The classic pair for the night sky.', rgb: [40, 100, 70] },
-  { d: 'SATURN', word: 'Saturn', note: 'What the telescope sees: ice as small as sand, as big as houses.', rgb: [150, 108, 52] },
+  { d: 'LUNAR-FRAGMENT', word: 'Moon', note: 'A real piece of the Moon, fallen to Earth as a meteorite.', rgb: [110, 108, 104] },
+  { d: 'GOLD-NUGGET', word: 'Gold', note: 'Native gold, every atom of it made in a collision of stars.', rgb: [150, 112, 30] },
+  { d: 'SATURN', word: 'Saturn', note: 'Pull it, then hunt it on the Live Telescope: ice as small as sand, as big as houses.', rgb: [150, 108, 52] },
 ];
 
 /** Each rarity in Genesis: how many cards, how many editions, and its chance in the Starter capsule. */
 const STARTER = TIERS[0];
 const RARITY_LINE: Record<Rarity, string> = {
-  common: 'The first spacecraft models, pocket binoculars, a first telescope, crystal, then stars and galaxies.',
-  rare: 'Rocket, lander and shuttle models, the 10x50s, mounted telescopes, gems, the Moon and the brightest nebulae.',
-  epic: 'Saturn V, Voyager, the rover and the station, the largest telescope, gold, diamond and the planets.',
-  legendary: 'Meteorites, moon rock and the James Webb model. Each redeems for the real piece or model it shows.',
+  common: 'Polished stones and crystals, meteorite shards, a wrist compass and a Gagarin pin. In capsules, every common is a real item.',
+  rare: 'Every Fleet model, the planet models, gems, iron meteorites, impact glass, brass optics and the telescope hunts for the Moon and the brightest nebulae.',
+  epic: 'Saturn V, Voyager, the rover and the station, Jupiter and Saturn in metal, pallasites, Vesta, gold, diamond and the planet hunts.',
+  legendary: 'Moon rock, Mars rock, a Brenham pallasite slice, a whole Sikhote-Alin iron, the gold Webb, the orrery and a cockpit compass.',
 };
 const RARITY_ROWS: RarityRow[] = RARITIES.map((rarity) => {
-  const cards = SET_001_CARDS.filter((c) => c.seed.rarity === rarity);
+  const cards = SET_001_CARDS.filter((c) => c.seed.rarity === rarity && c.record.pool !== 'retired');
   return {
     rarity,
     name: RARITY_NAME[rarity],
@@ -86,9 +88,9 @@ const RARITY_ROWS: RarityRow[] = RARITIES.map((rarity) => {
 /** What ships today, each shown by a card from the set that stands for it. */
 const SHIPS: ShipItem[] = [
   { designation: 'FLEET-SATURN-V', title: 'Spaceship models', text: 'Thirteen metal models, Saturn V to James Webb. Each Fleet card redeems for its model.' },
-  { designation: 'CANYON-DIABLO', title: 'Meteorites and stones', text: 'Pieces of real meteorites, and stones from amethyst to moldavite.' },
-  { designation: 'NEXSTAR-6', title: 'Telescopes', text: 'From a first travel refractor to a computerised Schmidt-Cassegrain.' },
-  { designation: 'FORESEEN-10X50', title: 'Binoculars', text: 'From a pocket pair to the classic 10x50 for the night sky.' },
+  { designation: 'CANYON-DIABLO', title: 'Meteorites and stones', text: 'Pieces of real meteorites, moon and Mars rock, and stones from obsidian to diamond.' },
+  { designation: 'GOLD-NUGGET', title: 'Gems and metals', text: 'Native gold, silver, emerald, aquamarine and tanzanite, each the real piece.' },
+  { designation: 'SATURN', title: 'Telescope hunts', text: 'Fifteen cards to hunt on the Live Telescope. Find the object and the frame is yours.' },
 ];
 
 /**
@@ -153,7 +155,7 @@ export default function HomePage() {
       <SkychaserView step="landing" />
       <EditorialHome
         fontClass={archivo.variable}
-        setSize={SET_001_CARDS.length}
+        setSize={SHOWN}
         fromPrice={`$${FROM_USD}`}
         feature={feature}
         rarities={RARITY_ROWS}

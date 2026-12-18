@@ -1,7 +1,7 @@
 /**
  * First Light.
  *
- * A hundred and forty-two cards in eleven families, numbered outward from Earth: the Solar
+ * A hundred and ninety-seven cards in thirteen families, numbered outward from Earth: the Solar
  * System (from the observatory's own first frame and two fragments held in
  * the hand, out to a visitor from another star), the Stars, the Deep Sky, the
  * Galaxies and the Extremes are real things, every one of them well known;
@@ -13,7 +13,9 @@
  * the Roadster, the first limited card, follows it (No. 107). The Telescopes
  * and the Treasures, two shelves of their own, came after (Nos. 108–124), and
  * the Fleet, Skychaser's metal spacecraft models, after them (Nos. 125–137),
- * then the Binoculars (Nos. 138–142).
+ * then the Binoculars (Nos. 138–142), then on 2026-12-19 the Genesis items: more stones and
+ * meteorites, die-cast planet models and space vintage (Nos. 143–197). On the same day the paid
+ * capsules were narrowed to real items and the telescope-chase cards (see shelve(), below).
  *
  * Rarity is a decision made here and stored; it has nothing to do with whether
  * Live Telescope V1 can photograph the object — that is judged from the instrument and
@@ -34,6 +36,8 @@ import { NO_POSITION, OFF_MOON, body, deepSky } from './first-light/shared';
 import { STAR_CARDS } from './first-light/stars';
 import { FLEET_CARDS } from './first-light/fleet';
 import { BINOCULAR_CARDS, TELESCOPE_CARDS, TREASURE_CARDS } from './first-light/vault';
+import { MODEL_CARDS, NEW_STONE_CARDS, VINTAGE_CARDS } from './first-light/genesis-items';
+import { PHYSICAL_EDITION_SIZE } from '@/lib/skychaser/economics';
 
 export const SET_001 = {
   code: 'SET001',
@@ -62,7 +66,7 @@ const FIRST_24: AuthoredCard[] = [
   ),
   authorKept(
     {
-      designation: 'IMILAC', name: 'Imilac', objectType: 'pallasite meteorite', rarity: 'legendary',
+      designation: 'IMILAC', name: 'Imilac', objectType: 'pallasite meteorite', rarity: 'epic',
       catalogRef: 'Atacama, 1822',
       blurb: 'A pallasite: metal and crystal from deep inside an asteroid.',
     },
@@ -275,7 +279,7 @@ const FIRST_24: AuthoredCard[] = [
 const SPECIMENS: AuthoredCard[] = [
   authorKept(
     {
-      designation: 'CANYON-DIABLO', name: 'Canyon Diablo', objectType: 'iron meteorite', rarity: 'legendary',
+      designation: 'CANYON-DIABLO', name: 'Canyon Diablo', objectType: 'iron meteorite', rarity: 'epic',
       catalogRef: 'Meteor Crater, Arizona',
       blurb: 'The iron that dug Meteor Crater, 1.2 km across.',
     },
@@ -284,7 +288,7 @@ const SPECIMENS: AuthoredCard[] = [
   ),
   authorKept(
     {
-      designation: 'GIBEON', name: 'Gibeon', objectType: 'iron meteorite', rarity: 'legendary',
+      designation: 'GIBEON', name: 'Gibeon', objectType: 'iron meteorite', rarity: 'rare',
       catalogRef: 'Namibia',
       blurb: 'Etched with acid, its metal shows crystals grown over millions of years.',
     },
@@ -293,7 +297,7 @@ const SPECIMENS: AuthoredCard[] = [
   ),
   authorKept(
     {
-      designation: 'CAMPO-DEL-CIELO', name: 'Campo del Cielo', objectType: 'iron meteorite', rarity: 'legendary',
+      designation: 'CAMPO-DEL-CIELO', name: 'Campo del Cielo', objectType: 'iron meteorite', rarity: 'rare',
       catalogRef: 'Chaco, Argentina',
       blurb: 'A shower of iron that left a field of craters in Argentina.',
     },
@@ -302,7 +306,7 @@ const SPECIMENS: AuthoredCard[] = [
   ),
   authorKept(
     {
-      designation: 'MUONIONALUSTA', name: 'Muonionalusta', objectType: 'iron meteorite', rarity: 'legendary',
+      designation: 'MUONIONALUSTA', name: 'Muonionalusta', objectType: 'iron meteorite', rarity: 'epic',
       catalogRef: 'Norrbotten, Sweden, 1906',
       blurb: 'Among the oldest iron ever found, 4.565 billion years old.',
     },
@@ -311,7 +315,7 @@ const SPECIMENS: AuthoredCard[] = [
   ),
   authorKept(
     {
-      designation: 'ALLENDE', name: 'Allende', objectType: 'carbonaceous chondrite', rarity: 'legendary',
+      designation: 'ALLENDE', name: 'Allende', objectType: 'carbonaceous chondrite', rarity: 'epic',
       catalogRef: 'Chihuahua, Mexico, 1969',
       blurb: 'Its white flecks are the oldest solids in the Solar System.',
     },
@@ -384,15 +388,57 @@ const ORDER = [
   'FLEET-HUBBLE', 'FLEET-ISS', 'FLEET-FALCON-9', 'FLEET-ROVER', 'FLEET-ARTEMIS', 'FLEET-STARLINER', 'FLEET-WEBB',
   // The Binoculars, Nos. 138–142, pocket pair to waterproof Porro.
   'BINO-8X21', 'NATGEO-10X25', 'FORESEEN-10X50', 'NATGEO-8X42', 'LANDSCOUT-8X40',
+  // Genesis items (2026-12-19), Nos. 143–197: more stones and meteorites, cheapest first,
+  'CAUCASUS-OBSIDIAN', 'HEMATITE', 'BLACK-TOURMALINE', 'CARNELIAN', 'LAPIS-NIGHT-SKY', 'PYRITE-CUBE', 'RHODONITE',
+  'ROSE-QUARTZ', 'STARDUST-VIAL', 'TIGERS-EYE', 'FLUORITE', 'GARNET', 'LABRADORITE', 'MALACHITE', 'TEKTITE',
+  'CAMPO-SHARD', 'SAHARA-CHONDRITE', 'BLUE-TOPAZ', 'ALETAI', 'BLACK-STAR-DIOPSIDE', 'CHELYABINSK', 'ETHIOPIAN-OPAL',
+  'PERIDOT', 'AGOUDAL', 'LIBYAN-GLASS', 'TANZANITE', 'DARWIN-GLASS', 'SIKHOTE-SHRAPNEL', 'CHONDRITE-SLICE',
+  'AQUAMARINE', 'NWA-EUCRITE', 'SEYMCHAN', 'SIKHOTE-INDIVIDUAL', 'MARTIAN-METEORITE', 'BRENHAM',
+  // the die-cast planet line, Sun outward,
+  'MODEL-MERCURY', 'MODEL-VENUS', 'MODEL-EARTH', 'MODEL-MOON', 'MODEL-MARS', 'MODEL-JUPITER', 'MODEL-SATURN',
+  'MODEL-URANUS', 'MODEL-NEPTUNE', 'MODEL-PLUTO', 'MODEL-MOON-BASE', 'MODEL-ORRERY',
+  // and small space vintage.
+  'VINTAGE-GAGARIN-BADGE', 'VINTAGE-TOURIST-COMPASS', 'VINTAGE-TOURIST-2', 'VINTAGE-BRASS-MONOCULAR',
+  'VINTAGE-ADRIANOV', 'VINTAGE-SOKOL', 'VINTAGE-KOMZ-MONOCULAR', 'VINTAGE-KI-13',
 ];
 
 const AUTHORED = new Map(
-  [...FIRST_24, ...NEAR_CARDS, ...STAR_CARDS, ...DEEP_CARDS, ...GALAXY_CARDS, ...EXTREME_CARDS, ...FAMOUS_CARDS, ...SPECIMENS, ...LIMITED, ...TELESCOPE_CARDS, ...TREASURE_CARDS, ...FLEET_CARDS, ...BINOCULAR_CARDS].map((c) => [c.seed.designation, c]),
+  [...FIRST_24, ...NEAR_CARDS, ...STAR_CARDS, ...DEEP_CARDS, ...GALAXY_CARDS, ...EXTREME_CARDS, ...FAMOUS_CARDS, ...SPECIMENS, ...LIMITED, ...TELESCOPE_CARDS, ...TREASURE_CARDS, ...FLEET_CARDS, ...BINOCULAR_CARDS, ...NEW_STONE_CARDS, ...MODEL_CARDS, ...VINTAGE_CARDS].map((c) => [c.seed.designation, c]),
 );
 if (AUTHORED.size !== ORDER.length || ORDER.some((d) => !AUTHORED.has(d))) {
   throw new Error('First Light: ORDER and the authored cards disagree');
 }
 
-export const SET_001_CARDS: AuthoredCard[] = ORDER.map((d) => AUTHORED.get(d)!);
+/**
+ * Taken off the shelf on 2026-12-19: physical telescopes and binoculars are bulky, cost a lot to ship
+ * and eat a capsule's margin, and the bronze mirror is a museum piece we can't source. Sealed from
+ * this moment: not drawn, not sold, not shown on the set page. No edition of any was sold.
+ */
+export const RETIRED = new Set([
+  'FORESEEN-70', 'BRESSER-VENUS', 'NATGEO-90', 'ASTROMASTER-114', 'NEXSTAR-90', 'NEXSTAR-6',
+  'BINO-8X21', 'NATGEO-10X25', 'FORESEEN-10X50', 'NATGEO-8X42', 'LANDSCOUT-8X40',
+  'BRONZE-MIRROR',
+]);
+export const RETIRED_AT_UTC = '2026-12-19T00:00:00Z';
+
+/**
+ * Where each card is sold. Paid capsules hold only what you can hold, plus the telescope-chase
+ * cards: the fifteen the Live Telescope can photograph from Tbilisi (observation status
+ * 'eligible'), each a ticket to hunt its object. Every other sky card is the Sky Atlas, sold on its
+ * own and never drawn, so a capsule always gives a real item or a hunt.
+ */
+function shelve(c: AuthoredCard): AuthoredCard {
+  if (RETIRED.has(c.seed.designation)) {
+    return { ...c, record: { ...c.record, pool: 'retired', directOnly: true, eventEndUtc: RETIRED_AT_UTC } };
+  }
+  if (c.record.physical) {
+    const rarity = c.seed.rarity as keyof typeof PHYSICAL_EDITION_SIZE;
+    return { ...c, seed: { ...c.seed, editionSize: PHYSICAL_EDITION_SIZE[rarity] }, record: { ...c.record, pool: 'capsule' } };
+  }
+  if (c.seed.observationStatus === 'eligible' && !c.record.directOnly) return { ...c, record: { ...c.record, pool: 'capsule' } };
+  return { ...c, record: { ...c.record, pool: 'atlas', directOnly: true } };
+}
+
+export const SET_001_CARDS: AuthoredCard[] = ORDER.map((d) => shelve(AUTHORED.get(d)!));
 
 export const SET_001_CARD_BY_DESIGNATION = new Map(SET_001_CARDS.map((c) => [c.seed.designation, c]));

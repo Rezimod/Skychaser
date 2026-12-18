@@ -8,11 +8,16 @@
  * row here changes only capsules listed after. Odds are parts per ten
  * thousand and each row sums to exactly 10,000.
  *
- * Genesis holds 24,600 common / 3,300 rare / 540 epic / 40 legendary editions
- * (checked 2026-12-18, after the Binoculars joined). The Legend capsule's 7% legendary alone would use the
- * 40 legendaries up in about 570 capsules at one card each. A capsule is not
- * sold once a rarity its odds promise has no edition left (goneRarities in
- * capsule.ts), so the published odds are never quietly redistributed at sale.
+ * 2026-12-19: paid capsules hold only real items and the telescope-chase cards
+ * (pool 'capsule' in set-001.ts): 21 common / 49 rare / 23 epic / 7 legendary
+ * cards. Each tier's odds are set so a capsule returns about 95% of its price in
+ * the market value of what it draws (economics.ts, MARKET_VALUE_USD), with the
+ * chase cards counted at their direct price. Starter moved from $5 to $8: the
+ * cheapest real items are worth $3 to $8, so at $5 a capsule lost money. Voyager
+ * and Legend hold no commons. At 25 editions each, the 175 legendary editions
+ * last about 850 Legend capsules at 20.7%. A capsule is not sold once a rarity
+ * its odds promise has no edition left (goneRarities in capsule.ts), so the
+ * published odds are never quietly redistributed at sale.
  */
 
 import type { Rarity } from '@/lib/rarity';
@@ -32,10 +37,10 @@ export const TIERS: readonly Tier[] = [
   {
     key: 'chondrite',
     name: 'Starter',
-    priceUsd: 5,
+    priceUsd: 8,
     line: 'Where every collection begins',
     lit: 'common',
-    oddsBps: { common: 8600, rare: 1250, epic: 140, legendary: 10 },
+    oddsBps: { common: 8468, rare: 1482, epic: 40, legendary: 10 },
   },
   {
     key: 'iron',
@@ -43,7 +48,7 @@ export const TIERS: readonly Tier[] = [
     priceUsd: 20,
     line: 'Further out, better odds',
     lit: 'rare',
-    oddsBps: { common: 6000, rare: 3200, epic: 700, legendary: 100 },
+    oddsBps: { common: 3788, rare: 5512, epic: 600, legendary: 100 },
   },
   {
     key: 'pallasite',
@@ -51,7 +56,7 @@ export const TIERS: readonly Tier[] = [
     priceUsd: 50,
     line: 'Deep space, rarer finds',
     lit: 'epic',
-    oddsBps: { common: 2500, rare: 5200, epic: 2000, legendary: 300 },
+    oddsBps: { common: 0, rare: 4191, epic: 5509, legendary: 300 },
   },
   {
     key: 'lunar',
@@ -59,7 +64,7 @@ export const TIERS: readonly Tier[] = [
     priceUsd: 100,
     line: 'The best odds a star can give',
     lit: 'legendary',
-    oddsBps: { common: 0, rare: 5300, epic: 4000, legendary: 700 },
+    oddsBps: { common: 0, rare: 1000, epic: 6929, legendary: 2071 },
   },
 ];
 

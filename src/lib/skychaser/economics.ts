@@ -21,6 +21,18 @@ export const EDITION_SIZE: Record<Rarity, number> = {
   legendary: 5,
 };
 
+/**
+ * Editions of a card that carries a real item (record.physical), by rarity (2026-12-19). Items can be
+ * bought again, so they run longer than a sky card: at the sizes above, five Legendaries a card would
+ * be gone after about 3,000 pulls and the Voyager and Legend capsules would stop selling.
+ */
+export const PHYSICAL_EDITION_SIZE: Record<Rarity, number> = {
+  common: 500,
+  rare: 100,
+  epic: 80,
+  legendary: 25,
+};
+
 /** PROVISIONAL (Gate 2). Cards drawn when one capsule is opened. One since 2026-10-01; was two. */
 export const CARDS_PER_CAPSULE = 1;
 
@@ -67,28 +79,60 @@ export const DIRECT_CARD_PRICE_USD: Record<Rarity, number> = {
 };
 
 /**
- * Cards that carry a real meteorite cost what that piece sells for. Each is
- * the retail price of a dealer listing for a comparable specimen (October
- * 2026), at the weight printed on the card.
+ * What the real item behind a card sells for, in US dollars: its market value, and its price bought
+ * on its own. Rounded from public listings and dealer prices (meteorites October 2026, the rest
+ * December 2026), at the size printed on the card; Fleet and planet models at Skychaser's own store
+ * price. PROVISIONAL: check against sold listings before launch, and tie the metals to the day's spot.
  */
-export const SPECIMEN_PRICE_USD: Record<string, number> = {
-  IMILAC: 125, // 4.6 g pallasite (FossilEra, 4.55 g)
+export const MARKET_VALUE_USD: Record<string, number> = {
+  // Meteorites
   'LUNAR-FRAGMENT': 575, // 8.5 g lunar slice (FossilEra, Oued el Hamim 001, 8.47 g)
-  'CANYON-DIABLO': 57, // 81 g individual (Meteorite Market, CD80-6, 80.6 g)
-  GIBEON: 42, // 7.7 g piece (FossilEra, 7.69 g)
-  'CAMPO-DEL-CIELO': 43, // 15 g specimen with certificate
+  IMILAC: 125, // 4.6 g pallasite (FossilEra, 4.55 g)
   MUONIONALUSTA: 129, // 46 g etched slice (Galactic Stone)
   ALLENDE: 85, // 1.5 g crusted fragment (1.48 g listing)
+  'CANYON-DIABLO': 57, // 81 g individual (Meteorite Market, CD80-6, 80.6 g)
+  'CAMPO-DEL-CIELO': 43, // 15 g specimen with certificate
+  GIBEON: 42, // 7.7 g piece (FossilEra, 7.69 g)
+  'BRENHAM': 300, 'MARTIAN-METEORITE': 250, 'SIKHOTE-INDIVIDUAL': 180, SEYMCHAN: 90, 'NWA-EUCRITE': 70,
+  'CHONDRITE-SLICE': 35, 'SIKHOTE-SHRAPNEL': 30, AGOUDAL: 25, ALETAI: 20, CHELYABINSK: 20,
+  'SAHARA-CHONDRITE': 8, 'CAMPO-SHARD': 8, 'STARDUST-VIAL': 4,
+  // Impact glass
+  MOLDAVITE: 30, 'DARWIN-GLASS': 30, 'LIBYAN-GLASS': 25, TEKTITE: 5,
+  // Stones and metals
+  DIAMOND: 80, 'GOLD-NUGGET': 60, AQUAMARINE: 55, EMERALD: 50, 'SILVER-BAR': 25, TANZANITE: 25,
+  RUBY: 20, SAPPHIRE: 20, PERIDOT: 20, 'ETHIOPIAN-OPAL': 20, 'BLACK-STAR-DIOPSIDE': 20, 'BLUE-TOPAZ': 18, MOONSTONE: 15,
+  AMETHYST: 5, FLUORITE: 5, GARNET: 5, LABRADORITE: 5, MALACHITE: 5,
+  'MOUNTAIN-CRYSTAL': 4, 'BLACK-TOURMALINE': 4, CARNELIAN: 4, 'LAPIS-NIGHT-SKY': 4, 'PYRITE-CUBE': 4, RHODONITE: 4,
+  'ROSE-QUARTZ': 4, 'TIGERS-EYE': 4, 'CAUCASUS-OBSIDIAN': 3, HEMATITE: 3,
+  // The Fleet
+  'FLEET-WEBB': 150,
+  'FLEET-SATURN-V': 40, 'FLEET-VOYAGER': 40, 'FLEET-ISS': 40, 'FLEET-ROVER': 40,
+  'FLEET-LUNAR-MODULE': 30, 'FLEET-SHUTTLE': 30, 'FLEET-HUBBLE': 30, 'FLEET-ARTEMIS': 30,
+  'FLEET-APOLLO-CSM': 24, 'FLEET-LUNAR-ROVER': 24, 'FLEET-FALCON-9': 24, 'FLEET-STARLINER': 24,
+  // Die-cast planets
+  'MODEL-ORRERY': 160, 'MODEL-MOON-BASE': 50, 'MODEL-SATURN': 45, 'MODEL-JUPITER': 40, 'MODEL-EARTH': 18,
+  'MODEL-MERCURY': 15, 'MODEL-VENUS': 15, 'MODEL-MOON': 15, 'MODEL-MARS': 15, 'MODEL-URANUS': 15, 'MODEL-NEPTUNE': 15, 'MODEL-PLUTO': 15,
+  // Space vintage
+  'VINTAGE-KI-13': 200, 'VINTAGE-KOMZ-MONOCULAR': 70, 'VINTAGE-SOKOL': 50, 'VINTAGE-ADRIANOV': 35,
+  'VINTAGE-BRASS-MONOCULAR': 25, 'VINTAGE-TOURIST-2': 22, 'VINTAGE-TOURIST-COMPASS': 8, 'VINTAGE-GAGARIN-BADGE': 6,
 };
+
+/** The share of market value Skychaser offers to buy an item back for. PROVISIONAL: not offered yet. */
+export const BUYBACK_RATE = 0.9;
 
 /** PROVISIONAL. Limited cards are priced on their own, not by their rarity. */
 export const LIMITED_PRICE_USD: Record<string, number> = {
   ROADSTER: 55,
 };
 
-/** What one card costs bought on its own: its specimen's price, a limited card's own price, or its rarity's. */
+/** What one card costs bought on its own: its item's market value, a limited card's own price, or its rarity's. */
 export function cardPriceUsd(designation: string, rarity: Rarity): number {
-  return SPECIMEN_PRICE_USD[designation] ?? LIMITED_PRICE_USD[designation] ?? DIRECT_CARD_PRICE_USD[rarity];
+  return MARKET_VALUE_USD[designation] ?? LIMITED_PRICE_USD[designation] ?? DIRECT_CARD_PRICE_USD[rarity];
+}
+
+/** The market value of the real item behind a card, or null for a card with no item. */
+export function marketValueUsd(designation: string): number | null {
+  return MARKET_VALUE_USD[designation] ?? null;
 }
 
 /** The cost base Gate 2 needs, per capsule sold, in US dollars. Unknowns are zero until supplied. */

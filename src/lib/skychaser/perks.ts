@@ -17,6 +17,11 @@
  * The Fleet (designations FLEET-*) is the exception to all of it: every Fleet
  * card, whatever its tier, redeems for the metal model it shows.
  *
+ * 2026-12-19: everything in a paid capsule is a real item or a telescope hunt.
+ * A card that carries an item (record.physical) redeems for it whatever its
+ * tier; a telescope-chase card is a ticket to hunt its object. The tier rules
+ * above stay for the Sky Atlas, sold on its own.
+ *
  * Every edition votes; the tiers above common vote with a fixed weight.
  * PROVISIONAL (Gate 4): sessions and visitor seats open with the telescope,
  * which is commissioning.
@@ -24,6 +29,7 @@
 
 import type { Rarity } from '@/lib/rarity';
 import { PRIZE_WORDING, site } from '@/config/site';
+import { SHELF_BY_DESIGNATION } from '@/lib/sets/shelf';
 
 /** The common perk is a vote, and voting is off until the vote page is switched on. */
 const VOTE_SOON = !site.features.vote;
@@ -65,8 +71,34 @@ const FLEET_LINE =
     ? 'Redeems for the metal model it shows. Reserved model, ready to ship now.'
     : `Redeems for the metal model it shows. Reserved model, shipping opens ${site.redemption.shippingOpens}.`;
 
+/** A card that carries a real item: a stone, a meteorite, a metal model or a piece of space vintage. */
+export const isItem = (designation: string) => SHELF_BY_DESIGNATION.get(designation)?.record.physical ?? false;
+
+/** A telescope-chase card: in the paid capsules, with no item, its object one the Live Telescope can photograph. */
+export const isChase = (designation: string) => {
+  const c = SHELF_BY_DESIGNATION.get(designation);
+  return !!c && c.record.pool === 'capsule' && !c.record.physical;
+};
+
+const SHIPPING =
+  site.redemption.shippingOpens === 'now' ? 'Ready to ship now.' : `Shipping opens ${site.redemption.shippingOpens}.`;
+
+const CHASE_LINE = 'A ticket to hunt this object on the Live Telescope: find it, and the frame becomes your own Capture card, plus a bonus capsule. Opens with the telescope.';
+
 export function perkFor(designation: string, rarity: Rarity): Perk {
   if (isFleet(designation)) return { short: 'Metal model', tile: 'Metal model', reason: 'Redeem · Metal model', line: FLEET_LINE, soon: false };
+  if (designation.startsWith('MODEL-')) return { short: 'Metal model', tile: 'Metal model', reason: 'Redeem · Metal model', line: `Redeems for the die-cast model it shows. ${SHIPPING}`, soon: false };
+  if (isItem(designation)) {
+    const vintage = designation.startsWith('VINTAGE-');
+    return {
+      short: vintage ? 'Real vintage' : 'Real specimen',
+      tile: vintage ? 'Real vintage' : 'Real specimen',
+      reason: vintage ? 'Redeem · Real vintage' : 'Redeem · Real specimen',
+      line: `Redeems for the real ${vintage ? 'piece' : 'specimen'} it shows. ${SHIPPING}`,
+      soon: false,
+    };
+  }
+  if (isChase(designation)) return { short: 'Telescope hunt', tile: 'Hunt', reason: 'Chase · Telescope hunt', line: CHASE_LINE, soon: true };
   switch (rarity) {
     case 'legendary':
       return { short: 'Real specimen', tile: 'Real specimen', reason: 'Redeem · Real specimen', line: `Carries a real piece of the meteorite it shows. ${PRIZE_WORDING}.`, soon: false };
@@ -87,6 +119,7 @@ export function perkFor(designation: string, rarity: Rarity): Perk {
  */
 export function perkLine(rarity: Rarity, name = 'the stone it shows', designation = ''): string {
   if (isFleet(designation)) return FLEET_LINE;
+  if (designation && (isItem(designation) || isChase(designation))) return perkFor(designation, rarity).line;
   switch (rarity) {
     case 'legendary':
       return `A real piece of ${name}. ${PRIZE_WORDING}.`;
@@ -101,8 +134,8 @@ export function perkLine(rarity: Rarity, name = 'the stone it shows', designatio
 
 /** What each tier gives, for the guide under the odds, from common up to legendary. */
 export const TIER_PERKS: { rarity: Rarity; title: string; line: string; soon: boolean }[] = [
-  { rarity: 'common', title: 'Nightly vote', line: perkLine('common'), soon: VOTE_SOON },
-  { rarity: 'rare', title: 'Visitor seat', line: perkLine('rare'), soon: true },
-  { rarity: 'epic', title: `${SESSION_MINUTES}-min session`, line: perkLine('epic'), soon: true },
-  { rarity: 'legendary', title: 'Real meteorite', line: perkLine('legendary'), soon: false },
+  { rarity: 'common', title: 'A real stone', line: 'A polished stone, a crystal, a meteorite shard or a small vintage piece, yours to ship.', soon: false },
+  { rarity: 'rare', title: 'Gems, irons, models', line: 'A gem, a meteorite, a metal spacecraft or planet model, or a telescope hunt.', soon: false },
+  { rarity: 'epic', title: 'Rare meteorites', line: 'A pallasite, a piece of Vesta, a large model, Soviet optics or a planet hunt.', soon: false },
+  { rarity: 'legendary', title: 'Grail pieces', line: 'Moon rock, Mars rock, a Brenham slice, the gold Webb, the orrery or a cockpit compass.', soon: false },
 ];

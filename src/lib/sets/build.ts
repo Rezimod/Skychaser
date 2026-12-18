@@ -26,7 +26,15 @@ export type CardOptics = Pick<ObservabilitySubject, 'resolveArcsec' | 'magnitude
 export type Section = 'object' | 'almanac';
 
 /** Where a card sits on the shelf. The Rare Sights are what the sky does now and then — eclipses, aurorae, great comets — not things in it. */
-export type Family = 'near' | 'stars' | 'deep' | 'galaxies' | 'extremes' | 'sights' | 'almanac' | 'instruments' | 'treasures' | 'fleet' | 'binoculars';
+export type Family = 'near' | 'stars' | 'deep' | 'galaxies' | 'extremes' | 'sights' | 'almanac' | 'instruments' | 'treasures' | 'fleet' | 'binoculars' | 'models' | 'vintage';
+
+/**
+ * Where a card is sold (2026-12-19). 'capsule': drawn from paid capsules — the real items you can
+ * hold and the telescope-chase cards. 'atlas': the Sky Atlas, never drawn from a capsule, sold on its
+ * own only. 'retired': taken off the shelf (the Telescopes, the Binoculars and the Bronze Mirror):
+ * not drawn, not sold, not shown, kept so its number and any edition already held stay good.
+ */
+export type Pool = 'capsule' | 'atlas' | 'retired';
 
 /** What the card prints and how it is sold, beyond the row the database keeps. */
 export type CardRecord = {
@@ -56,6 +64,8 @@ export type CardRecord = {
   glow: string | null;
   /** The name as it runs on the back: "When Live Telescope V1 photographs the Moon". */
   noun: string | null;
+  /** Where it is sold. Set for the whole set in set-001.ts; 'capsule' until then. */
+  pool: Pool;
 };
 
 export type AuthoredCard = {
@@ -79,6 +89,7 @@ const record = (extras: Extras, event: Pick<CardRecord, 'section' | 'eventStartU
   glow: extras.glow ?? null,
   noun: extras.noun ?? null,
   directOnly: false,
+  pool: 'capsule',
 });
 
 const OBJECT = { section: 'object', eventStartUtc: null, eventEndUtc: null } as const;

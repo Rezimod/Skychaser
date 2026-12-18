@@ -23,24 +23,27 @@ export const revalidate = 60;
 /** Tiles in the page's HTML; the rest are drawn in the browser (ShelfRest). */
 const FIRST_ROWS = 24;
 
-type Shelf = 'fleet' | 'stones' | 'telescopes' | 'binoculars' | 'sky';
+type Shelf = 'fleet' | 'models' | 'stones' | 'vintage' | 'chase' | 'atlas';
 
 /** The shelves, in the order the page shows them: the things you can hold, then the sky. */
 const SHELVES: { key: Shelf; title: string; line: string }[] = [
-  { key: 'fleet', title: 'Spaceship models', line: 'Metal spacecraft models. Each card redeems for the metal model it shows.' },
-  { key: 'stones', title: 'Meteorites and stones', line: 'Real meteorites, moon rock, gems and metals.' },
-  { key: 'telescopes', title: 'Telescopes', line: 'Instruments from the Astroman shop, from a first refractor to a GoTo.' },
-  { key: 'binoculars', title: 'Binoculars', line: 'From a pocket pair to the classic 10x50 for the night sky.' },
-  { key: 'sky', title: 'What the telescope sees', line: 'Planets, stars, nebulae and galaxies: the sky these instruments point at.' },
+  { key: 'fleet', title: 'Spaceship models', line: 'The Skychaser Fleet: metal spacecraft models. Each card redeems for the model it shows.' },
+  { key: 'models', title: 'Planet models', line: 'Die-cast metal planets on a stand, Mercury to Pluto, and an orrery you turn by hand.' },
+  { key: 'stones', title: 'Meteorites and stones', line: 'Real meteorites, moon and Mars rock, impact glass, gems and metals. Each card redeems for the piece.' },
+  { key: 'vintage', title: 'Space vintage', line: 'Soviet compasses, optics and pins: small pieces of the space age, each one real.' },
+  { key: 'chase', title: 'Telescope chase', line: 'Pull one, then hunt its object on the Live Telescope. Find it and the frame becomes your own card.' },
+  { key: 'atlas', title: 'Sky Atlas', line: 'Stars, nebulae, galaxies and the sky’s great events. Never in a capsule: bought on their own.' },
 ];
 
-function shelfOf(c: (typeof SET_001_CARDS)[number]): Shelf {
-  const { family, physical } = c.record;
+function shelfOf(c: (typeof SET_001_CARDS)[number]): Shelf | null {
+  const { family, physical, pool } = c.record;
+  if (pool === 'retired') return null;
   if (family === 'fleet') return 'fleet';
-  if (family === 'treasures' || physical) return 'stones';
-  if (family === 'instruments') return 'telescopes';
-  if (family === 'binoculars') return 'binoculars';
-  return 'sky';
+  if (family === 'models') return 'models';
+  if (family === 'vintage') return 'vintage';
+  if (physical) return 'stones';
+  if (pool === 'capsule') return 'chase';
+  return 'atlas';
 }
 
 export const metadata: Metadata = {
@@ -112,7 +115,8 @@ export default async function FirstLightPage() {
     const rows = rarest(SET_001_CARDS.filter((c) => shelfOf(c) === g.key)).map((c) => toRow(c, at++));
     return { ...g, rows };
   });
-  const holdable = groups.filter((g) => g.key !== 'sky').reduce((n, g) => n + g.rows.length, 0);
+  const holdable = groups.filter((g) => g.key !== 'chase' && g.key !== 'atlas').reduce((n, g) => n + g.rows.length, 0);
+  const shown = groups.reduce((n, g) => n + g.rows.length, 0);
   let served = 0;
 
   return (
@@ -124,8 +128,8 @@ export default async function FirstLightPage() {
         <section className="sd-fl__set" id="cards" aria-labelledby="fl-title">
           <ShelfFilter
             title="In this set"
-            meta={`${SET_001_CARDS.length} cards · ${holdable} you can hold${status !== 'released' ? ' · Pre-release' : ''}`}
-            total={SET_001_CARDS.length}
+            meta={`${shown} cards · ${holdable} you can hold${status !== 'released' ? ' · Pre-release' : ''}`}
+            total={shown}
           />
 
           {groups.map((g) => {

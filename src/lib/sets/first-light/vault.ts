@@ -8,8 +8,11 @@
  * travel refractor to a computerised Schmidt-Cassegrain. The Treasures are
  * metals and stones, from bronze to diamond, several with a line to the sky:
  * moonstone, a glass thrown out by an asteroid strike, metals forged in dying
- * stars. Neither is a thing to point at: both are kept cards, drawn from
- * capsules like any other, each tier's perk as the perks say.
+ * stars. Neither is a thing to point at.
+ *
+ * 2026-12-19: the Treasures became real items, each edition redeemable for the
+ * stone or metal it shows, and the Telescopes, the Binoculars and the Bronze
+ * Mirror were retired from the shelf (RETIRED in set-001.ts).
  */
 
 import { authorKept, type AuthoredCard } from '../build';
@@ -199,6 +202,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['METAL', 'Bronze'], ['MADE OF', 'Copper + tin'], ['AGE', '~2,000 yr']],
       line: 'Polished bronze, cast with a star on the back.',
       story: ['Its face was polished bright enough to see yourself in.', 'The Han cast stars and the four directions on their backs.'],
@@ -214,6 +218,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['MINERAL', 'Quartz'], ['HARDNESS', '7 Mohs'], ['CRYSTAL', 'Six-sided']],
       line: 'Clear quartz, once thought to be ice that never melts.',
       story: ['The Greek krystallos meant ice.', 'Its quartz keeps the time in almost every watch.'],
@@ -229,6 +234,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['MINERAL', 'Feldspar'], ['HARDNESS', '6–6.5 Mohs'], ['GLOW', 'Adularescence']],
       line: 'Light scatters between thin layers inside it, like moonlight on water.',
       story: ['Its blue sheen moves as you turn it.', 'The Romans thought it was moonlight, turned to stone.'],
@@ -244,6 +250,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['METAL', 'Silver'], ['DENSITY', '10.5 g/cm³'], ['MELTS', '962 °C']],
       line: 'Every atom of it was forged inside a star.',
       story: ['Of all metals, it carries electricity and heat best.', 'Before aluminium, every good mirror was backed with it.'],
@@ -252,13 +259,14 @@ export const TREASURE_CARDS: AuthoredCard[] = [
   ),
   authorKept(
     {
-      designation: 'AMETHYST', name: 'Amethyst', objectType: 'violet quartz', rarity: 'rare',
+      designation: 'AMETHYST', name: 'Amethyst', objectType: 'violet quartz', rarity: 'common',
       catalogRef: 'Anahí Mine, Bolivia',
       blurb: 'Quartz turned violet by iron and a little natural radiation.',
     },
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['MINERAL', 'Quartz'], ['HARDNESS', '7 Mohs'], ['COLOUR', 'Iron + radiation']],
       line: 'Quartz turned violet by iron and a little natural radiation.',
       story: ['Its Greek name means not drunk.', 'Heated, it turns yellow, and is sold as citrine.'],
@@ -274,6 +282,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['MINERAL', 'Corundum'], ['HARDNESS', '9 Mohs'], ['COLOUR', 'Chromium']],
       line: 'A trace of chromium turns colourless corundum red.',
       story: ['The first laser, in 1960, was a rod of ruby.', 'Under ultraviolet light it glows red of its own.'],
@@ -289,6 +298,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['MINERAL', 'Corundum'], ['HARDNESS', '9 Mohs'], ['COLOUR', 'Iron + titanium']],
       line: 'The same mineral as ruby, turned blue by iron and titanium.',
       story: ['Only diamond is harder.', 'Watch glass and phone camera covers are made of it.'],
@@ -304,6 +314,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['TYPE', 'Tektite'], ['AGE', '~14.8 Myr'], ['SOURCE', 'Ries crater']],
       line: 'Green glass thrown across Europe when an asteroid struck Bavaria.',
       story: ['Melted rock flew up to 450 km and cooled in flight.', 'It is found mostly in the Czech Republic.'],
@@ -319,6 +330,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['MINERAL', 'Beryl'], ['HARDNESS', '7.5–8 Mohs'], ['COLOUR', 'Chromium']],
       line: 'Beryl turned green by chromium and vanadium.',
       story: ['Almost every emerald carries tiny flaws, called its garden.', 'Cleopatra kept mines of them in Egypt.'],
@@ -334,6 +346,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['METAL', 'Gold'], ['DENSITY', '19.3 g/cm³'], ['MELTS', '1,064 °C']],
       line: 'Much of the universe’s gold was made when neutron stars collided.',
       story: ['In 2017 telescopes watched one such collision make gold.', 'All the gold ever mined would fit in a cube 22 m wide.'],
@@ -349,6 +362,7 @@ export const TREASURE_CARDS: AuthoredCard[] = [
     TREASURE,
     {
       family: 'treasures',
+      physical: true,
       stats: [['ELEMENT', 'Carbon'], ['HARDNESS', '10 Mohs'], ['FORMED', '150+ km deep']],
       line: 'Carbon, pressed into crystal far below the ground.',
       story: ['The hardest natural material known.', 'A dead star 50 light-years away has a core of crystal carbon.'],
