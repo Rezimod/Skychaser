@@ -1,7 +1,11 @@
 import type { AuthoredCard, Family } from './build';
 
-/** First Light's families, in the set's order; the Almanac by date. */
+/** First Light's families, the things you can hold first, then what the telescope sees; the Almanac by date. */
 export const SET_GROUPS: Array<{ key: Family; title: string; short: string }> = [
+  { key: 'fleet', title: 'The Fleet', short: 'Fleet' },
+  { key: 'treasures', title: 'The Treasures', short: 'Treasures' },
+  { key: 'instruments', title: 'The Telescopes', short: 'Telescopes' },
+  { key: 'binoculars', title: 'The Binoculars', short: 'Binoculars' },
   { key: 'near', title: 'The Solar System', short: 'Solar System' },
   { key: 'stars', title: 'The Stars', short: 'Stars' },
   { key: 'deep', title: 'The Deep Sky', short: 'Deep Sky' },
@@ -9,9 +13,6 @@ export const SET_GROUPS: Array<{ key: Family; title: string; short: string }> = 
   { key: 'extremes', title: 'The Extremes', short: 'Extremes' },
   { key: 'sights', title: 'Rare Sights', short: 'Rare Sights' },
   { key: 'almanac', title: 'Meteors & Moons', short: 'Meteors & Moons' },
-  { key: 'instruments', title: 'The Telescopes', short: 'Telescopes' },
-  { key: 'treasures', title: 'The Treasures', short: 'Treasures' },
-  { key: 'fleet', title: 'The Fleet', short: 'Fleet' },
 ];
 
 export function groupCards(cards: AuthoredCard[], family: Family): AuthoredCard[] {

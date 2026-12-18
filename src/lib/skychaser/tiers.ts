@@ -8,8 +8,8 @@
  * row here changes only capsules listed after. Odds are parts per ten
  * thousand and each row sums to exactly 10,000.
  *
- * Genesis holds 24,000 common / 3,100 rare / 510 epic / 40 legendary editions
- * (checked 2026-12-17, after the Fleet joined). The Legend capsule's 7% legendary alone would use the
+ * Genesis holds 24,600 common / 3,300 rare / 540 epic / 40 legendary editions
+ * (checked 2026-12-18, after the Binoculars joined). The Legend capsule's 7% legendary alone would use the
  * 40 legendaries up in about 570 capsules at one card each. A capsule is not
  * sold once a rarity its odds promise has no edition left (goneRarities in
  * capsule.ts), so the published odds are never quietly redistributed at sale.

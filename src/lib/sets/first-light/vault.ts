@@ -1,6 +1,8 @@
 /**
  * The Telescopes and the Treasures: the two shelves added after the Roadster
- * (Nos. 108–124), so every card before them keeps its number.
+ * (Nos. 108–124), so every card before them keeps its number. The
+ * Binoculars, five more instruments from the Astroman shop, came after the
+ * Fleet (Nos. 138–142).
  *
  * The Telescopes are instruments from the Astroman shop, from a first
  * travel refractor to a computerised Schmidt-Cassegrain. The Treasures are
@@ -104,6 +106,85 @@ export const TELESCOPE_CARDS: AuthoredCard[] = [
       line: 'Six inches of aperture that find their own way across the sky.',
       story: ['It gathers about 460 times the light of your eye.', 'Saturn’s Cassini gap and Jupiter’s cloud belts, sharp.'],
       glow: '#8fb8ff',
+    },
+  ),
+];
+
+/** Five pairs from the Astroman shop, from a pocket pair to a waterproof Porro: two common, two rare, one epic. */
+export const BINOCULAR_CARDS: AuthoredCard[] = [
+  authorKept(
+    {
+      designation: 'BINO-8X21', name: 'Pocket 8x21', objectType: 'compact binoculars', rarity: 'common',
+      catalogRef: 'Astroman · 8×21',
+      blurb: 'A first pair of binoculars, small enough for a coat pocket.',
+    },
+    INSTRUMENT,
+    {
+      family: 'binoculars',
+      stats: [['MAGNIFICATION', '8×'], ['APERTURE', '21 mm'], ['FIELD', '128 m at 1 km']],
+      line: 'A first pair of binoculars, small enough for a coat pocket.',
+      story: ['Both eyes at once: the way most people first look closer at the sky.', 'Eight times closer, and light enough for a child to carry.'],
+      glow: '#ffe066',
+    },
+  ),
+  authorKept(
+    {
+      designation: 'NATGEO-10X25', name: 'National Geographic 10x25', objectType: 'pocket binoculars', rarity: 'common',
+      catalogRef: 'Astroman · 10×25',
+      blurb: 'Ten times closer, folded to the size of a phone.',
+    },
+    INSTRUMENT,
+    {
+      family: 'binoculars',
+      stats: [['MAGNIFICATION', '10×'], ['APERTURE', '25 mm'], ['PRISM', 'Roof']],
+      line: 'Ten times closer, folded to the size of a phone.',
+      story: ['Roof prisms keep the two barrels straight, so the pair folds flat.', 'At ten times, the Moon’s seas and largest craters show.'],
+      glow: '#ffd23f',
+    },
+  ),
+  authorKept(
+    {
+      designation: 'FORESEEN-10X50', name: 'Foreseen 10x50', objectType: 'Porro binoculars', rarity: 'rare',
+      catalogRef: 'Astroman · 10×50',
+      blurb: 'The classic stargazing size: fifty millimetres in each barrel.',
+    },
+    INSTRUMENT,
+    {
+      family: 'binoculars',
+      stats: [['MAGNIFICATION', '10×'], ['APERTURE', '50 mm'], ['PRISM', 'Porro']],
+      line: 'The classic stargazing size: fifty millimetres in each barrel.',
+      story: ['Each lens gathers about fifty times the light of your eye.', 'Enough for the Pleiades, the Andromeda Galaxy and Jupiter’s moons.'],
+      glow: '#9fe0b0',
+    },
+  ),
+  authorKept(
+    {
+      designation: 'NATGEO-8X42', name: 'National Geographic 8x42', objectType: 'roof binoculars', rarity: 'rare',
+      catalogRef: 'Astroman · 8×42',
+      blurb: 'A wide, bright view, steady enough to hold for a long look.',
+    },
+    INSTRUMENT,
+    {
+      family: 'binoculars',
+      stats: [['MAGNIFICATION', '8×'], ['APERTURE', '42 mm'], ['PRISM', 'Roof']],
+      line: 'A wide, bright view, steady enough to hold for a long look.',
+      story: ['Lower power shakes less, so the stars stay still in your hands.', 'Its 5 mm exit pupil keeps the view bright after dusk.'],
+      glow: '#ffcf5a',
+    },
+  ),
+  authorKept(
+    {
+      designation: 'LANDSCOUT-8X40', name: 'Celestron LandScout 8x40', objectType: 'Porro binoculars', rarity: 'epic',
+      catalogRef: 'Astroman · Celestron',
+      blurb: 'Fully coated glass in a sealed body, filled with nitrogen.',
+    },
+    INSTRUMENT,
+    {
+      family: 'binoculars',
+      stats: [['MAGNIFICATION', '8×'], ['APERTURE', '40 mm'], ['FIELD', '8.2°']],
+      line: 'Fully coated glass in a sealed body, filled with nitrogen.',
+      story: ['Nitrogen inside means the lenses never fog on a cold night.', 'BaK-4 prisms and an 8.2° field: wide enough to sweep the Milky Way.'],
+      glow: '#a9c9ff',
     },
   ),
 ];

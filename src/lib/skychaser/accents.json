@@ -135,5 +135,10 @@
  "FLEET-VOYAGER": "hsl(49 82% 58%)",
  "FLEET-ROVER": "hsl(358 82% 58%)",
  "FLEET-ISS": "hsl(30 82% 58%)",
- "FLEET-WEBB": "hsl(46 82% 58%)"
+ "FLEET-WEBB": "hsl(46 82% 58%)",
+ "BINO-8X21": "#ffd84a",
+ "NATGEO-10X25": "#dfe3ea",
+ "FORESEEN-10X50": "#dfe3ea",
+ "NATGEO-8X42": "#dfe3ea",
+ "LANDSCOUT-8X40": "#dfe3ea"
 }

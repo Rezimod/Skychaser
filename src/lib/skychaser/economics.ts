@@ -28,17 +28,16 @@ export const CARDS_PER_CAPSULE = 1;
  * PROVISIONAL (Gate 2). Chance of each rarity on a single draw, in parts per
  * ten thousand. Integers so the draw is exact arithmetic that any verifier,
  * in any language, reproduces bit for bit. Set to Genesis's supply mix:
- * 24,000 common / 3,100 rare / 510 epic / 40 legendary editions since the
- * Fleet joined (2026-12-17; was 22,800 / 2,700 / 390 / 35 and 8796/1041/150/13
- * after the Telescopes and the Treasures joined on 2026-11-17), nudged by a
- * part or two in ten thousand so the fractions sum to exactly one in floating
- * point.
+ * 24,600 common / 3,300 rare / 540 epic / 40 legendary editions since the
+ * Binoculars joined (2026-12-18; was 24,000 / 3,100 / 510 / 40 and
+ * 8679/1121/184/16 after the Fleet joined on 2026-12-17), nudged by a part in
+ * ten thousand so the fractions sum to exactly one in floating point.
  */
 export const RARITY_ODDS_BPS: Record<Rarity, number> = {
-  common: 8679,
-  rare: 1121,
-  epic: 184,
-  legendary: 16,
+  common: 8637,
+  rare: 1159,
+  epic: 190,
+  legendary: 14,
 };
 
 /** The same odds as fractions of one. They sum to exactly 1. */

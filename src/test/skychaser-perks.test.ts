@@ -4,8 +4,8 @@ import { SET_001_CARDS } from '@/lib/sets/set-001';
 import { perkFor, votePower } from '@/lib/skychaser/perks';
 import { RARITIES, type Rarity } from '@/lib/rarity';
 
-const VAULT = new Set(['instruments', 'treasures']);
-/** The sky's own cards; the Telescopes, the Treasures and the Fleet take their rarity as a collector's call, not from the telescope. */
+const VAULT = new Set(['instruments', 'binoculars', 'treasures']);
+/** The sky's own cards; the Telescopes, the Binoculars, the Treasures and the Fleet take their rarity as a collector's call, not from the telescope. */
 const SKY = SET_001_CARDS.filter((c) => !VAULT.has(c.record.family) && c.record.family !== 'fleet');
 const FLEET = SET_001_CARDS.filter((c) => c.record.family === 'fleet');
 const of = (r: Rarity) => SKY.filter((c) => c.seed.rarity === r).map((c) => c.seed.designation);
@@ -30,11 +30,11 @@ describe('the perk tiers', () => {
     expect(of('rare')).toHaveLength(18);
   });
 
-  it('never makes a telescope or a treasure legendary: that tier is the real meteorites', () => {
+  it('never makes a telescope, a pair of binoculars or a treasure legendary: that tier is the real meteorites', () => {
     const vault = SET_001_CARDS.filter((c) => VAULT.has(c.record.family));
-    expect(vault).toHaveLength(17);
+    expect(vault).toHaveLength(22);
     for (const c of vault) expect(c.seed.rarity, c.seed.designation).not.toBe('legendary');
-    expect(vault.filter((c) => c.seed.rarity === 'epic').map((c) => c.seed.designation)).toEqual(['NEXSTAR-6', 'EMERALD', 'GOLD-NUGGET', 'DIAMOND']);
+    expect(vault.filter((c) => c.seed.rarity === 'epic').map((c) => c.seed.designation)).toEqual(['NEXSTAR-6', 'EMERALD', 'GOLD-NUGGET', 'DIAMOND', 'LANDSCOUT-8X40']);
   });
 
   it('makes the Fleet thirteen models, four common, four rare, four epic and one legendary, each redeemable for its metal model', () => {

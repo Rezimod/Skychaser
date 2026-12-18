@@ -21,10 +21,10 @@ const FLEET = ['FLEET-SPUTNIK', 'FLEET-VOSTOK', 'FLEET-MERCURY', 'FLEET-GEMINI',
 const MOVING = new Set(['moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'halley']);
 
 describe('First Light', () => {
-  it('is a hundred and thirty-seven cards in ten families, the Almanac after the objects, then Phobos, the Roadster, the Telescopes, the Treasures and the Fleet, each filed under its own designation', () => {
+  it('is a hundred and forty-two cards in eleven families, the Almanac after the objects, then Phobos, the Roadster, the Telescopes, the Treasures, the Fleet and the Binoculars, each filed under its own designation', () => {
     expect(SET_001.name).toBe('Genesis');
-    expect(seeds.length).toBe(137);
-    expect(objects).toHaveLength(129);
+    expect(seeds.length).toBe(142);
+    expect(objects).toHaveLength(134);
     expect(almanac).toHaveLength(8);
     // The original 105 keep their numbers: 97 objects, then the Almanac; Phobos was added after, as No. 106.
     expect(SET_001_CARDS.slice(0, 97)).toEqual(objects.slice(0, 97));
@@ -43,9 +43,15 @@ describe('First Light', () => {
     expect(plateFor('FLEET-SPUTNIK')!.num).toBe('125');
     expect(SET_001_CARDS[136].seed.designation).toBe('FLEET-WEBB');
     expect(plateFor('FLEET-WEBB')!.num).toBe('137');
+    // The Binoculars came last, as Nos. 138–142.
+    expect(SET_001_CARDS[137].seed.designation).toBe('BINO-8X21');
+    expect(plateFor('BINO-8X21')!.num).toBe('138');
+    expect(SET_001_CARDS[141].seed.designation).toBe('LANDSCOUT-8X40');
+    expect(plateFor('LANDSCOUT-8X40')!.num).toBe('142');
+    // Shown things-you-can-hold first: Fleet, Treasures, Telescopes, Binoculars, then the sky.
     const families = SET_GROUPS.map((g) => groupCards(SET_001_CARDS, g.key).length);
-    expect(families).toEqual([41, 16, 17, 12, 5, 8, 8, 6, 11, 13]);
-    expect(SET_GROUPS.flatMap((g) => groupCards(SET_001_CARDS, g.key))).toHaveLength(137);
+    expect(families).toEqual([13, 11, 6, 5, 41, 16, 17, 12, 5, 8, 8]);
+    expect(SET_GROUPS.flatMap((g) => groupCards(SET_001_CARDS, g.key))).toHaveLength(142);
     expect(new Set(seeds.map((c) => c.designation)).size).toBe(seeds.length);
     for (const c of seeds) expect(c.designation).toMatch(/^[A-Z0-9-]+$/);
   });
@@ -87,9 +93,9 @@ describe('First Light', () => {
     });
   });
 
-  it('counts the tiers as the perks say: 8 legendary, 18 epic, 31 rare, 80 common', () => {
+  it('counts the tiers as the perks say: 8 legendary, 19 epic, 33 rare, 82 common', () => {
     const count = (r: string) => seeds.filter((c) => c.rarity === r).length;
-    expect([count('legendary'), count('epic'), count('rare'), count('common')]).toEqual([8, 18, 31, 80]);
+    expect([count('legendary'), count('epic'), count('rare'), count('common')]).toEqual([8, 19, 33, 82]);
   });
 
   it('never offers the telescope what it cannot point at, and says why', () => {

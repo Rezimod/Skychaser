@@ -1221,5 +1221,55 @@
   "license": "Skychaser",
   "url": "https://skychaser.io/card/SILVER-BAR",
   "focus": "50% 40%"
+ },
+ "BINO-8X21": {
+  "file": "/cards/photo/BINO-8X21.webp",
+  "kind": "photo",
+  "credit": "Astroman",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Astroman",
+  "url": "https://astroman.ge/binocular-8x21/",
+  "focus": "50% 50%"
+ },
+ "NATGEO-10X25": {
+  "file": "/cards/photo/NATGEO-10X25.webp",
+  "kind": "photo",
+  "credit": "Astroman",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Astroman",
+  "url": "https://astroman.ge/national-geographic-10x25-binoculars/",
+  "focus": "50% 50%"
+ },
+ "FORESEEN-10X50": {
+  "file": "/cards/photo/FORESEEN-10X50.webp",
+  "kind": "photo",
+  "credit": "Astroman",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Astroman",
+  "url": "https://astroman.ge/foreseen-10x50-binokli/",
+  "focus": "50% 50%"
+ },
+ "NATGEO-8X42": {
+  "file": "/cards/photo/NATGEO-8X42.webp",
+  "kind": "photo",
+  "credit": "Astroman",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Astroman",
+  "url": "https://astroman.ge/national-geographic-8x42-mm-binoculars/",
+  "focus": "50% 50%"
+ },
+ "LANDSCOUT-8X40": {
+  "file": "/cards/photo/LANDSCOUT-8X40.webp",
+  "kind": "photo",
+  "credit": "Astroman",
+  "source": "Product photograph",
+  "year": "2026",
+  "license": "Astroman",
+  "url": "https://astroman.ge/celestron-landscout/",
+  "focus": "50% 50%"
  }
 }

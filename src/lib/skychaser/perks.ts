@@ -10,8 +10,9 @@
  * - Common: the rest. Each edition votes on the night's target, and the cards
  *   that were the set's headliners vote harder.
  *
- * The Telescopes and the Treasures sit in the tiers by a collector's call, not
- * by the telescope, and are never legendary: they take the tier's perk.
+ * The Telescopes, the Binoculars and the Treasures sit in the tiers by a
+ * collector's call, not by the telescope, and are never legendary: they take
+ * the tier's perk.
  *
  * The Fleet (designations FLEET-*) is the exception to all of it: every Fleet
  * card, whatever its tier, redeems for the die-cast metal model it shows.
