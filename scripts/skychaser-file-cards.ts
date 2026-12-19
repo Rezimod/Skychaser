@@ -5,6 +5,7 @@
  * the code no longer lists (DOUBLE-CLUSTER) is left exactly as it is.
  *
  *   STELLAR_DATABASE_CONFIRM=stellar npx tsx scripts/skychaser-file-cards.ts FORESEEN-70 BRESSER-VENUS ...
+ *   STELLAR_DATABASE_CONFIRM=stellar npx tsx scripts/skychaser-file-cards.ts --all    # every card in the code
  *
  * Idempotent. Refuses to run unless DATABASE_URL is the skychaser Neon branch.
  */
@@ -17,7 +18,8 @@ import { upsertCard } from '../src/lib/skychaser/repo'
 import { requireSkychaserDatabase } from './skychaser-guard'
 
 async function main() {
-  const names = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const names = args.includes('--all') ? SET_001_CARDS.map((c) => c.seed.designation) : args
   if (!names.length) throw new Error('name the cards to file')
   const unknown = names.filter((d) => !SET_001_CARD_BY_DESIGNATION.has(d))
   if (unknown.length) throw new Error(`not in First Light: ${unknown.join(', ')}`)
