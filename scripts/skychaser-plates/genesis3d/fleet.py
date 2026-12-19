@@ -48,6 +48,220 @@ def fins(n, r, z, h, depth, thick, m, sweep=0.0, offset=0.0):
     return out
 
 
+def slab(points, thickness, material, axis='Y', offset=0.0, name='slab', bevel=0.004):
+    """A flat plate cut to a 2D outline. axis 'Y': points are (x, z), the plate lies across Y at `offset`.
+    axis 'X': points are (y, z), the plate lies across X at `offset`."""
+    import bpy, bmesh
+    from studio import _finish
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    vs = []
+    for a, b in points:
+        vs.append(bm.verts.new((a, offset, b) if axis == 'Y' else (offset, a, b)))
+    f = bm.faces.new(vs)
+    ex = bmesh.ops.extrude_face_region(bm, geom=[f])
+    shift = (0, thickness, 0) if axis == 'Y' else (thickness, 0, 0)
+    bmesh.ops.translate(bm, vec=shift, verts=[e for e in ex['geom'] if isinstance(e, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    return _finish(o, material, bevel, smooth=False)
+
+
+def shuttle():
+    """The full launch stack: orange external tank, two boosters, the orbiter on the tank's back (facing the camera)."""
+    parts = []
+    w = enamel(WHITE, 'orb-white', 0.3)
+    blk = enamel('#151517', 'tiles', 0.5)
+    foam = bumped(mat('et-foam', hexc('#c4631f'), rough=0.62, coat=0.25), scale=60, strength=0.18)
+    srb = panel_lines(enamel('#f1efe9', 'srb', 0.3), 0.16, 0.25, 0)
+    # External tank.
+    parts.append(cyl(0.143, 1.3, 0.0, panel_lines(foam, 0.2, 0.2, 0), verts=64, name='et'))
+    parts.append(cyl(0.143, 0.18, 1.3, foam, r2=0.085, verts=64, name='et-ogive'))
+    parts.append(cyl(0.085, 0.12, 1.48, foam, r2=0.012, verts=64, name='et-nose'))
+    parts.append(cyl(0.012, 0.05, 1.6, metal('#bfc2c6', 'et-spike', 0.3), r2=0.002, verts=16))
+    for z in (0.42, 0.98):
+        parts.append(cyl(0.145, 0.012, z, mat('et-ring', hexc('#9d4d18'), rough=0.6), verts=64))
+    # Solid rocket boosters.
+    for s in (-1, 1):
+        x = s * 0.218
+        parts.append(cyl(0.085, 0.09, 0.0, enamel('#e7e4dc', 'skirt', 0.35), x=x, r2=0.063, verts=48, name='aft-skirt'))
+        parts.append(cyl(0.063, 1.31, 0.09, srb, x=x, verts=48, name='srb'))
+        for z in (0.38, 0.68, 0.98):
+            parts.append(cyl(0.065, 0.014, z, metal('#b9bcc0', 'joint', 0.3), x=x, verts=48))
+        parts.append(cyl(0.063, 0.1, 1.40, w, x=x, r2=0.05, verts=48))
+        parts.append(cyl(0.05, 0.08, 1.50, w, x=x, r2=0.012, verts=48, name='srb-nose'))
+        parts.append(nozzle(0.05, 0.08, 0.0, metal('#4a4b4e', 'srb-noz', 0.4), x))
+        parts.append(rod((x * 0.7, 0, 1.2), (x * 0.4, 0, 1.2), 0.01, metal('#8d9095', 'strut', 0.3)))
+    # The orbiter, belly on the tank, its back toward the camera (-Y).
+    y0 = -0.255
+    zb = 0.16
+    fus = cyl(0.09, 0.98, zb, panel_lines(enamel(WHITE, 'orb-body', 0.3), 0.09, 0.25, 0), y=y0, verts=48, name='orb-fuselage')
+    fus.scale = (1.0, 0.95, 1.0)
+    parts.append(fus)
+    parts.append(cyl(0.09, 0.16, zb + 0.98, w, y=y0, r2=0.055, verts=48, name='orb-nose'))
+    parts.append(cyl(0.055, 0.06, zb + 1.14, blk, y=y0, r2=0.012, verts=48, name='orb-nose-cap'))
+    for dx in (-0.03, 0.0, 0.03):
+        parts.append(box(0.022, 0.01, 0.022, loc=(dx, y0 - 0.088, zb + 1.03), material=mat('win', (0.01, 0.01, 0.012), rough=0.05), bevel=0.002))
+    # Payload bay door seams.
+    seam = mat('seam', (0.05, 0.05, 0.055), rough=0.5)
+    for dx in (-0.06, 0.0, 0.06):
+        parts.append(box(0.004, 0.006, 0.6, loc=(dx, y0 - 0.088, zb + 0.6), material=seam, bevel=0.0))
+    # Double-delta wings in one plate, black leading edges.
+    half = [(0.06, 0.0), (0.42, 0.0), (0.42, 0.07), (0.19, 0.45), (0.11, 0.82), (0.06, 0.82)]
+    for s in (-1, 1):
+        pts = [(s * px, zb + pz) for px, pz in half]
+        if s < 0:
+            pts = pts[::-1]
+        parts.append(slab(pts, 0.03, w, axis='Y', offset=y0 + 0.02, name='wing'))
+        parts.append(rod((s * 0.42, y0 + 0.035, zb + 0.075), (s * 0.19, y0 + 0.035, zb + 0.45), 0.011, blk))
+        parts.append(rod((s * 0.19, y0 + 0.035, zb + 0.45), (s * 0.11, y0 + 0.035, zb + 0.82), 0.011, blk))
+    # Vertical fin, pointing at the camera; OMS pods; three main engines.
+    fin = [(-0.08, 0.10), (-0.08, 0.42), (-0.33, 0.12), (-0.33, 0.02)]
+    parts.append(slab([(y0 + a, zb + b) for a, b in fin], 0.022, w, axis='X', offset=-0.011, name='fin'))
+    parts.append(box(0.024, 0.02, 0.2, loc=(0, y0 - 0.2, zb + 0.15), material=blk, bevel=0.004, rot=(rad(-50), 0, 0)))
+    for s in (-1, 1):
+        parts.append(cyl(0.034, 0.22, zb + 0.02, w, x=s * 0.055, y=y0 - 0.07, r2=0.02, verts=32, name='oms'))
+    ssme = metal('#c9ccd0', 'ssme', 0.22)
+    for x, y in ((0.0, y0 - 0.045), (-0.045, y0 + 0.025), (0.045, y0 + 0.025)):
+        parts.append(nozzle(0.034, 0.1, zb, ssme, x, y))
+    return parts
+
+
+def lunar_rover():
+    """Apollo's lunar roving vehicle: open tube chassis, wire-mesh wheels, folding seats, umbrella antenna."""
+    parts = []
+    alu = metal('#cdd1d6', 'lrv', 0.3)
+    tube = metal('#b9bec4', 'lrv-tube', 0.25)
+    dark = enamel('#2b2d30', 'lrv-dark', 0.5)
+    gold = foil('lrv-gold', '#c9973a')
+    # Chassis: floor panels and a tube frame.
+    parts.append(box(1.0, 0.46, 0.025, loc=(0, 0, 0.3), material=bumped(metal('#aeb3b9', 'floor', 0.45), scale=60, strength=0.15), bevel=0.006))
+    for y in (-0.23, 0.23):
+        parts.append(rod((-0.56, y, 0.31), (0.56, y, 0.31), 0.014, tube))
+    for x in (-0.56, -0.18, 0.18, 0.56):
+        parts.append(rod((x, -0.23, 0.31), (x, 0.23, 0.31), 0.012, tube))
+    for xs in (-1, 1):
+        for y in (-0.23, 0.23):
+            parts.append(rod((xs * 0.42, y, 0.31), (xs * 0.42, y + (0.09 if y > 0 else -0.09), 0.2), 0.012, tube))
+    # Wheels: woven mesh with titanium chevrons, dark hubs, beige fenders.
+    mesh_ = bumped(metal('#a6abb1', 'wire', 0.5), scale=140, strength=0.9, kind='voronoi')
+    chev = metal('#d8c58f', 'chevron', 0.3)
+    for x in (-0.42, 0.42):
+        for y in (-0.34, 0.34):
+            wh = cyl(0.165, 0.11, 0.0, mesh_, verts=64, rot=(rad(90), 0, 0), name='wheel')
+            wh.location = (x, y, 0.165)
+            parts.append(wh)
+            for i in range(18):
+                a = i * 2 * math.pi / 18
+                parts.append(box(0.02, 0.112, 0.006, loc=(x + 0.167 * math.cos(a), y, 0.165 + 0.167 * math.sin(a)), material=chev, bevel=0.001, rot=(0, -a + math.pi / 2, 0)))
+            hub = cyl(0.06, 0.12, 0.0, dark, verts=32, rot=(rad(90), 0, 0))
+            hub.location = (x, y, 0.165)
+            parts.append(hub)
+            fender = enamel('#a9a497', 'fender', 0.45)
+            parts.append(box(0.22, 0.13, 0.012, loc=(x, y, 0.355), material=fender, bevel=0.004))
+            for s in (-1, 1):
+                parts.append(box(0.12, 0.13, 0.012, loc=(x + s * 0.15, y, 0.33), material=fender, bevel=0.004, rot=(0, s * rad(28), 0)))
+    # Folding seats: tube frames with blue-grey webbing.
+    web = bumped(enamel('#4c5d74', 'webbing', 0.75), scale=90, strength=0.3)
+    for y in (-0.12, 0.12):
+        parts.append(box(0.17, 0.17, 0.02, loc=(0.0, y, 0.36), material=web, bevel=0.004))
+        parts.append(box(0.02, 0.17, 0.17, loc=(-0.1, y, 0.45), material=web, bevel=0.004, rot=(0, rad(-12), 0)))
+        for dy in (-0.085, 0.085):
+            parts.append(rod((0.08, y + dy, 0.37), (-0.11, y + dy, 0.37), 0.007, tube))
+            parts.append(rod((-0.11, y + dy, 0.37), (-0.13, y + dy, 0.54), 0.007, tube))
+    # Console post, hand controller, battery covers in gold foil, tool pallet.
+    parts.append(rod((0.3, 0, 0.32), (0.3, 0, 0.5), 0.012, tube))
+    parts.append(box(0.06, 0.2, 0.12, loc=(0.31, 0, 0.55), material=dark, bevel=0.006, rot=(0, rad(-20), 0)))
+    parts.append(rod((0.15, 0, 0.33), (0.15, 0, 0.43), 0.008, dark))
+    parts.append(box(0.03, 0.08, 0.015, loc=(0.15, 0, 0.44), material=dark))
+    parts.append(box(0.18, 0.36, 0.08, loc=(0.47, 0, 0.36), material=gold, bevel=0.01))
+    parts.append(box(0.2, 0.4, 0.12, loc=(-0.47, 0, 0.38), material=bumped(metal('#9ca1a7', 'pallet', 0.4), scale=40, strength=0.2), bevel=0.01))
+    # Umbrella high-gain antenna, low-gain helix, TV camera.
+    parts.append(rod((0.45, 0.16, 0.42), (0.47, 0.18, 0.86), 0.008, tube))
+    dish = cyl(0.17, 0.07, 0.0, metal('#e6e7e9', 'umbrella', 0.32), r2=0.012, verts=24, cap=False, name='hga')
+    dish.location = (0.47, 0.18, 0.86)
+    dish.rotation_euler = (rad(-20), rad(10), 0)
+    parts.append(dish)
+    for i in range(8):
+        a = i * math.pi / 4
+        parts.append(rod((0.47, 0.18, 0.89), (0.47 + 0.16 * math.cos(a), 0.18 + 0.16 * math.sin(a), 0.865), 0.003, tube))
+    parts.append(rod((0.45, -0.17, 0.42), (0.45, -0.17, 0.7), 0.006, tube))
+    parts.append(cyl(0.025, 0.12, 0.7, enamel('#e9e7e0', 'lga', 0.4), x=0.45, y=-0.17, verts=16))
+    parts.append(rod((0.55, -0.06, 0.4), (0.56, -0.06, 0.55), 0.008, tube))
+    parts.append(box(0.08, 0.06, 0.06, loc=(0.58, -0.06, 0.58), material=enamel('#e2e0d8', 'tv', 0.35), bevel=0.006))
+    parts.append(cyl(0.018, 0.03, 0.0, mat('lens', (0.01, 0.01, 0.012), rough=0.05), verts=24, rot=(0, rad(90), 0)))
+    parts[-1].location = (0.63, -0.06, 0.58)
+    return parts
+
+
+def mars_rover():
+    """A six-wheeled Mars rover: rocker-bogie legs, camera mast, robotic arm, RTG power unit with fins."""
+    parts = []
+    white = panel_lines(enamel('#e9e7e0', 'rover-body', 0.35), 0.09, 0.25, 6)
+    deck = bumped(metal('#b4b0a6', 'deck', 0.45), scale=30, strength=0.2)
+    anod = metal('#6c7076', 'anod', 0.35)
+    alu = metal('#c3c7cc', 'rover-alu', 0.3)
+    dark = enamel('#232427', 'rover-dark', 0.45)
+    lens = mat('lens', (0.01, 0.01, 0.012), rough=0.04, coat=1.0)
+    parts.append(box(0.72, 0.5, 0.2, loc=(0, 0, 0.44), material=white, bevel=0.015, name='body'))
+    parts.append(box(0.7, 0.48, 0.02, loc=(0, 0, 0.55), material=deck, bevel=0.004))
+    for x, y, sx, sy in ((0.12, -0.1, 0.16, 0.12), (-0.08, 0.12, 0.2, 0.14), (0.2, 0.14, 0.1, 0.1)):
+        parts.append(box(sx, sy, 0.05, loc=(x, y, 0.585), material=alu, bevel=0.006))
+    # RTG power unit at the back, angled, with fins.
+    # Built standing at the origin, fins radial, then tipped back into place.
+    rtg = [cyl(0.075, 0.26, -0.13, anod, verts=32, name='rtg')]
+    for i in range(8):
+        a = i * math.pi / 4
+        rtg.append(box(0.07, 0.006, 0.24, loc=(0.1 * math.cos(a), 0.1 * math.sin(a), 0), material=dark, bevel=0.001, rot=(0, 0, a)))
+    rtg = join(rtg, 'rtg')
+    rtg.rotation_euler = (0, rad(-62), 0)
+    rtg.location = (-0.46, 0, 0.58)
+    parts.append(rtg)
+    # Mast and head.
+    parts.append(rod((0.3, -0.18, 0.56), (0.3, -0.18, 1.02), 0.022, alu))
+    parts.append(box(0.1, 0.22, 0.09, loc=(0.31, -0.18, 1.07), material=white, bevel=0.012, name='head'))
+    for dy in (-0.06, 0.06):
+        c = cyl(0.022, 0.02, 0.0, lens, verts=24, rot=(0, rad(90), 0)); c.location = (0.365, -0.18 + dy, 1.06); parts.append(c)
+    c = cyl(0.03, 0.03, 0.0, lens, verts=32, rot=(0, rad(90), 0)); c.location = (0.37, -0.18, 1.1); parts.append(c)
+    # High-gain antenna (hexagonal), UHF.
+    parts.append(rod((-0.18, 0.18, 0.56), (-0.18, 0.18, 0.66), 0.015, alu))
+    hga = cyl(0.11, 0.025, 0.0, metal('#d9dadc', 'hga', 0.25), verts=6); hga.location = (-0.18, 0.18, 0.68); hga.rotation_euler = (rad(25), rad(-10), 0); parts.append(hga)
+    parts.append(cyl(0.03, 0.1, 0.56, alu, x=-0.05, y=-0.16, verts=16))
+    # Robotic arm, folded at the front, with its tool turret.
+    j = [(0.36, -0.16, 0.46), (0.5, -0.16, 0.44), (0.5, 0.12, 0.38), (0.44, 0.12, 0.3)]
+    for a, b in zip(j, j[1:]):
+        parts.append(rod(a, b, 0.018, alu))
+        parts.append(sphere(0.026, b, dark, segs=16, rings=8))
+    parts.append(cyl(0.06, 0.07, 0.22, dark, x=0.44, y=0.12, verts=24))
+    for i in range(4):
+        a = i * math.pi / 2
+        parts.append(box(0.03, 0.03, 0.05, loc=(0.44 + 0.06 * math.cos(a), 0.12 + 0.06 * math.sin(a), 0.24), material=alu, bevel=0.004))
+    # Six wheels with grousers, on rocker-bogie legs.
+    wheel = metal('#b9bdc3', 'rover-wheel', 0.32)
+    for x in (0.34, 0.0, -0.32):
+        for s in (-1, 1):
+            y = s * 0.36
+            w_ = cyl(0.105, 0.09, 0.0, wheel, verts=48, rot=(rad(90), 0, 0), name='wheel'); w_.location = (x, y, 0.105); parts.append(w_)
+            for i in range(16):
+                a = i * 2 * math.pi / 16
+                parts.append(box(0.012, 0.092, 0.01, loc=(x + 0.106 * math.cos(a), y, 0.105 + 0.106 * math.sin(a)), material=wheel, bevel=0.001, rot=(0, -a + math.pi / 2, 0)))
+            hub = cyl(0.035, 0.095, 0.0, dark, verts=24, rot=(rad(90), 0, 0)); hub.location = (x, y, 0.105); parts.append(hub)
+            parts.append(rod((x, y - s * 0.0, 0.105), (x, s * 0.3, 0.27), 0.014, anod))
+    for s in (-1, 1):
+        y = s * 0.3
+        parts.append(rod((0.0, y, 0.42), (0.34, y, 0.27), 0.016, anod))
+        parts.append(rod((0.0, y, 0.42), (-0.16, y, 0.3), 0.016, anod))
+        parts.append(rod((0.0, y, 0.27), (-0.32, y, 0.27), 0.016, anod))
+        parts.append(sphere(0.03, (0.0, y, 0.42), dark, segs=16, rings=8))
+        parts.append(sphere(0.025, (-0.16, y, 0.3), dark, segs=16, rings=8))
+    parts.append(rod((0.05, -0.3, 0.57), (0.05, 0.3, 0.57), 0.012, anod))
+    return parts
+
+
 # ─── The models. Each returns (parts, z of its own bottom) built standing at z = 0. ───
 
 def saturn_v():
@@ -143,32 +357,6 @@ def lunar_module():
     return parts
 
 
-def lunar_rover():
-    parts = []
-    alu = metal('#c9cdd2', 'lrv', 0.35)
-    mesh_ = metal('#a8adb3', 'wheel', 0.5)
-    parts.append(box(1.05, 0.5, 0.05, loc=(0, 0, 0.3), material=alu, bevel=0.01))
-    for x in (-0.38, 0.38):
-        for y in (-0.33, 0.33):
-            wh = cyl(0.17, 0.1, 0.0, bumped(metal('#a3a8ae', 'tread', 0.55), scale=90, strength=0.6, kind='voronoi'), verts=48, rot=(rad(90), 0, 0))
-            wh.location = (x, y + 0.05, 0.17)
-            hub = cyl(0.07, 0.11, 0.0, metal('#6e7378', 'hub', 0.35), verts=24, rot=(rad(90), 0, 0))
-            hub.location = (x, y + 0.055, 0.17)
-            parts += [wh, hub]
-            parts.append(box(0.34, 0.12, 0.02, loc=(x, y, 0.33), material=enamel('#b99a62', 'fender', 0.5), bevel=0.01))
-    # Two seats, the console, the umbrella antenna.
-    seat = enamel('#3d4a5a', 'seat', 0.6)
-    for y in (-0.12, 0.12):
-        parts.append(box(0.16, 0.18, 0.03, loc=(0.05, y, 0.35), material=seat))
-        parts.append(box(0.03, 0.18, 0.16, loc=(-0.04, y, 0.43), material=seat))
-    parts.append(box(0.08, 0.3, 0.14, loc=(0.32, 0, 0.42), material=enamel('#2a2c2f', 'console', 0.5)))
-    parts.append(rod((0.42, 0.15, 0.32), (0.45, 0.18, 0.75), 0.008, alu))
-    parts.append(cyl(0.16, 0.08, 0.72, metal('#e9eaec', 'umbrella', 0.25), x=0.45, y=0.18, r2=0.005, verts=12))
-    parts.append(rod((-0.45, -0.1, 0.32), (-0.42, -0.1, 0.58), 0.006, alu))
-    parts.append(box(0.06, 0.08, 0.06, loc=(-0.42, -0.1, 0.6), material=enamel('#d9d7cf', 'cam', 0.4)))
-    return parts
-
-
 def voyager():
     parts = []
     dish = metal('#efefea', 'dish', 0.3)
@@ -189,28 +377,6 @@ def voyager():
         parts.append(cyl(0.06, 0.08, 0.68, metal('#4b4c4e', 'rtg', 0.45), x=-0.55 - d, rot=(0, rad(80), 0)))
     parts.append(rod((0.1, 0.1, 0.82), (0.55, 0.45, 0.65), 0.01, metal('#9da2a8', 'boom3', 0.3)))
     parts.append(box(0.14, 0.1, 0.1, loc=(0.58, 0.48, 0.64), material=foil('sci', '#b88a35')))
-    return parts
-
-
-def shuttle():
-    parts = []
-    w = enamel(WHITE, 'orb-white', 0.3)
-    blk = enamel('#151517', 'tiles', 0.55)
-    # Fuselage along +Y (nose to -Y), lying on its back wheels; we stand it nose-up later.
-    fus = cyl(0.17, 1.15, 0.0, w, verts=48, name='fuselage')
-    nose = cyl(0.17, 0.32, 1.15, blk, r2=0.02, verts=48, name='nose')
-    nose_w = cyl(0.172, 0.18, 1.15, w, r2=0.12, verts=48, name='nose-white')
-    parts += [fus, nose_w, nose]
-    # Delta wings: thin wedges, black on the leading edge.
-    for s in (-1, 1):
-        wing = box(0.62, 0.035, 0.7, loc=(s * 0.38, 0.0, 0.28), material=w, bevel=0.01, rot=(0, s * rad(-28), 0))
-        lead = box(0.06, 0.04, 0.6, loc=(s * 0.52, 0.0, 0.46), material=blk, bevel=0.01, rot=(0, s * rad(-58), 0))
-        parts += [wing, lead]
-    parts.append(box(0.04, 0.32, 0.44, loc=(0, 0.25, 0.1), material=w, bevel=0.01, rot=(rad(-25), 0, 0), name='tail'))
-    for x in (-0.07, 0.07, 0):
-        parts.append(nozzle(0.06, 0.12, 0.0, metal('#5d5e60', 'ssme', 0.35), x, -0.02 if x else 0.08))
-    parts.append(box(0.2, 0.3, 0.6, loc=(0, -0.13, 0.6), material=enamel('#f4f3ef', 'bay', 0.35), bevel=0.02))
-    parts.append(box(0.14, 0.05, 0.08, loc=(0, -0.16, 1.06), material=mat('cockpit', (0.02, 0.02, 0.025), rough=0.05)))
     return parts
 
 
@@ -278,28 +444,6 @@ def falcon_9():
         a = i * 2 * math.pi / 8
         r = 0 if i == 8 else 0.075
         parts.append(nozzle(0.032, 0.07, 0.0, metal('#3f4043', 'merlin', 0.4), r * math.cos(a), r * math.sin(a)))
-    return parts
-
-
-def mars_rover():
-    parts = []
-    w = enamel('#ecebe6', 'rover-body', 0.35)
-    alu = metal('#b6bbc2', 'rover-alu', 0.35)
-    wheel = metal('#9ca1a8', 'rover-wheel', 0.45)
-    parts.append(box(0.8, 0.5, 0.18, loc=(0, 0, 0.45), material=w, bevel=0.015, name='body'))
-    parts.append(box(0.26, 0.4, 0.22, loc=(-0.42, 0, 0.5), material=enamel('#e6e2d8', 'rtg', 0.4), bevel=0.02, rot=(0, rad(-25), 0)))
-    for x in (-0.33, 0.0, 0.33):
-        for s in (-1, 1):
-            parts.append(cyl(0.11, 0.1, 0.0, wheel, x=x, y=s * 0.34, rot=(rad(90), 0, 0), name='wheel'))
-            parts[-1].location = (x, s * 0.34, 0.11)
-            parts.append(rod((x, s * 0.3, 0.13), (x * 0.6, s * 0.28, 0.4), 0.02, alu))
-    parts.append(rod((0.25, -0.15, 0.54), (0.25, -0.15, 0.98), 0.025, alu))
-    parts.append(box(0.18, 0.1, 0.1, loc=(0.25, -0.15, 1.02), material=enamel('#e3e1da', 'head', 0.35), bevel=0.01))
-    for dx in (-0.05, 0.05):
-        parts.append(cyl(0.02, 0.02, 1.0, mat('lens', (0.01, 0.01, 0.012), rough=0.05), x=0.25 + dx, y=-0.2, rot=(rad(90), 0, 0)))
-    parts.append(rod((0.4, 0.15, 0.45), (0.62, 0.22, 0.35), 0.02, alu))
-    parts.append(box(0.08, 0.08, 0.1, loc=(0.64, 0.23, 0.3), material=alu))
-    parts.append(cyl(0.1, 0.015, 0.54, metal('#e8e9ea', 'hga', 0.2), x=-0.1, y=0.18, rot=(rad(20), 0, 0)))
     return parts
 
 
@@ -394,7 +538,7 @@ MODELS = {
     'FLEET-LUNAR-MODULE': (3, 'Lunar Module', lunar_module, {'upright': True, 'on_base': True}),
     'FLEET-LUNAR-ROVER': (4, 'Lunar Rover', lunar_rover, {'upright': True, 'on_base': True, 'turn': -30}),
     'FLEET-VOYAGER': (5, 'Voyager', voyager, {'upright': True, 'turn': 20}),
-    'FLEET-SHUTTLE': (6, 'Space Shuttle', shuttle, {'upright': True, 'tilt': -18}),
+    'FLEET-SHUTTLE': (6, 'Space Shuttle', shuttle, {'upright': True, 'turn': -32}),
     'FLEET-HUBBLE': (7, 'Hubble', hubble, {'upright': True, 'tilt': -25, 'turn': 25}),
     'FLEET-ISS': (8, 'Space Station', iss, {'upright': True, 'turn': 15}),
     'FLEET-FALCON-9': (9, 'Falcon 9', falcon_9, {'upright': True}),

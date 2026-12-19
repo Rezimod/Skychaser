@@ -65,6 +65,9 @@ def main():
     samples = 96
     if '--out' in args:
         i = args.index('--out'); out = args[i + 1]; del args[i:i + 2]
+    cutout = '--cutout' in args
+    if cutout:
+        args.remove('--cutout')
     if '--samples' in args:
         i = args.index('--samples'); samples = int(args[i + 1]); del args[i:i + 2]
     os.makedirs(out, exist_ok=True)
@@ -83,15 +86,30 @@ def main():
         target = Vector(((lo.x + hi.x) / 2, 0, lo.z + h * 0.5))
         studio_accent = accent
         studio.studio(accent=accent, backlight=items_backlight(d))
+        if cutout:
+            # A clean cut-out: backdrop and floor unseen by the camera (the floor still lights the item), the rest transparent.
+            s.render.film_transparent = True
+            s.render.resolution_percentage = 125
+            s.cycles.film_transparent_glass = True
+            for o in bpy.data.objects:
+                if o.name == 'backdrop':
+                    o.visible_camera = False
+                    o.visible_glossy = False
+                if o.name == 'floor':
+                    o.visible_camera = False
         lens = 70
         fov_h = 2 * math.atan(12 / lens)  # vertical, sensor 24 mm
         need = max(h / (0.77 if d.startswith('FLEET-') else 0.74), (hi.x - lo.x) / (0.753 * (0.80 if d.startswith('FLEET-') else 0.72)))
         dist = need / 2 / math.tan(fov_h / 2) + max(hi.y, -lo.y)
         studio.camera(target=(target.x, 0, target.z), dist=dist, height=target.z + dist * 0.16, lens=lens)
         png = os.path.join('/tmp', f'g3d-{d}.png')
+        if cutout:
+            s.render.image_settings.color_mode = 'RGBA'
+            png = os.path.join(out, f'{d}.png')
         studio.render(png)
         from PIL import Image
-        Image.open(png).convert('RGB').save(os.path.join(out, f'{d}.webp'), quality=88, method=6)
+        if not cutout:
+            Image.open(png).convert('RGB').save(os.path.join(out, f'{d}.webp'), quality=88, method=6)
         print('rendered', d, flush=True)
 
 

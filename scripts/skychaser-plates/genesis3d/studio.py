@@ -198,7 +198,7 @@ def box(sx, sy, sz, loc=(0, 0, 0), material=None, bevel=0.004, rot=None, name='b
     o = bpy.context.active_object
     o.name = name
     o.scale = (sx, sy, sz)
-    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if rot:
         o.rotation_euler = rot
     return _finish(o, material, bevel, smooth=False)
@@ -210,7 +210,7 @@ def sphere(r, loc=(0, 0, 0), material=None, segs=96, rings=48, scale=None, name=
     o.name = name
     if scale:
         o.scale = scale
-        bpy.ops.object.transform_apply(scale=True)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return _finish(o, material, bevel)
 
 
