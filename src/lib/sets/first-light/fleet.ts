@@ -7,9 +7,10 @@
  * up to rare on 2026-12-19: a model worth about $24 can't sit in a Starter's
  * base odds). Every Fleet
  * card is a card first and a model second: whoever holds an edition can
- * redeem it for the metal model it shows. Each card's art is the maker's own
- * product photograph of that model (Metal Earth, credited in photos.json),
- * cut out and set in front of the sky by scripts/skychaser-plates/showcase.py.
+ * redeem it for the metal model it shows. Each card's art is a studio render
+ * of Skychaser's own die-cast model on the Fleet stand, built and lit in 3D by
+ * scripts/skychaser-plates/genesis3d/ (2026-12-18; it replaced another maker's
+ * product photographs, which can't stand for a model Skychaser makes).
  */
 
 import { authorKept, type AuthoredCard } from '../build';

@@ -178,7 +178,7 @@ export default async function CardPage({ params }: { params: Promise<{ designati
           <figure className="sd-realphoto">
             <img src={photo.file} alt={photo.kind === 'impression' ? `An artist’s impression of ${seed.name}` : `${seed.name}, photographed by ${photo.source}`} loading="lazy" decoding="async" />
             <figcaption className="sd-caption">
-              {photo.credit} · <a href={photo.url} target="_blank" rel="noopener noreferrer" className="sd-link">{photo.license}</a>
+              {photo.credit} · {photo.url ? <a href={photo.url} target="_blank" rel="noopener noreferrer" className="sd-link">{photo.license}</a> : photo.source}
             </figcaption>
           </figure>
         </section>

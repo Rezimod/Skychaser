@@ -99,7 +99,7 @@ export const NEW_STONE_CARDS: AuthoredCard[] = [
   stone({
     designation: 'ROSE-QUARTZ', name: 'Rose Quartz', objectType: 'pink quartz', rarity: 'common',
     catalogRef: 'Quartz, SiO₂',
-    stats: [['MINERAL', 'Quartz'], ['COLOUR', 'Fibres of dumortierite'], ['HARDNESS', '7 Mohs']],
+    stats: [['MINERAL', 'Quartz'], ['PINK FROM', 'Fine fibres'], ['HARDNESS', '7 Mohs']],
     line: 'Quartz turned pink by fibres finer than a hair.',
     story: ['The colour comes from microscopic fibres inside the crystal.', 'Polished, some pieces show a six-rayed star.'],
     glow: '#f0b3bd',
@@ -171,7 +171,7 @@ export const NEW_STONE_CARDS: AuthoredCard[] = [
   stone({
     designation: 'SAHARA-CHONDRITE', name: 'Sahara Chondrite', objectType: 'stony meteorite', rarity: 'common',
     catalogRef: 'NWA, unclassified',
-    stats: [['TYPE', 'Ordinary chondrite'], ['FOUND', 'Sahara'], ['SPECIMEN', '~3 g']],
+    stats: [['TYPE', 'Chondrite'], ['FOUND', 'Sahara'], ['SPECIMEN', '~3 g']],
     line: 'A stone from the asteroid belt, found on desert sand.',
     story: ['Its round grains, chondrules, melted before the planets formed.', 'The Sahara keeps meteorites dry and easy to see.'],
     glow: '#8c6b4c',
@@ -220,7 +220,7 @@ export const NEW_STONE_CARDS: AuthoredCard[] = [
   stone({
     designation: 'PERIDOT', name: 'Peridot', objectType: 'gem olivine', rarity: 'rare',
     catalogRef: 'Olivine, (Mg,Fe)₂SiO₄',
-    stats: [['MINERAL', 'Olivine'], ['IN SPACE', 'Pallasites, comets'], ['CUT', 'Faceted']],
+    stats: [['MINERAL', 'Olivine'], ['IN SPACE', 'Pallasites'], ['CUT', 'Faceted']],
     line: 'The green gem that also falls from space inside pallasites.',
     story: ['Olivine crystals sit in the iron of pallasite meteorites.', 'NASA’s Stardust probe found it in a comet’s dust.'],
     glow: '#9cc23a',
@@ -266,8 +266,8 @@ export const NEW_STONE_CARDS: AuthoredCard[] = [
     glow: '#8e9196',
   }),
   stone({
-    designation: 'CHONDRITE-SLICE', name: 'Chondrite Window Slice', objectType: 'polished meteorite slice', rarity: 'rare',
-    catalogRef: 'NWA ordinary chondrite',
+    designation: 'CHONDRITE-SLICE', name: 'Chondrite Window Slice', objectType: 'meteorite slice', rarity: 'rare',
+    catalogRef: 'NWA chondrite',
     stats: [['TYPE', 'Chondrite slice'], ['FACE', 'Cut and polished'], ['SPECIMEN', '~10 g']],
     line: 'A polished window into rock older than the planets.',
     story: ['The cut shows round chondrules and bright flecks of metal.', 'Each chondrule was a molten drop in the early Solar System.'],
@@ -458,8 +458,8 @@ export const VINTAGE_CARDS: AuthoredCard[] = [
     glow: '#d4a54a',
   }),
   vintage({
-    designation: 'VINTAGE-ADRIANOV', name: 'Adrianov Compass', objectType: 'Soviet military compass', rarity: 'rare',
-    catalogRef: 'USSR, after 1907 design',
+    designation: 'VINTAGE-ADRIANOV', name: 'Adrianov Compass', objectType: 'Soviet army compass', rarity: 'rare',
+    catalogRef: 'USSR, 1907 design',
     stats: [['DESIGN', '1907'], ['BODY', 'Metal'], ['DIAL', 'Luminous']],
     line: 'The Russian army compass, made for a century to the same design.',
     story: ['Vladimir Adrianov designed it in 1907.', 'Its glowing dial let soldiers march by night.'],
@@ -475,7 +475,7 @@ export const VINTAGE_CARDS: AuthoredCard[] = [
   }),
   vintage({
     designation: 'VINTAGE-KOMZ-MONOCULAR', name: 'KOMZ 8x30 Monocular', objectType: 'Soviet monocular', rarity: 'epic',
-    catalogRef: 'Kazan Optical-Mechanical Plant',
+    catalogRef: 'Kazan, USSR',
     stats: [['MADE', 'Kazan, USSR'], ['POWER', '8x30'], ['GLASS', 'Coated optics']],
     line: 'Soviet optics from the Kazan works, eight times closer.',
     story: ['The Kazan plant made optics for the Soviet army and navy.', 'Eight times is enough to see Jupiter’s moons as dots.'],

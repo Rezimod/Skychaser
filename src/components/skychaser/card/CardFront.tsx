@@ -1,7 +1,7 @@
 import { memo, type CSSProperties, type ReactNode } from 'react';
 import FadeImg from '../FadeImg';
 import type { Plate } from '@/lib/skychaser/plate';
-import { perkFor } from '@/lib/skychaser/perks';
+import { isChase, isItem, perkFor } from '@/lib/skychaser/perks';
 import { cardPriceUsd } from '@/lib/skychaser/economics';
 import { SHELF_BY_DESIGNATION } from '@/lib/sets/shelf';
 import ACCENTS from '@/lib/skychaser/accents.json';
@@ -23,7 +23,7 @@ type Props = {
 };
 
 /** The card's picture: a real photograph where one reads well (scripts/skychaser-plates/real.py), else its painted scene. */
-export const artFor = (designation: string, small = false) => `/cards/art/${small ? 'sm/' : ''}${designation}.webp?v=7`;
+export const artFor = (designation: string, small = false) => `/cards/art/${small ? 'sm/' : ''}${designation}.webp?v=8`;
 
 /** The card's colour, sampled from its own picture (scripts/skychaser-plates/accents.ts). */
 export const accentFor = (designation: string) => (ACCENTS as Record<string, string>)[designation] ?? '#dfe3ea';
@@ -55,6 +55,7 @@ function CardFront({ plate, capture, priority = false, small = false, price, sub
   const perk = perkFor(plate.designation, plate.rarity);
   const shown = price ?? `$${cardPriceUsd(plate.designation, plate.rarity)}`;
   const foot = sub ?? `${Number(plate.of)} editions`;
+  const stamp = isItem(plate.designation) ? 'Real item' : isChase(plate.designation) ? 'Telescope hunt' : null;
 
   return (
     <div
@@ -70,6 +71,12 @@ function CardFront({ plate, capture, priority = false, small = false, price, sub
         <div className="sdc-art">
           <FadeImg src={source} alt="" priority={priority} />
           {MISSION[plate.designation] && <AgencyBadge agencies={['NASA']} label={MISSION[plate.designation]} className="sdc-mission" />}
+          {stamp && !MISSION[plate.designation] && (
+            <span className="sdc-stamp" data-kind={stamp === 'Real item' ? 'item' : 'chase'}>
+              <i aria-hidden="true" />
+              {stamp}
+            </span>
+          )}
         </div>
         <div className="sdc-caption">
           <div className="sdc-title">
@@ -83,6 +90,7 @@ function CardFront({ plate, capture, priority = false, small = false, price, sub
           </div>
         </div>
       </div>
+      {plate.rarity !== 'common' && <div className="sdc-foil" aria-hidden="true" />}
       <div className="sdc-glare" aria-hidden="true" />
     </div>
   );

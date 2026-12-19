@@ -410,7 +410,7 @@ if (AUTHORED.size !== ORDER.length || ORDER.some((d) => !AUTHORED.has(d))) {
 }
 
 /**
- * Taken off the shelf on 2026-12-19: physical telescopes and binoculars are bulky, cost a lot to ship
+ * Taken off the shelf on 2026-12-18: physical telescopes and binoculars are bulky, cost a lot to ship
  * and eat a capsule's margin, and the bronze mirror is a museum piece we can't source. Sealed from
  * this moment: not drawn, not sold, not shown on the set page. No edition of any was sold.
  */
@@ -419,7 +419,7 @@ export const RETIRED = new Set([
   'BINO-8X21', 'NATGEO-10X25', 'FORESEEN-10X50', 'NATGEO-8X42', 'LANDSCOUT-8X40',
   'BRONZE-MIRROR',
 ]);
-export const RETIRED_AT_UTC = '2026-12-19T00:00:00Z';
+export const RETIRED_AT_UTC = '2026-12-18T00:00:00Z';
 
 /**
  * Where each card is sold. Paid capsules hold only what you can hold, plus the telescope-chase

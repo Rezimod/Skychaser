@@ -422,3 +422,38 @@ def bounds(objs):
 
 def descendants(root):
     return [root, *root.children_recursive]
+
+
+def panel_lines(m, spacing=0.09, depth=0.35, vertical=8):
+    """Engraved panel lines on a painted body: rings every `spacing` up the body, and seams around it."""
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs[0])
+    # Rings: a narrow dip every `spacing` in z.
+    mz = nt.nodes.new('ShaderNodeMath'); mz.operation = 'DIVIDE'; mz.inputs[1].default_value = spacing
+    nt.links.new(sep.outputs['Z'], mz.inputs[0])
+    fz = nt.nodes.new('ShaderNodeMath'); fz.operation = 'PINGPONG'; fz.inputs[1].default_value = 0.5
+    nt.links.new(mz.outputs[0], fz.inputs[0])
+    sz = nt.nodes.new('ShaderNodeMath'); sz.operation = 'GREATER_THAN'; sz.inputs[1].default_value = 0.47
+    nt.links.new(fz.outputs[0], sz.inputs[0])
+    out = sz.outputs[0]
+    if vertical:
+        at = nt.nodes.new('ShaderNodeMath'); at.operation = 'ARCTAN2'
+        nt.links.new(sep.outputs['Y'], at.inputs[0]); nt.links.new(sep.outputs['X'], at.inputs[1])
+        ma = nt.nodes.new('ShaderNodeMath'); ma.operation = 'MULTIPLY'; ma.inputs[1].default_value = vertical / (2 * math.pi)
+        nt.links.new(at.outputs[0], ma.inputs[0])
+        fa = nt.nodes.new('ShaderNodeMath'); fa.operation = 'PINGPONG'; fa.inputs[1].default_value = 0.5
+        nt.links.new(ma.outputs[0], fa.inputs[0])
+        sa = nt.nodes.new('ShaderNodeMath'); sa.operation = 'GREATER_THAN'; sa.inputs[1].default_value = 0.485
+        nt.links.new(fa.outputs[0], sa.inputs[0])
+        mx = nt.nodes.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'
+        nt.links.new(out, mx.inputs[0]); nt.links.new(sa.outputs[0], mx.inputs[1])
+        out = mx.outputs[0]
+    inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
+    nt.links.new(out, inv.inputs[1])
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = depth; bump.inputs['Distance'].default_value = 0.002
+    nt.links.new(inv.outputs[0], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return m

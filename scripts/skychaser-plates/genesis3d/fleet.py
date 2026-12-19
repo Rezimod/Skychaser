@@ -8,7 +8,7 @@ Original models drawn for Skychaser; no maker's product or logo.
 
 import math
 from math import radians as rad
-from studio import (cyl, box, sphere, torus, rod, text, group, join, enamel, metal, foil, banded, mat, hexc, bumped)
+from studio import (cyl, box, sphere, torus, rod, text, group, join, enamel, metal, foil, banded, mat, hexc, bumped, panel_lines)
 
 WHITE = '#eeebe3'
 BLACK = '#121214'
@@ -54,13 +54,12 @@ def saturn_v():
     w, k = hexc(WHITE), hexc(BLACK)
     R = 0.18
     # S-IC: white with the black roll pattern; S-II white with a black ring; S-IVB with black panels.
-    sic = banded('sic', [w, k, w, k, w], stops=[0.12, 0.32, 0.55, 0.62], axis='Z')
-    sic_roll = banded('sic-roll', [w, k, w, k], angular=4, stops=[0.25, 0.5, 0.75])
+    sic_roll = panel_lines(banded('sic-roll', [w, k, w, k], angular=4, stops=[0.25, 0.5, 0.75]), 0.1, 0.3, 16)
     parts = []
     parts.append(cyl(R, 0.62, 0.0, sic_roll, name='S-IC-lower'))
     parts.append(cyl(R, 0.10, 0.62, enamel(WHITE, 'w1'), name='S-IC-top'))
     parts.append(cyl(R, 0.06, 0.72, enamel(BLACK, 'inter1'), name='interstage'))
-    parts.append(cyl(R, 0.5, 0.78, enamel(WHITE, 'S-II'), name='S-II'))
+    parts.append(cyl(R, 0.5, 0.78, panel_lines(enamel(WHITE, 'S-II'), 0.085, 0.3, 16), name='S-II'))
     parts.append(cyl(R, 0.04, 1.28, enamel(BLACK, 'b2'), name='S-II-band'))
     parts.append(cyl(R, 0.05, 1.32, enamel(WHITE, 'w2'), name='S-II-top'))
     parts.append(cyl(R, 0.06, 1.37, enamel(WHITE, 'w3'), r2=0.13, name='taper'))
@@ -71,6 +70,9 @@ def saturn_v():
     parts.append(cyl(0.12, 0.11, 1.855, metal('#e3e5e8', 'sm', 0.18), name='SM'))
     parts.append(cyl(0.12, 0.11, 1.965, metal('#ececee', 'cm', 0.12), r2=0.03, name='CM'))
     # Launch escape tower: a lattice reads as a thin red-black rod and rocket at this size.
+    ink = enamel('#111113', 'stencil', rough=0.4)
+    for i, ch in enumerate('USA'):
+        parts.append(text(ch, 0.062, (0.0, -R - 0.002, 1.14 - i * 0.075), ink, extrude=0.0015))
     les = enamel('#9a2a22', 'les', rough=0.35)
     for i in range(4):
         a = i * math.pi / 2 + math.pi / 4
@@ -258,7 +260,10 @@ def falcon_9():
     parts = []
     w = enamel('#f3f2ee', 'f9-white', 0.28)
     blk = enamel('#141416', 'f9-black', 0.4)
-    parts.append(cyl(0.12, 1.55, 0.0, w, verts=48, name='first-stage'))
+    parts.append(cyl(0.12, 1.55, 0.0, panel_lines(enamel('#f3f2ee', 'f9-body', 0.28), 0.12, 0.25, 0), verts=48, name='first-stage'))
+    ink = enamel('#1b1b1d', 'f9-ink', 0.4)
+    for i, ch in enumerate('SKYCHASER'):
+        parts.append(text(ch, 0.045, (0.0, -0.122, 1.25 - i * 0.055), ink, extrude=0.0015))
     parts.append(cyl(0.122, 0.14, 1.55, blk, verts=48, name='interstage'))
     parts.append(cyl(0.12, 0.42, 1.69, w, verts=48, name='second-stage'))
     # Dragon capsule on top: white with a black trunk band.
@@ -311,7 +316,7 @@ def artemis():
     parts.append(cyl(0.07, 0.12, 2.24, enamel('#f3f2ee', 'lav2', 0.3), r2=0.02))
     parts.append(cyl(0.015, 0.12, 2.36, enamel('#9a2a22', 'abort', 0.35), r2=0.004, verts=16))
     for s in (-1, 1):
-        parts.append(cyl(0.085, 1.65, -0.05, w, x=s * 0.27, verts=40, name='booster'))
+        parts.append(cyl(0.085, 1.65, -0.05, panel_lines(enamel(WHITE, f'srb{s}', 0.3), 0.2, 0.3, 0), x=s * 0.27, verts=40, name='booster'))
         parts.append(cyl(0.085, 0.16, 1.6, w, x=s * 0.27, r2=0.02, verts=40, name='booster-nose'))
         parts.append(cyl(0.085, 0.05, 0.55, enamel('#151517', 'srb-band', 0.4), x=s * 0.27, verts=40))
         parts.append(nozzle(0.07, 0.12, -0.05, metal('#4a4b4d', 'srb-noz', 0.45), s * 0.27, 0))
@@ -341,7 +346,7 @@ def starliner():
 
 def webb():
     parts = []
-    gold = mat('webb-gold', hexc('#e2b04a'), metallic=1.0, rough=0.08)
+    gold = mat('webb-gold', hexc('#f0c060'), metallic=1.0, rough=0.26)
     shield = mat('kapton', hexc('#c9b9d6'), metallic=0.85, rough=0.18, thin_film=420)
     # Five-layer sunshield: stacked diamonds, slightly apart.
     for i in range(5):

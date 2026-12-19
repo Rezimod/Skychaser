@@ -1274,132 +1274,682 @@
  },
  "FLEET-SATURN-V": {
   "file": "/cards/photo/FLEET-SATURN-V.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/apollo-saturn-v-with-gantry",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-APOLLO-CSM": {
   "file": "/cards/photo/FLEET-APOLLO-CSM.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/apollo-csm-with-lem",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-LUNAR-MODULE": {
   "file": "/cards/photo/FLEET-LUNAR-MODULE.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/apollo-lunar-module",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-LUNAR-ROVER": {
   "file": "/cards/photo/FLEET-LUNAR-ROVER.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/apollo-lunar-rover",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-VOYAGER": {
   "file": "/cards/photo/FLEET-VOYAGER.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/voyager",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-SHUTTLE": {
   "file": "/cards/photo/FLEET-SHUTTLE.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/space-shuttle-discovery-color",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-HUBBLE": {
   "file": "/cards/photo/FLEET-HUBBLE.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/hubble-telescope",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-ISS": {
   "file": "/cards/photo/FLEET-ISS.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/premium/international-space-station",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-FALCON-9": {
   "file": "/cards/photo/FLEET-FALCON-9.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/falcon-9",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-STARLINER": {
   "file": "/cards/photo/FLEET-STARLINER.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/boeing/boeing-starliner",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-ROVER": {
   "file": "/cards/photo/FLEET-ROVER.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/mars-rover-perseverance-ingenuity-helicopter",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-WEBB": {
   "file": "/cards/photo/FLEET-WEBB.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/space/james-webb-space-telescope",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  },
  "FLEET-ARTEMIS": {
   "file": "/cards/photo/FLEET-ARTEMIS.webp",
-  "kind": "photo",
-  "credit": "Metal Earth",
-  "source": "Product photograph",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
   "year": "2026",
-  "license": "Metal Earth",
-  "url": "https://www.metalearth.com/premium/artemis-moon-rocket",
-  "focus": "50% 50%"
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-MERCURY": {
+  "file": "/cards/photo/MODEL-MERCURY.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-VENUS": {
+  "file": "/cards/photo/MODEL-VENUS.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-EARTH": {
+  "file": "/cards/photo/MODEL-EARTH.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-MOON": {
+  "file": "/cards/photo/MODEL-MOON.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-MARS": {
+  "file": "/cards/photo/MODEL-MARS.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-JUPITER": {
+  "file": "/cards/photo/MODEL-JUPITER.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-SATURN": {
+  "file": "/cards/photo/MODEL-SATURN.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-URANUS": {
+  "file": "/cards/photo/MODEL-URANUS.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-NEPTUNE": {
+  "file": "/cards/photo/MODEL-NEPTUNE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-PLUTO": {
+  "file": "/cards/photo/MODEL-PLUTO.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-MOON-BASE": {
+  "file": "/cards/photo/MODEL-MOON-BASE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MODEL-ORRERY": {
+  "file": "/cards/photo/MODEL-ORRERY.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "VINTAGE-GAGARIN-BADGE": {
+  "file": "/cards/photo/VINTAGE-GAGARIN-BADGE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "VINTAGE-TOURIST-COMPASS": {
+  "file": "/cards/photo/VINTAGE-TOURIST-COMPASS.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "VINTAGE-TOURIST-2": {
+  "file": "/cards/photo/VINTAGE-TOURIST-2.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "VINTAGE-BRASS-MONOCULAR": {
+  "file": "/cards/photo/VINTAGE-BRASS-MONOCULAR.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "VINTAGE-ADRIANOV": {
+  "file": "/cards/photo/VINTAGE-ADRIANOV.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "VINTAGE-SOKOL": {
+  "file": "/cards/photo/VINTAGE-SOKOL.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "VINTAGE-KOMZ-MONOCULAR": {
+  "file": "/cards/photo/VINTAGE-KOMZ-MONOCULAR.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "VINTAGE-KI-13": {
+  "file": "/cards/photo/VINTAGE-KI-13.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "CAUCASUS-OBSIDIAN": {
+  "file": "/cards/photo/CAUCASUS-OBSIDIAN.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "HEMATITE": {
+  "file": "/cards/photo/HEMATITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "BLACK-TOURMALINE": {
+  "file": "/cards/photo/BLACK-TOURMALINE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "CARNELIAN": {
+  "file": "/cards/photo/CARNELIAN.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "LAPIS-NIGHT-SKY": {
+  "file": "/cards/photo/LAPIS-NIGHT-SKY.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "PYRITE-CUBE": {
+  "file": "/cards/photo/PYRITE-CUBE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "RHODONITE": {
+  "file": "/cards/photo/RHODONITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "ROSE-QUARTZ": {
+  "file": "/cards/photo/ROSE-QUARTZ.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "STARDUST-VIAL": {
+  "file": "/cards/photo/STARDUST-VIAL.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "TIGERS-EYE": {
+  "file": "/cards/photo/TIGERS-EYE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "FLUORITE": {
+  "file": "/cards/photo/FLUORITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "GARNET": {
+  "file": "/cards/photo/GARNET.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "LABRADORITE": {
+  "file": "/cards/photo/LABRADORITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MALACHITE": {
+  "file": "/cards/photo/MALACHITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "TEKTITE": {
+  "file": "/cards/photo/TEKTITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "CAMPO-SHARD": {
+  "file": "/cards/photo/CAMPO-SHARD.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "SAHARA-CHONDRITE": {
+  "file": "/cards/photo/SAHARA-CHONDRITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "BLUE-TOPAZ": {
+  "file": "/cards/photo/BLUE-TOPAZ.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "ALETAI": {
+  "file": "/cards/photo/ALETAI.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "BLACK-STAR-DIOPSIDE": {
+  "file": "/cards/photo/BLACK-STAR-DIOPSIDE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "CHELYABINSK": {
+  "file": "/cards/photo/CHELYABINSK.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "ETHIOPIAN-OPAL": {
+  "file": "/cards/photo/ETHIOPIAN-OPAL.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "PERIDOT": {
+  "file": "/cards/photo/PERIDOT.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "AGOUDAL": {
+  "file": "/cards/photo/AGOUDAL.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "LIBYAN-GLASS": {
+  "file": "/cards/photo/LIBYAN-GLASS.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "TANZANITE": {
+  "file": "/cards/photo/TANZANITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "DARWIN-GLASS": {
+  "file": "/cards/photo/DARWIN-GLASS.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "SIKHOTE-SHRAPNEL": {
+  "file": "/cards/photo/SIKHOTE-SHRAPNEL.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "CHONDRITE-SLICE": {
+  "file": "/cards/photo/CHONDRITE-SLICE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "AQUAMARINE": {
+  "file": "/cards/photo/AQUAMARINE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "NWA-EUCRITE": {
+  "file": "/cards/photo/NWA-EUCRITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "SEYMCHAN": {
+  "file": "/cards/photo/SEYMCHAN.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "SIKHOTE-INDIVIDUAL": {
+  "file": "/cards/photo/SIKHOTE-INDIVIDUAL.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "MARTIAN-METEORITE": {
+  "file": "/cards/photo/MARTIAN-METEORITE.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
+ },
+ "BRENHAM": {
+  "file": "/cards/photo/BRENHAM.webp",
+  "kind": "impression",
+  "credit": "Skychaser",
+  "source": "Studio render",
+  "year": "2026",
+  "license": "Skychaser",
+  "url": "",
+  "focus": "50% 40%"
  }
 }

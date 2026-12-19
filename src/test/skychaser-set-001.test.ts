@@ -5,9 +5,9 @@ import { SIM_TARGET_BY_ID } from '@/lib/observatory/sim-targets';
 import { isRarity, RARITIES, rarityInfo } from '@/lib/rarity';
 import { JUDGING_NODE_ID, subjectOf } from '@/lib/sets/build';
 import { SET_GROUPS, groupCards } from '@/lib/sets/groups';
-import { SET_001, SET_001_CARD_BY_DESIGNATION, SET_001_CARDS } from '@/lib/sets/set-001';
+import { RETIRED, SET_001, SET_001_CARD_BY_DESIGNATION, SET_001_CARDS } from '@/lib/sets/set-001';
 import { cardStatus, eventLabel, isDirectOnly, isSealed } from '@/lib/skychaser/almanac';
-import { EDITION_SIZE } from '@/lib/skychaser/economics';
+import { EDITION_SIZE, MARKET_VALUE_USD, PHYSICAL_EDITION_SIZE } from '@/lib/skychaser/economics';
 import { observability } from '@/lib/skychaser/observability';
 import { plateFor } from '@/lib/skychaser/plate';
 
@@ -21,10 +21,10 @@ const FLEET = ['FLEET-SATURN-V', 'FLEET-APOLLO-CSM', 'FLEET-LUNAR-MODULE', 'FLEE
 const MOVING = new Set(['moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'halley']);
 
 describe('First Light', () => {
-  it('is a hundred and forty-two cards in eleven families, the Almanac after the objects, then Phobos, the Roadster, the Telescopes, the Treasures, the Fleet and the Binoculars, each filed under its own designation', () => {
+  it('is a hundred and ninety-seven cards in thirteen families, the Almanac after the objects, then Phobos, the Roadster, the Telescopes, the Treasures, the Fleet, the Binoculars and the Genesis items, each filed under its own designation', () => {
     expect(SET_001.name).toBe('Genesis');
-    expect(seeds.length).toBe(142);
-    expect(objects).toHaveLength(134);
+    expect(seeds.length).toBe(197);
+    expect(objects).toHaveLength(189);
     expect(almanac).toHaveLength(8);
     // The original 105 keep their numbers: 97 objects, then the Almanac; Phobos was added after, as No. 106.
     expect(SET_001_CARDS.slice(0, 97)).toEqual(objects.slice(0, 97));
@@ -48,10 +48,15 @@ describe('First Light', () => {
     expect(plateFor('BINO-8X21')!.num).toBe('138');
     expect(SET_001_CARDS[141].seed.designation).toBe('LANDSCOUT-8X40');
     expect(plateFor('LANDSCOUT-8X40')!.num).toBe('142');
-    // Shown things-you-can-hold first: Fleet, Treasures, Telescopes, Binoculars, then the sky.
+    // The Genesis items came after, as Nos. 143–197: stones and meteorites, planet models, vintage.
+    expect(SET_001_CARDS[142].seed.designation).toBe('CAUCASUS-OBSIDIAN');
+    expect(plateFor('CAUCASUS-OBSIDIAN')!.num).toBe('143');
+    expect(SET_001_CARDS[196].seed.designation).toBe('VINTAGE-KI-13');
+    expect(plateFor('VINTAGE-KI-13')!.num).toBe('197');
+    // Shown things-you-can-hold first: Fleet, planet models, Treasures, vintage, Telescopes, Binoculars, then the sky.
     const families = SET_GROUPS.map((g) => groupCards(SET_001_CARDS, g.key).length);
-    expect(families).toEqual([13, 11, 6, 5, 41, 16, 17, 12, 5, 8, 8]);
-    expect(SET_GROUPS.flatMap((g) => groupCards(SET_001_CARDS, g.key))).toHaveLength(142);
+    expect(families).toEqual([13, 12, 46, 8, 6, 5, 41, 16, 17, 12, 5, 8, 8]);
+    expect(SET_GROUPS.flatMap((g) => groupCards(SET_001_CARDS, g.key))).toHaveLength(197);
     expect(new Set(seeds.map((c) => c.designation)).size).toBe(seeds.length);
     for (const c of seeds) expect(c.designation).toMatch(/^[A-Z0-9-]+$/);
   });
@@ -68,7 +73,7 @@ describe('First Light', () => {
     const statuses = Object.fromEntries(seeds.map((c) => [c.designation, `${c.rarity} ${c.observationStatus}`]));
     expect(statuses).toMatchObject({
       'FIRST-LIGHT': 'common not_available',
-      IMILAC: 'legendary not_available',
+      IMILAC: 'epic not_available',
       'LUNAR-FRAGMENT': 'legendary not_available',
       TYCHO: 'rare eligible',
       'OLYMPUS-MONS': 'common not_available',
@@ -93,9 +98,30 @@ describe('First Light', () => {
     });
   });
 
-  it('counts the tiers as the perks say: 8 legendary, 19 epic, 33 rare, 82 common', () => {
-    const count = (r: string) => seeds.filter((c) => c.rarity === r).length;
-    expect([count('legendary'), count('epic'), count('rare'), count('common')]).toEqual([8, 19, 33, 82]);
+  it('counts the tiers: 7 legendary, 31 epic, 61 rare, 98 common in the set; 7, 23, 49 and 21 in the paid capsules', () => {
+    const count = (cards: typeof SET_001_CARDS, r: string) => cards.filter((c) => c.seed.rarity === r).length;
+    expect(RARITIES.map((r) => count(SET_001_CARDS, r)).reverse()).toEqual([7, 31, 61, 98]);
+    const pool = SET_001_CARDS.filter((c) => c.record.pool === 'capsule');
+    expect(RARITIES.map((r) => count(pool, r)).reverse()).toEqual([7, 23, 49, 21]);
+  });
+
+  it('fills the paid capsules with real items and the fifteen telescope-chase cards, and nothing else', () => {
+    const pool = SET_001_CARDS.filter((c) => c.record.pool === 'capsule');
+    expect(pool).toHaveLength(100);
+    expect(pool.filter((c) => c.record.physical)).toHaveLength(85);
+    const chase = pool.filter((c) => !c.record.physical);
+    expect(chase.map((c) => c.seed.designation).sort()).toEqual(
+      ['BETELGEUSE', 'JUPITER', 'M13', 'M16', 'M42', 'M45', 'M57', 'MARS', 'MOON', 'POLARIS', 'SATURN', 'SIRIUS', 'TYCHO', 'VALLES-MARINERIS', 'VENUS'],
+    );
+    for (const c of chase) expect(c.seed.observationStatus, c.seed.designation).toBe('eligible');
+    for (const c of pool) {
+      expect(c.record.directOnly, c.seed.designation).toBe(false);
+      if (c.record.physical) expect(MARKET_VALUE_USD[c.seed.designation], c.seed.designation).toBeGreaterThan(0);
+    }
+    // Everything else is the Sky Atlas, never drawn, or retired, never sold.
+    for (const c of SET_001_CARDS.filter((x) => x.record.pool !== 'capsule')) expect(c.record.directOnly, c.seed.designation).toBe(true);
+    expect(SET_001_CARDS.filter((c) => c.record.pool === 'atlas')).toHaveLength(85);
+    expect(SET_001_CARDS.filter((c) => c.record.pool === 'retired').map((c) => c.seed.designation).sort()).toEqual([...RETIRED].sort());
   });
 
   it('never offers the telescope what it cannot point at, and says why', () => {
@@ -115,9 +141,10 @@ describe('First Light', () => {
   it('sizes editions from the one economics constant, rarer being fewer; a limited card sets its own, smaller', () => {
     for (const { seed: c, record } of SET_001_CARDS) {
       expect(isRarity(c.rarity)).toBe(true);
-      const tier = EDITION_SIZE[c.rarity as keyof typeof EDITION_SIZE];
-      if (record.directOnly) expect(c.editionSize, c.designation).toBeLessThan(tier);
-      else expect(c.editionSize, c.designation).toBe(tier);
+      const r = c.rarity as keyof typeof EDITION_SIZE;
+      if (c.designation === 'ROADSTER') expect(c.editionSize).toBeLessThan(EDITION_SIZE[r]);
+      else if (record.physical && record.pool !== 'retired') expect(c.editionSize, c.designation).toBe(PHYSICAL_EDITION_SIZE[r]);
+      else expect(c.editionSize, c.designation).toBe(EDITION_SIZE[r]);
     }
     expect(byDesignation('ROADSTER').editionSize).toBe(25);
     const sizes = RARITIES.map((r) => EDITION_SIZE[r]);
@@ -155,7 +182,10 @@ describe('First Light', () => {
       expect(other, `${c.seed.designation} pairs with ${p}`).toBeDefined();
       expect(other!.record.pairsWith).toBe(c.seed.designation);
     }
-    expect(SET_001_CARDS.filter((c) => c.record.physical).map((c) => c.seed.designation)).toEqual(['IMILAC', 'LUNAR-FRAGMENT', 'CANYON-DIABLO', 'GIBEON', 'CAMPO-DEL-CIELO', 'MUONIONALUSTA', 'ALLENDE', ...FLEET]);
+    const physical = SET_001_CARDS.filter((c) => c.record.physical && c.record.pool !== 'retired').map((c) => c.seed.designation);
+    expect(physical.slice(0, 7)).toEqual(['IMILAC', 'LUNAR-FRAGMENT', 'CANYON-DIABLO', 'GIBEON', 'CAMPO-DEL-CIELO', 'MUONIONALUSTA', 'ALLENDE']);
+    expect(physical.filter((d) => d.startsWith('FLEET-'))).toEqual(FLEET);
+    expect(physical).toHaveLength(85);
   });
 
   it('prints three figures and a line on every card, in the logbook’s voice', () => {
@@ -178,10 +208,9 @@ describe('First Light', () => {
       'ORIONIDS', 'HUNTERS-MOON', 'PLEIADES-OCCULTATION', 'GEMINIDS', 'CHRISTMAS-SUPERMOON', 'DOUBLE-OPPOSITION', 'SNOW-MOON-ECLIPSE', 'GREAT-ECLIPSE',
     ]);
     for (const c of dated) expect(Date.parse(c.record.eventEndUtc!)).toBeGreaterThan(Date.parse(c.record.eventStartUtc!));
-    // An object card has no event; only a limited card has a date, when its sale closes.
+    // An object card has no event; only a limited card has a date, when its sale closes, and a retired card, when it left the shelf.
     for (const c of objects) expect(c.record.eventStartUtc).toBeNull();
-    expect(objects.filter((c) => c.record.eventEndUtc !== null).map((c) => c.seed.designation)).toEqual(['ROADSTER']);
-    expect(SET_001_CARDS.filter((c) => c.record.directOnly).map((c) => c.seed.designation)).toEqual(['ROADSTER']);
+    expect(objects.filter((c) => c.record.eventEndUtc !== null).map((c) => c.seed.designation)).toEqual(['ROADSTER', ...RETIRED].sort((a, b) => SET_001_CARDS.findIndex((c) => c.seed.designation === a) - SET_001_CARDS.findIndex((c) => c.seed.designation === b)));
   });
 });
 
@@ -193,6 +222,8 @@ describe('sealing', () => {
     expect(cardStatus(roadster, new Date(closes))).toBe('sealed');
     expect(isDirectOnly('ROADSTER')).toBe(true);
     expect(isDirectOnly('MARS')).toBe(false);
+    expect(isDirectOnly('M31')).toBe(true);
+    expect(isSealed('NEXSTAR-6')).toBe(true);
     expect(isDirectOnly('NOT-A-CARD')).toBe(false);
   });
 

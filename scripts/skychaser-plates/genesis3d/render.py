@@ -56,7 +56,7 @@ GEMS = {'BLUE-TOPAZ', 'PERIDOT', 'TANZANITE', 'AQUAMARINE', 'FLUORITE', 'GARNET'
 
 
 def items_backlight(d):
-    return 1.4 if d in GEMS else 0.0
+    return {'LIBYAN-GLASS': 0.5, 'SEYMCHAN': 0.6, 'BRENHAM': 0.6}.get(d, 1.4) if d in GEMS else 0.0
 
 
 def main():
@@ -85,7 +85,7 @@ def main():
         studio.studio(accent=accent, backlight=items_backlight(d))
         lens = 70
         fov_h = 2 * math.atan(12 / lens)  # vertical, sensor 24 mm
-        need = max(h / 0.74, (hi.x - lo.x) / (0.753 * (0.84 if d.startswith('FLEET-') else 0.72)))
+        need = max(h / (0.77 if d.startswith('FLEET-') else 0.74), (hi.x - lo.x) / (0.753 * (0.80 if d.startswith('FLEET-') else 0.72)))
         dist = need / 2 / math.tan(fov_h / 2) + max(hi.y, -lo.y)
         studio.camera(target=(target.x, 0, target.z), dist=dist, height=target.z + dist * 0.16, lens=lens)
         png = os.path.join('/tmp', f'g3d-{d}.png')

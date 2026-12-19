@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { RARITY_ODDS_BPS } from '@/lib/skychaser/economics';
+import { cardPriceUsd } from '@/lib/skychaser/economics';
+import { TIERS } from '@/lib/skychaser/tiers';
 import { SET_001_CARDS } from '@/lib/sets/set-001';
 import { perkFor, votePower } from '@/lib/skychaser/perks';
 import { RARITIES, type Rarity } from '@/lib/rarity';
 
-const VAULT = new Set(['instruments', 'binoculars', 'treasures']);
-/** The sky's own cards; the Telescopes, the Binoculars, the Treasures and the Fleet take their rarity as a collector's call, not from the telescope. */
-const SKY = SET_001_CARDS.filter((c) => !VAULT.has(c.record.family) && c.record.family !== 'fleet');
+/** The sky's own cards, outside the paid capsules; real items and retired cards take their rarity by value, not from the telescope. */
+const SKY = SET_001_CARDS.filter((c) => !c.record.physical && c.record.pool !== 'retired');
+const ITEMS = SET_001_CARDS.filter((c) => c.record.physical && c.record.pool === 'capsule');
 const FLEET = SET_001_CARDS.filter((c) => c.record.family === 'fleet');
 const of = (r: Rarity) => SKY.filter((c) => c.seed.rarity === r).map((c) => c.seed.designation);
 
 describe('the perk tiers', () => {
-  it('makes the meteorites and the moon rock, and only they, legendary', () => {
-    expect(of('legendary')).toEqual(SKY.filter((c) => c.record.physical).map((c) => c.seed.designation));
-    expect(of('legendary')).toHaveLength(7);
+  it('leaves no sky card legendary: that tier is grail items only', () => {
+    expect(of('legendary')).toEqual([]);
+    expect(ITEMS.filter((c) => c.seed.rarity === 'legendary').map((c) => c.seed.designation).sort()).toEqual(
+      ['BRENHAM', 'FLEET-WEBB', 'LUNAR-FRAGMENT', 'MARTIAN-METEORITE', 'MODEL-ORRERY', 'SIKHOTE-INDIVIDUAL', 'VINTAGE-KI-13'],
+    );
   });
 
   it('makes the eight planets epic, and beside them Phobos, the one special moon, and the limited Roadster', () => {
@@ -30,17 +33,17 @@ describe('the perk tiers', () => {
     expect(of('rare')).toHaveLength(18);
   });
 
-  it('never makes a telescope, a pair of binoculars or a treasure legendary: that tier is the real meteorites', () => {
-    const vault = SET_001_CARDS.filter((c) => VAULT.has(c.record.family));
-    expect(vault).toHaveLength(22);
-    for (const c of vault) expect(c.seed.rarity, c.seed.designation).not.toBe('legendary');
-    expect(vault.filter((c) => c.seed.rarity === 'epic').map((c) => c.seed.designation)).toEqual(['NEXSTAR-6', 'EMERALD', 'GOLD-NUGGET', 'DIAMOND', 'LANDSCOUT-8X40']);
+  it('gives every real item a redemption, and every chase card the hunt', () => {
+    for (const c of ITEMS) expect(perkFor(c.seed.designation, c.seed.rarity as Rarity).line, c.seed.designation).toMatch(/^Redeems for/);
+    for (const c of SET_001_CARDS.filter((x) => x.record.pool === 'capsule' && !x.record.physical)) {
+      expect(perkFor(c.seed.designation, c.seed.rarity as Rarity).short).toBe('Telescope hunt');
+    }
   });
 
-  it('makes the Fleet thirteen models, four common, four rare, four epic and one legendary, each redeemable for its metal model', () => {
+  it('makes the Fleet thirteen models, eight rare, four epic and one legendary, each redeemable for its metal model', () => {
     expect(FLEET).toHaveLength(13);
     const count = (r: Rarity) => FLEET.filter((c) => c.seed.rarity === r).length;
-    expect([count('common'), count('rare'), count('epic'), count('legendary')]).toEqual([4, 4, 4, 1]);
+    expect([count('common'), count('rare'), count('epic'), count('legendary')]).toEqual([0, 8, 4, 1]);
     expect(FLEET.filter((c) => c.seed.rarity === 'legendary').map((c) => c.seed.designation)).toEqual(['FLEET-WEBB']);
     for (const c of FLEET) {
       expect(c.record.physical, c.seed.designation).toBe(true);
@@ -67,9 +70,17 @@ describe('the perk tiers', () => {
     expect(perkFor('HALLEY', 'common').short).toBe('Vote ×3');
   });
 
-  it('draws each tier at about its share of what capsules can draw (limited cards are never drawn)', () => {
-    const supply = (r: Rarity) => SET_001_CARDS.filter((c) => c.seed.rarity === r && !c.record.directOnly).reduce((s, c) => s + c.seed.editionSize, 0);
-    const total = RARITIES.reduce((s, r) => s + supply(r), 0);
-    for (const r of RARITIES) expect(Math.abs(RARITY_ODDS_BPS[r] - (supply(r) / total) * 10_000), r).toBeLessThan(2);
+  it('sets each capsule to return about 95% of its price in the value of what it draws', () => {
+    const pool = SET_001_CARDS.filter((c) => c.record.pool === 'capsule');
+    const avg = (r: Rarity) => {
+      const cards = pool.filter((c) => c.seed.rarity === r);
+      return cards.reduce((s, c) => s + cardPriceUsd(c.seed.designation, r), 0) / cards.length;
+    };
+    for (const t of TIERS) {
+      expect(RARITIES.reduce((s, r) => s + t.oddsBps[r], 0), t.name).toBe(10_000);
+      const ev = RARITIES.reduce((s, r) => s + (t.oddsBps[r] / 10_000) * avg(r), 0);
+      expect(Math.abs(ev / t.priceUsd - 0.95), t.name).toBeLessThan(0.005);
+    }
+    expect(TIERS[0].priceUsd).toBe(8);
   });
 });
