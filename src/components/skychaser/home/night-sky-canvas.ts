@@ -348,7 +348,7 @@ export function createSky(canvas: HTMLCanvasElement, data: NightSkyData, plan: S
 
     // The telescope: a reticle on its target, with the camera's real field inside
     const R = 24 * dpr;
-    ctx.strokeStyle = 'rgba(255,138,91,0.95)';
+    ctx.strokeStyle = 'rgba(143, 166, 255,0.95)';
     ctx.lineWidth = 1.4 * dpr;
     ctx.beginPath();
     ctx.arc(rx, ry, R, 0, Math.PI * 2);

@@ -45,7 +45,7 @@
   .sd-hero2__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); }
 }
 .sd-hero2__title {
-  margin: 0; font-family: var(--sd-display); font-weight: 400; text-transform: uppercase;
+  margin: 0; font-family: var(--sd-display); font-weight: 700; text-transform: uppercase;
   font-size: clamp(38px, 4.6vw, 66px); line-height: 1; letter-spacing: 0.01em; color: var(--sd-ink);
 }
 .sd-hero2__title span { display: block; }
@@ -93,10 +93,10 @@
 .sd-herofan__trail {
   position: absolute; z-index: 1; left: 24%; top: -4%; width: 118%; height: 66%; transform-origin: 0 50%; rotate: 52deg; pointer-events: none;
   background: repeating-linear-gradient(180deg,
-    transparent 0 3%, #d9442a 3% 9%, #e8893a 9% 11%, transparent 11% 14%, #efe3c6 14% 19%, transparent 19% 21%,
-    #b8b0a0 21% 27%, transparent 27% 30%, #d9442a 30% 38%, transparent 38% 41%, #efe3c6 41% 44%, transparent 44% 48%,
+    transparent 0 3%, #3d6fe0 3% 9%, #a8b8ff 9% 11%, transparent 11% 14%, #efe3c6 14% 19%, transparent 19% 21%,
+    #b8b0a0 21% 27%, transparent 27% 30%, #3d6fe0 30% 38%, transparent 38% 41%, #efe3c6 41% 44%, transparent 44% 48%,
     #c8402a 48% 56%, transparent 56% 59%, #b8b0a0 59% 63%, transparent 63% 66%, #efe3c6 66% 72%, transparent 72% 75%,
-    #d9442a 75% 84%, transparent 84% 87%, #e8893a 87% 90%, transparent 90% 100%);
+    #3d6fe0 75% 84%, transparent 84% 87%, #a8b8ff 87% 90%, transparent 90% 100%);
   clip-path: polygon(0 47%, 100% 0, 100% 100%, 0 53%);
   -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 22%, #000 100%);
   mask-image: linear-gradient(90deg, transparent 2%, #000 22%, #000 100%);
@@ -116,7 +116,7 @@
 .sd-herofan__card[data-drag='on'] .sd-thumb { animation-play-state: paused; }
 @media (hover: hover) { .sd-herofan__card:hover { transform: var(--place) translateY(-12px); } }
 @media (max-width: 559px) { .sd-herofan__card[data-phone='hide'] { display: none; } }
-.sd-herofan__caption { display: block; padding: 3.2cqw 0 3.6cqw; font: 400 11.5cqw/1 var(--sd-title); letter-spacing: 0.01em; text-transform: uppercase; text-align: center; color: #d9442a; }
+.sd-herofan__caption { display: block; padding: 3.2cqw 0 3.6cqw; font: 400 11.5cqw/1 var(--sd-title); letter-spacing: 0.01em; text-transform: uppercase; text-align: center; color: #3d6fe0; }
 @media (prefers-reduced-motion: no-preference) {
   .sd-herofan__card { animation: sd-fan-deal 700ms var(--sd-ease-out) calc(80ms + var(--i, 0) * 50ms) backwards; }
   .sd-herofan__card .sd-thumb { animation: sd-bob 9s ease-in-out calc(var(--i, 0) * -1.3s) infinite; }
@@ -195,7 +195,7 @@
 }
 .sd-counter__over {
   position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
-  padding: 44px 16px 14px; background: linear-gradient(180deg, transparent, rgba(13, 13, 13, 0.92) 60%);
+  padding: 44px 16px 14px; background: linear-gradient(180deg, transparent, rgba(6, 11, 24, 0.92) 60%);
 }
 .sd-counter__label { font: 500 12px var(--sd-spaced); letter-spacing: 0.28em; text-transform: uppercase; color: var(--sd-ink-3); }
 .sd-counter__name { margin: 5px 0 0; font: 700 22px/1.05 var(--sd-sans); letter-spacing: 0.005em; text-transform: uppercase; }
@@ -247,7 +247,7 @@
 .skychaser { overflow-x: clip; }
 .sd-tile { position: relative; display: block; min-width: 0; text-decoration: none; color: var(--sd-ink); border-radius: 12px; }
 .sd-tile__stage { position: relative; display: block; }
-.sd-tile__tag { position: absolute; top: 16%; right: 8%; z-index: 2; padding: 5px 8px; border: 1px solid #ffffff40; border-radius: 99px; color: #eee; background: #0d0d0de8; font: 10px var(--sd-mono); }
+.sd-tile__tag { position: absolute; top: 16%; right: 8%; z-index: 2; padding: 5px 8px; border: 1px solid #ffffff40; border-radius: 99px; color: #eee; background: #060b18e8; font: 10px var(--sd-mono); }
 .sd-tile__num { font: 11px var(--sd-mono); color: var(--sd-ink-3); }
 .sd-rtag { padding: 3px 7px; border: 1px solid color-mix(in srgb, var(--rarity) 30%, transparent); border-radius: 99px; color: var(--rarity); font: 10px var(--sd-mono); text-transform: uppercase; }
 
@@ -257,7 +257,7 @@
   --rarity: #a3a3a3; --badge: clamp(8px, 3.7cqw, 13px);
   position: absolute; top: 3.2%; left: 4%; z-index: 3; display: inline-flex; align-items: center; gap: .55em;
   padding: .62em 1em .56em; border-radius: 999px; rotate: -3deg; transform-origin: left center; overflow: hidden; isolation: isolate;
-  color: #141210; font: 700 var(--badge)/1 var(--font-geist), sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; pointer-events: none;
+  color: #141210; font: 700 var(--badge)/1 var(--font-saira), sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; pointer-events: none;
   background: linear-gradient(180deg, color-mix(in srgb, var(--rarity) 72%, #fff), var(--rarity) 48%, color-mix(in srgb, var(--rarity) 74%, #000));
   box-shadow: inset 0 1px 0 #ffffff80, inset 0 -1px 0 #00000059, 0 .45em 1em -.3em #000d, 0 0 0 1px #000000a6;
 }
@@ -281,7 +281,7 @@
 /* What each rarity gives, under the odds: the tier in its colour, the gift, one short line. */
 .sd-gives-drop > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 2px; cursor: pointer; list-style: none; user-select: none; transition: color var(--sd-dur-fast) var(--sd-ease); }
 .sd-gives-drop > summary::-webkit-details-marker { display: none; }
-.sd-gives-drop > summary:hover, .sd-gives-drop > summary:focus-visible { color: var(--sd-hal, #e3482c); }
+.sd-gives-drop > summary:hover, .sd-gives-drop > summary:focus-visible { color: var(--sd-hal, #3d6fe0); }
 .sd-gives-drop > summary svg { width: 14px; height: 14px; flex: none; transition: transform var(--sd-dur-base, 240ms) var(--sd-ease); }
 .sd-gives-drop[open] > summary svg { transform: rotate(180deg); }
 .sd-gives-drop .sd-gives { margin: 14px 0 4px; }
@@ -529,7 +529,7 @@ img[data-fade][data-on] { opacity: 1; animation: none; }
 .sd-odds__tiers { display: flex; gap: 6px; margin-top: 36px; padding: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sd-rule); }
 .sd-odds__tier { padding: 8px 18px; border: 0; border-radius: 999px; background: none; color: var(--sd-ink-3); font: 500 14px var(--sd-sans); cursor: pointer; transition: color .2s, background .2s; }
 .sd-odds__tier:hover { color: var(--sd-ink); }
-.sd-odds__tier[aria-selected='true'] { background: rgba(241, 230, 207, 0.1); color: var(--sd-ink); }
+.sd-odds__tier[aria-selected='true'] { background: rgba(200, 214, 255, 0.1); color: var(--sd-ink); }
 .sd-odds__tier:focus-visible { outline: 2px solid var(--sd-accent-ink); outline-offset: 2px; }
 
 .sd-odds__deck { list-style: none; width: 100%; max-width: 920px; margin: 52px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; align-items: end; }

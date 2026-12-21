@@ -187,7 +187,7 @@
 /* Between a press and the page it opens: a line along the top (SkychaserNavProgress). */
 .sd-navprog {
   position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 1000; height: 2px;
-  background: #e3482c; box-shadow: 0 0 10px rgba(227, 72, 44, 0.7);
+  background: #3d6fe0; box-shadow: 0 0 10px rgba(61, 111, 224, 0.7);
   transform: scaleX(0); transform-origin: 0 50%; opacity: 0; pointer-events: none;
 }
 .sd-navprog[data-phase='loading'] {

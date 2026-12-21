@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import localFont from 'next/font/local';
 import EditorialHome, { type FeatureCard, type NightStep, type RarityRow, type ShipItem, type TelescopeScenes } from '@/components/skychaser/home/EditorialHome';
 import SkychaserShell from '@/components/skychaser/SkychaserShell';
 import SkychaserView from '@/components/skychaser/SkychaserView';
@@ -13,15 +12,6 @@ import { TIERS } from '@/lib/skychaser/tiers';
 import { site } from '@/config/site';
 import '@/styles/skychaser-editorial.css';
 
-// Archivo, the family the Skychaser wordmark is drawn in, over its width axis:
-// the headlines are set expanded and light. Latin subset from Google Fonts (OFL).
-const archivo = localFont({
-  src: './fonts/archivo-latin.woff2',
-  weight: '100 900',
-  variable: '--font-archivo',
-  display: 'swap',
-  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
-});
 
 const FROM_USD = Math.min(...TIERS.map((t) => t.priceUsd));
 
@@ -152,7 +142,6 @@ export default function HomePage() {
     <SkychaserShell bare>
       <SkychaserView step="landing" />
       <EditorialHome
-        fontClass={archivo.variable}
         setSize={SET_001_CARDS.length}
         fromPrice={`$${FROM_USD}`}
         feature={feature}

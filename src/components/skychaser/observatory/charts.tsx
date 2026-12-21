@@ -25,7 +25,7 @@ export function Spark({ values, color, w = 124, h = 26, lo, hi }: { values: numb
 }
 
 /** Altitude from dusk to dawn, the horizon dashed, now as an amber line. */
-export function AltCurve({ path, span, now, color = '#f0785a', w = 150, h = 34 }: { path: PathPoint[]; span: Span; now: number; color?: string; w?: number; h?: number }) {
+export function AltCurve({ path, span, now, color = '#a8b8ff', w = 150, h = 34 }: { path: PathPoint[]; span: Span; now: number; color?: string; w?: number; h?: number }) {
   const x = (t: number) => ((t - span.start) / (span.end - span.start)) * w;
   const y = (alt: number) => h - 3 - (Math.max(-8, alt) / 90) * (h - 6);
   const nowX = Math.min(w, Math.max(0, x(now)));
@@ -76,13 +76,13 @@ function DialBase({ path, pointing }: { path: PathPoint[] | null; pointing: AltA
         );
       })}
       {up.length > 1 && (
-        <polyline points={up.map((p) => polar(p.altitude, p.azimuth).map((v) => v.toFixed(1)).join(',')).join(' ')} fill="none" stroke="#f0785a" strokeWidth="1.3" strokeDasharray="3 3" />
+        <polyline points={up.map((p) => polar(p.altitude, p.azimuth).map((v) => v.toFixed(1)).join(',')).join(' ')} fill="none" stroke="#a8b8ff" strokeWidth="1.3" strokeDasharray="3 3" />
       )}
       {at && (
         <>
           <line x1="70" y1="70" x2={at[0]} y2={at[1]} stroke="rgba(226, 184, 90, .55)" />
-          <circle cx={at[0]} cy={at[1]} r="5" fill="none" stroke="#e2b85a" strokeWidth="1.5" />
-          <circle cx={at[0]} cy={at[1]} r="1.8" fill="#e2b85a" />
+          <circle cx={at[0]} cy={at[1]} r="5" fill="none" stroke="#b7faff" strokeWidth="1.5" />
+          <circle cx={at[0]} cy={at[1]} r="1.8" fill="#b7faff" />
         </>
       )}
       <circle cx="70" cy="70" r="1.6" fill="rgba(244, 244, 242, .8)" />

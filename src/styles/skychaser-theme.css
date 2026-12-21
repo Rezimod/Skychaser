@@ -8,11 +8,11 @@
   color-scheme: dark;
 
   /* Ground — the poster's black sky, print grain over it; the cards are the only colour on the page */
-  --sd-canvas: #0d0d0d;
-  --sd-deep: #131313;
-  --sd-bar-bg: rgba(13, 13, 13, 0.94);
-  --sd-plate: rgba(244, 232, 204, 0.06);
-  --sd-plate-hover: rgba(244, 232, 204, 0.11);
+  --sd-canvas: #060b18;
+  --sd-deep: #0b1226;
+  --sd-bar-bg: rgba(6, 11, 24, 0.94);
+  --sd-plate: rgba(200, 214, 255, 0.06);
+  --sd-plate-hover: rgba(200, 214, 255, 0.11);
 
   /* Ink ramp — the card's cream at night-mode opacities */
   --sd-ink: #f4f4f2;
@@ -23,34 +23,34 @@
   --sd-ink-small: #adada8;
 
   /* Borders — hairlines, and one stronger for panels */
-  --sd-rule: rgba(241, 230, 207, 0.12);
-  --sd-rule-strong: rgba(241, 230, 207, 0.22);
+  --sd-rule: rgba(200, 214, 255, 0.12);
+  --sd-rule-strong: rgba(200, 214, 255, 0.22);
   --sd-hairline: 1px;
 
   /* The palette — the card poster's: cream stock, and the sunset its titles are
      cut from (cream, yellow, orange, brick). Orange fills the primary action;
      text on the dark ground takes --sd-accent-ink, the same orange lifted toward
      yellow so it reads. Yellow is for anything live and for the scarcest cards. */
-  --sd-paper: #efe3c4;
-  --sd-paper-ink: #2b1b12;
-  --sd-paper-muted: #7a5a44;
+  --sd-paper: #e9f1ff;
+  --sd-paper-ink: #0b1a3a;
+  --sd-paper-muted: #4c6a94;
   --sd-red: #c8392a;
-  --sd-sun-1: #fff4d8;
-  --sd-sun-2: #f0c75e;
-  --sd-sun-3: #e8893a;
-  --sd-sun-4: #d9442a;
-  --sd-sun-5: #8f1f16;
+  --sd-sun-1: #eafeff;
+  --sd-sun-2: #b7faff;
+  --sd-sun-3: #a8b8ff;
+  --sd-sun-4: #3d6fe0;
+  --sd-sun-5: #4b2bd6;
   /* The title gradient: a long cream crown, then the heat comes on fast. The text box runs past the
      letters, so the stops sit inside the cap height. */
   --sd-sunset: linear-gradient(180deg, var(--sd-sun-1) 22%, var(--sd-sun-2) 42%, var(--sd-sun-3) 58%, var(--sd-sun-4) 72%, var(--sd-sun-5) 86%);
-  --sd-blue: #d9442a;
-  --sd-blue-hi: #ee6a3c;
-  --sd-blue-deep: #9e2a1c;
-  --sd-gold: #e2b85a;
-  --sd-accent: #e3482c;
-  --sd-accent-hi: #f06a45;
-  --sd-accent-ink: #f0785a;
-  --sd-accent-dim: rgba(227, 72, 44, 0.14);
+  --sd-blue: #3d6fe0;
+  --sd-blue-hi: #5b84ff;
+  --sd-blue-deep: #02569f;
+  --sd-gold: #b7faff;
+  --sd-accent: #3d6fe0;
+  --sd-accent-hi: #5b84ff;
+  --sd-accent-ink: #a8b8ff;
+  --sd-accent-dim: rgba(61, 111, 224, 0.14);
   --sd-teal: var(--sd-gold);
 
   /* Rarity — blue, violet, the login red, gold */
@@ -68,11 +68,11 @@
   --sd-focus: var(--sd-accent-ink);
 
   /* Type — Anton for titles, headlines and the mark, Oswald for spaced labels; Geist for voice, JetBrains for data */
-  --sd-sans: var(--font-geist), system-ui, sans-serif;
+  --sd-sans: var(--font-saira), system-ui, sans-serif;
   --sd-mono: var(--font-mono), ui-monospace, 'SFMono-Regular', monospace;
-  --sd-display: var(--font-anton), Impact, var(--font-geist), sans-serif;
-  --sd-title: var(--font-anton), Impact, sans-serif;
-  --sd-spaced: var(--font-geist), system-ui, sans-serif;
+  --sd-display: var(--font-saira), system-ui, sans-serif;
+  --sd-title: var(--font-saira), system-ui, sans-serif;
+  --sd-spaced: var(--font-saira), system-ui, sans-serif;
 
   --sd-gutter: 16px;
   --sd-max: 1200px;
@@ -123,7 +123,7 @@
 }
 
 .skychaser :focus-visible { outline: 2px solid var(--sd-focus); outline-offset: 3px; }
-.skychaser ::selection { background: rgba(217, 68, 42, 0.45); color: var(--sd-ink); }
+.skychaser ::selection { background: rgba(61, 111, 224, 0.45); color: var(--sd-ink); }
 
 /* ── Type ─────────────────────────────────────────────────────── */
 .sd-display {
@@ -135,13 +135,13 @@
   text-transform: uppercase;
   margin: 0;
 }
-.sd-name { font-family: var(--sd-display); font-weight: 400; font-size: clamp(24px, 5vw, 32px); line-height: 1.1; letter-spacing: 0.01em; text-transform: uppercase; }
+.sd-name { font-family: var(--sd-display); font-weight: 700; font-size: clamp(24px, 5vw, 32px); line-height: 1.1; letter-spacing: 0.01em; text-transform: uppercase; }
 
 /* The card's title treatment: sunset letters with bands cut across their foot and a dark
    extrusion beneath. Put the text in data-text too, so the extrusion can be drawn behind it. */
 .sd-striped {
   position: relative; display: inline-block;
-  font-family: var(--sd-title); font-weight: 400; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.02;
+  font-family: var(--sd-title); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.02;
   color: transparent;
   background: var(--sd-sunset);
   -webkit-background-clip: text; background-clip: text;
@@ -481,7 +481,7 @@
 /* ── Opting out of the legacy chrome ──────────────────────────── */
 html:has(.skychaser) [data-skychaser-chrome] { display: none !important; }
 html:has(.skychaser):not([data-field="on"]),
-html:has(.skychaser):not([data-field="on"]) body { background: #0d0d0d; }
+html:has(.skychaser):not([data-field="on"]) body { background: #060b18; }
 html:has(.skychaser) body::before,
 html:has(.skychaser) body::after { display: none; }
 html:has(.skychaser) #skychaser-main { padding-top: 0; padding-bottom: 0; }
@@ -661,17 +661,17 @@ html:has(.skychaser) #skychaser-main { padding-top: 0; padding-bottom: 0; }
 /* The holder's standing, in one pill of two segments: the cards held, which opens the Collection, and what the wallet holds. */
 .sd-acct {
   display: inline-flex; align-items: stretch; height: 40px; border-radius: 999px; overflow: hidden;
-  background: rgba(244, 232, 204, 0.035); box-shadow: inset 0 0 0 1px rgba(244, 232, 204, 0.14);
+  background: rgba(200, 214, 255, 0.035); box-shadow: inset 0 0 0 1px rgba(200, 214, 255, 0.14);
   animation: sd-acct-in 420ms var(--sd-ease) both;
 }
 .sd-acct__seg { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--sd-ink); text-decoration: none; white-space: nowrap; }
-.sd-acct__seg + .sd-acct__seg { box-shadow: inset 1px 0 0 rgba(244, 232, 204, 0.14); }
+.sd-acct__seg + .sd-acct__seg { box-shadow: inset 1px 0 0 rgba(200, 214, 255, 0.14); }
 .sd-acct__cards { color: var(--sd-ink-2); transition: background var(--sd-dur-fast) var(--sd-ease), color var(--sd-dur-fast) var(--sd-ease); }
 .sd-acct__cards > svg { flex: none; color: var(--sd-gold); }
-.sd-acct__cards:hover { background: rgba(244, 232, 204, 0.06); color: var(--sd-ink); }
+.sd-acct__cards:hover { background: rgba(200, 214, 255, 0.06); color: var(--sd-ink); }
 .sd-acct__credits { color: var(--sd-ink-2); transition: background var(--sd-dur-fast) var(--sd-ease), color var(--sd-dur-fast) var(--sd-ease); }
-.sd-acct__credits > svg { flex: none; color: var(--sd-hal, #e3482c); }
-.sd-acct__credits:hover { background: rgba(244, 232, 204, 0.06); color: var(--sd-ink); }
+.sd-acct__credits > svg { flex: none; color: var(--sd-hal, #3d6fe0); }
+.sd-acct__credits:hover { background: rgba(200, 214, 255, 0.06); color: var(--sd-ink); }
 .sd-acct__in { display: inline-flex; align-items: baseline; gap: 6px; animation: sd-acct-in 360ms var(--sd-ease) both; }
 .sd-acct__in strong { font: 500 14px/1 var(--sd-mono); letter-spacing: 0.02em; color: var(--sd-ink); font-variant-numeric: tabular-nums; }
 .sd-acct__in span { font: 500 10.5px/1 var(--sd-spaced); letter-spacing: 0.16em; text-transform: uppercase; color: var(--sd-ink-3); }
@@ -684,7 +684,7 @@ html:has(.skychaser) #skychaser-main { padding-top: 0; padding-bottom: 0; }
 @keyframes sd-acct-pulse { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-teal) 16%, transparent); } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--sd-teal) 8%, transparent); } }
 .sd-avatar {
   width: 40px; height: 40px; padding: 0; border-radius: 50%; overflow: hidden; background: none; cursor: pointer;
-  box-shadow: inset 0 0 0 1px rgba(244, 232, 204, 0.22), 0 0 0 0 rgba(226, 184, 106, 0);
+  box-shadow: inset 0 0 0 1px rgba(200, 214, 255, 0.22), 0 0 0 0 rgba(226, 184, 106, 0);
   transition: transform var(--sd-dur-fast) var(--sd-ease), box-shadow var(--sd-dur-fast) var(--sd-ease);
   border: 0;
 }
@@ -767,7 +767,7 @@ html:has(.skychaser) #skychaser-main { padding-top: 0; padding-bottom: 0; }
 .sd-cardhero__line { color: var(--sd-ink); font-size: 17px; line-height: 1.6; max-width: 46ch; margin: 26px 0 0; }
 /* The card's poster title, as the face prints it: sunset letters, banded at the foot. */
 .sd-cardhero__title {
-  margin: 4px 0 0; font-family: var(--sd-title); font-weight: 400; font-size: clamp(40px, 6vw, 76px); line-height: 1.04; letter-spacing: 0.02em;
+  margin: 4px 0 0; font-family: var(--sd-title); font-weight: 700; font-size: clamp(40px, 6vw, 76px); line-height: 1.04; letter-spacing: 0.02em;
   filter: drop-shadow(0 0.07em 0 #0c0503);
 }
 .sd-cardhero__title span {
@@ -828,8 +828,8 @@ html:has(.skychaser) #skychaser-main { padding-top: 0; padding-bottom: 0; }
   background:
     var(--sd-stars) 0 0 / 340px 300px,
     var(--sd-stars) 170px 120px / 520px 460px,
-    radial-gradient(120% 60% at 50% 110%, rgba(217, 68, 42, 0.14), transparent 60%),
-    #0d0d0d;
+    radial-gradient(120% 60% at 50% 110%, rgba(61, 111, 224, 0.14), transparent 60%),
+    #060b18;
 }
 /* The print grain: the poster's paper, laid over the sky at a whisper, and a vignette at the edges. */
 .sd-backdrop::before {

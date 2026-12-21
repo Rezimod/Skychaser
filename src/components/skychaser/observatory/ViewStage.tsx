@@ -140,7 +140,7 @@ function ViewStage(p: ViewStageProps) {
           {p.status.text}
         </span>
       </div>
-      <div className="sdo-hud sdo-glass sdo-hud--tl"><span style={{ color: '#f0785a' }}>{p.hudLive[0]}</span> · {p.hudLive[1]}<br />{p.hudLive[2]}</div>
+      <div className="sdo-hud sdo-glass sdo-hud--tl"><span style={{ color: '#a8b8ff' }}>{p.hudLive[0]}</span> · {p.hudLive[1]}<br />{p.hudLive[2]}</div>
       {p.hudTarget && (
         <div className="sdo-hud sdo-glass sdo-hud--bl"><span style={{ color: '#b8321f' }}>{p.hudTarget[0]}</span><br />{p.hudTarget[1]}</div>
       )}

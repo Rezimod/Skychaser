@@ -17,13 +17,19 @@ import JsonLd from '@/components/shared/JsonLd';
 import SkychaserAuth from '@/components/skychaser/SkychaserAuth';
 import SkychaserNavProgress from '@/components/skychaser/SkychaserNavProgress';
 
-// Skychaser's faces: Anton for titles, card names and prices, Geist for
-// text, labels and buttons, JetBrains Mono for figures. The latin files are
+// Skychaser's faces, from the Astroman identity: Saira (an open Eurostile, the
+// Astroman body face) for titles, text and labels, over its width axis;
+// JetBrains Mono for figures. The latin files are
 // kept in app/fonts (Google Fonts, OFL), so a build never asks Google for
 // them: the Google loader broke on a font URL without an extension on
 // 2026-10-13.
-const geist = localFont({ src: './fonts/geist-latin.woff2', weight: '400 700', variable: '--font-geist', display: 'swap' });
-const anton = localFont({ src: './fonts/anton-latin.woff2', weight: '400', variable: '--font-anton', display: 'swap' });
+const saira = localFont({
+  src: './fonts/saira-latin.woff2',
+  weight: '100 900',
+  variable: '--font-saira',
+  display: 'swap',
+  declarations: [{ prop: 'font-stretch', value: '50% 125%' }],
+});
 const jetbrainsMono = localFont({ src: './fonts/jetbrains-mono-latin.woff2', weight: '400 700', variable: '--font-mono', display: 'swap', preload: false });
 
 export const viewport: Viewport = {
@@ -66,7 +72,7 @@ export const metadata: Metadata = {
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${jetbrainsMono.variable} ${anton.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${saira.variable} ${jetbrainsMono.variable}`}>
       <head>
         <meta name="apple-mobile-web-app-title" content="Skychaser" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -9,7 +9,7 @@ import type { SupernovaHandle } from './supernova/engine';
  * card is born inside it. It draws only while on screen; without WebGL, or
  * before the engine arrives, a still CSS star stands in.
  */
-export default function StarPulse({ className = '', centre = 0.5, tone = '#f0c75e', label, breathe = false, clear = false }: { className?: string; centre?: number; tone?: string; label?: string; breathe?: boolean; clear?: boolean }) {
+export default function StarPulse({ className = '', centre = 0.5, tone = '#b7faff', label, breathe = false, clear = false }: { className?: string; centre?: number; tone?: string; label?: string; breathe?: boolean; clear?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

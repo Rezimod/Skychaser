@@ -49,7 +49,6 @@ export type TelescopeScenes = {
 };
 
 type Props = {
-  fontClass: string;
   setSize: number;
   fromPrice: string;
   feature: FeatureCard[];
@@ -127,7 +126,7 @@ function Card({ designation, alt, delay = 0 }: { designation: string; alt: strin
  * Reduced motion gets each scene at its last state. Every number is passed in
  * from the set and the telescope's record.
  */
-export default function EditorialHome({ fontClass, setSize, fromPrice, feature, rarities, starterName, ships, telescope }: Props) {
+export default function EditorialHome({ setSize, fromPrice, feature, rarities, starterName, ships, telescope }: Props) {
   const night = telescope?.night ?? [];
   const nightFrom = telescope?.nightFrom ?? 0;
   const nightTo = telescope?.nightTo ?? 0;
@@ -483,7 +482,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
   const n = night[ns];
 
   return (
-    <div ref={root} className={`ed ${fontClass}`}>
+    <div ref={root} className="ed">
       <a className="skip" href="#main" onClick={toHash}>
         Skip to content
       </a>

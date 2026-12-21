@@ -9,7 +9,7 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 44;
     display: flex; align-items: center; gap: 12px;
     padding: 10px var(--sd-gutter, 16px);
-    background: var(--sd-bar-bg, rgba(13, 13, 13, 0.97)); border-top: 1px solid var(--sd-rule);
+    background: var(--sd-bar-bg, rgba(6, 11, 24, 0.97)); border-top: 1px solid var(--sd-rule);
     transform: translateY(0); transition: transform 220ms var(--sd-ease, ease), opacity 220ms;
   }
   .sd-buybar[data-hidden="true"] { transform: translateY(110%); opacity: 0; pointer-events: none; }
@@ -49,7 +49,7 @@
   .skychaser .sd-tab span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .skychaser .sd-tab[aria-current="page"] {
     color: var(--sd-ink);
-    background: rgba(241, 230, 207, 0.1);
+    background: rgba(200, 214, 255, 0.1);
     border-color: var(--sd-rule-strong);
   }
   .skychaser .sd-tab[aria-current="page"] svg { color: var(--sd-ink); }
@@ -90,8 +90,8 @@
    dark on a light one. On a card (zoom, card page, reveal) the fill is the card's colour. */
 html body .skychaser :is(.sd-btn.sd-btn--primary, .sd-btn.sd-btn--light, .sd-chip.sd-chip--cta, .sn-go.sn-go),
 html body .skychaser :is(.sd-btn.sd-btn--primary, .sd-btn.sd-btn--light, .sd-chip.sd-chip--cta, .sn-go.sn-go):is(:hover, :focus-visible, :active):not(:disabled) {
-  background: var(--btn, #e3482c); color: var(--btn-ink, #ffffff); border: 1px solid transparent;
-  text-shadow: none; filter: none; box-shadow: 0 10px 26px -14px var(--btn, #e3482c);
+  background: var(--btn, #3d6fe0); color: var(--btn-ink, #ffffff); border: 1px solid transparent;
+  text-shadow: none; filter: none; box-shadow: 0 10px 26px -14px var(--btn, #3d6fe0);
 }
 html body .skychaser :is(.sd-btn.sd-btn--primary, .sd-btn.sd-btn--light, .sd-chip.sd-chip--cta):disabled { background: var(--sd-plate); color: var(--sd-ink-3); box-shadow: none; }
 body .skychaser :is(.sd-zoom, .sd-cardhero) { --btn: var(--accent); --btn-ink: var(--accent-ink); }

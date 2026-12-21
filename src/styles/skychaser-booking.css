@@ -79,14 +79,14 @@
 .skychaser .sd-book__tname { font: 400 19px/1 var(--sd-display); letter-spacing: 0.02em; text-transform: uppercase; }
 .skychaser .sd-book__tsub { font: 500 10px var(--sd-spaced); letter-spacing: 0.18em; text-transform: uppercase; color: var(--sd-ink-3); }
 .skychaser .sd-book__target[aria-checked='true'] .sd-book__tsub { color: var(--sd-hal-hi); }
-.skychaser .sd-book__target--any { background: var(--sd-ticks), radial-gradient(80% 80% at 50% 100%, rgba(227, 72, 44, 0.18), transparent 70%), #07070a; }
+.skychaser .sd-book__target--any { background: var(--sd-ticks), radial-gradient(80% 80% at 50% 100%, rgba(61, 111, 224, 0.18), transparent 70%), #07070a; }
 .skychaser .sd-book__star { position: absolute; left: 50%; top: 42%; translate: -50% -50%; font-size: 34px; line-height: 1; color: var(--sd-gold); text-shadow: 0 0 18px color-mix(in srgb, var(--sd-gold) 60%, transparent); }
 
 /* ── The session: a monolith that stays beside the picks ── */
 .skychaser .sd-book__sum {
   position: sticky; top: calc(var(--sd-bar-h, 76px) + 16px); display: flex; flex-direction: column; gap: 14px; padding: 18px 18px 16px;
   border: 1px solid var(--sd-line); border-radius: 14px; background: var(--sd-ticks), linear-gradient(180deg, rgba(18, 18, 24, 0.92), rgba(6, 6, 9, 0.96));
-  box-shadow: 0 30px 80px -40px rgba(227, 72, 44, 0.35);
+  box-shadow: 0 30px 80px -40px rgba(61, 111, 224, 0.35);
 }
 .skychaser .sd-book__sumhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .skychaser .sd-book__sumhead .sd-eyebrow { margin: 0; }

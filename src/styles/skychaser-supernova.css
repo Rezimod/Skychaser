@@ -225,7 +225,7 @@
   .sn.is-done .sn-hud::before { left: -6vw; right: -100vw; top: -100vh; bottom: -100vh; background: linear-gradient(90deg, transparent, rgba(4, 4, 7, 0.72) 8vw, rgba(4, 4, 7, 0.86)); }
   .sn.is-done .sn-tag { justify-items: start; text-align: left; gap: 14px; }
   .sn.is-done .sn-tag__kind { display: block; color: color-mix(in srgb, var(--sn-accent) 70%, #fff); font: 600 13px/1 var(--sd-mono); letter-spacing: 0.22em; text-transform: uppercase; }
-  .sn.is-done .sn-tag__name { display: block; color: #fff; font: 400 clamp(44px, 4.6vw, 72px)/0.98 var(--font-anton), Impact, sans-serif; text-transform: uppercase; text-wrap: balance; text-shadow: 0 0 40px color-mix(in srgb, var(--sn-accent) 40%, transparent); }
+  .sn.is-done .sn-tag__name { display: block; color: #fff; font: 400 clamp(44px, 4.6vw, 72px)/0.98 var(--font-saira), Impact, sans-serif; text-transform: uppercase; text-wrap: balance; text-shadow: 0 0 40px color-mix(in srgb, var(--sn-accent) 40%, transparent); }
   .sn.is-done .sn-tag__perk { max-width: 40ch; font-size: 16px; }
   .sn.is-done .sn-after { justify-items: start; width: 100%; gap: 16px; }
   .sn.is-done .sn-provenance { justify-content: flex-start; font-size: 13px; }

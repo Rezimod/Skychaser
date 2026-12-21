@@ -25,17 +25,17 @@
   content: '\2726'; padding-left: 32px; font-size: 10px; letter-spacing: 0; line-height: 1;
   background: linear-gradient(90deg, transparent, currentColor) 0 50% / 24px 1px no-repeat;
 }
-.skychaser .sd-home-sec__lede { color: rgba(244, 232, 204, 0.82); }
+.skychaser .sd-home-sec__lede { color: rgba(200, 214, 255, 0.82); }
 
 /* ── Hero ─────────────────────────────────────────────────────── */
 .skychaser .sd-hero2 { isolation: isolate; border-bottom: 0; padding-bottom: clamp(40px, 6vw, 80px); }
 .skychaser .sd-hero2__grid { position: relative; z-index: 1; }
 .skychaser .sd-hero2__title { font-size: clamp(32px, 4.05vw, 60px); }
-.skychaser .sd-hero2__sub { margin-top: 22px; max-width: 44ch; color: rgba(244, 232, 204, 0.84); font-size: 18px; }
+.skychaser .sd-hero2__sub { margin-top: 22px; max-width: 44ch; color: rgba(200, 214, 255, 0.84); font-size: 18px; }
 .skychaser .sd-hero2__cta { align-items: center; gap: 14px 26px; }
-.skychaser .sd-hero2__stats { margin-top: 40px; border-top-color: rgba(244, 232, 204, 0.16); }
+.skychaser .sd-hero2__stats { margin-top: 40px; border-top-color: rgba(200, 214, 255, 0.16); }
 .skychaser .sd-hero2__stats dd { color: var(--sd-ink); }
-.skychaser .sd-hero2__stats dt { color: rgba(244, 232, 204, 0.6); }
+.skychaser .sd-hero2__stats dt { color: rgba(200, 214, 255, 0.6); }
 
 /* ── Partners and recognition, in the footer: one quiet band, every mark in the same cream ink ── */
 .skychaser .sd-foot__trust { display: grid; gap: 18px; justify-items: center; }
@@ -47,7 +47,7 @@
 
 
 /* ── First Light and the orbit ────────────────────────────────── */
-.skychaser .sd-families li { color: rgba(244, 232, 204, 0.84); }
+.skychaser .sd-families li { color: rgba(200, 214, 255, 0.84); }
 .skychaser .sd-families__n { color: var(--sd-gold); }
 .skychaser .sd-orbit__path { border-color: rgba(226, 184, 106, 0.22); box-shadow: none; }
 
@@ -59,7 +59,7 @@
   -webkit-mask-image: radial-gradient(closest-side, #000 26%, transparent 90%); mask-image: radial-gradient(closest-side, #000 26%, transparent 90%);
   opacity: 0.55;
 }
-.skychaser .sd-closer2 .sd-home-sec__lede { color: rgba(244, 232, 204, 0.82); }
+.skychaser .sd-closer2 .sd-home-sec__lede { color: rgba(200, 214, 255, 0.82); }
 
 /* ── Hero: the hidden sky ─────────────────────────────────────────
    The words sit centred in the black. Twelve real objects hide in the sky
@@ -92,12 +92,12 @@
 .skychaser .sd-hero3__copy { position: relative; z-index: 2; width: 100%; padding-block: 48px; text-align: center; pointer-events: none; }
 .skychaser .sd-hero3__copy a { pointer-events: auto; }
 .skychaser .sd-hero3__title {
-  margin: 0; font-family: var(--font-anton), Impact, sans-serif; font-weight: 400; font-size: clamp(27px, 5vw, 76px); line-height: 1;
+  margin: 0; font-family: var(--font-saira), system-ui, sans-serif; font-weight: 700; font-size: clamp(27px, 5vw, 76px); line-height: 1;
   letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; color: var(--sd-ink);
   text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
 }
 .skychaser .sd-hero3__title em { font-style: normal; color: var(--sd-accent); }
-.skychaser .sd-hero3__sub { margin: 24px auto 0; max-width: 44ch; color: rgba(244, 232, 204, 0.84); font-size: clamp(16px, 1.3vw, 19px); font-weight: 500; line-height: 1.5; }
+.skychaser .sd-hero3__sub { margin: 24px auto 0; max-width: 44ch; color: rgba(200, 214, 255, 0.84); font-size: clamp(16px, 1.3vw, 19px); font-weight: 500; line-height: 1.5; }
 .skychaser .sd-hero3__cta { display: flex; justify-content: center; margin-top: 34px; flex-wrap: wrap; gap: 12px; }
 @media (prefers-reduced-motion: no-preference) {
   .skychaser .sd-hero3__copy > * { animation: sd-arrive 700ms var(--sd-ease) both; }
