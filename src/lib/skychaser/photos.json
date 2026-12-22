@@ -1552,16 +1552,6 @@
   "url": "",
   "focus": "50% 40%"
  },
- "VINTAGE-BRASS-MONOCULAR": {
-  "file": "/cards/photo/VINTAGE-BRASS-MONOCULAR.webp",
-  "kind": "impression",
-  "credit": "Skychaser",
-  "source": "Studio render",
-  "year": "2026",
-  "license": "Skychaser",
-  "url": "",
-  "focus": "50% 40%"
- },
  "VINTAGE-ADRIANOV": {
   "file": "/cards/photo/VINTAGE-ADRIANOV.webp",
   "kind": "impression",
@@ -1574,16 +1564,6 @@
  },
  "VINTAGE-SOKOL": {
   "file": "/cards/photo/VINTAGE-SOKOL.webp",
-  "kind": "impression",
-  "credit": "Skychaser",
-  "source": "Studio render",
-  "year": "2026",
-  "license": "Skychaser",
-  "url": "",
-  "focus": "50% 40%"
- },
- "VINTAGE-KOMZ-MONOCULAR": {
-  "file": "/cards/photo/VINTAGE-KOMZ-MONOCULAR.webp",
   "kind": "impression",
   "credit": "Skychaser",
   "source": "Studio render",

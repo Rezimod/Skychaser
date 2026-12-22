@@ -21,10 +21,10 @@ const FLEET = ['FLEET-SATURN-V', 'FLEET-APOLLO-CSM', 'FLEET-LUNAR-MODULE', 'FLEE
 const MOVING = new Set(['moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'halley']);
 
 describe('First Light', () => {
-  it('is a hundred and ninety-seven cards in thirteen families, the Almanac after the objects, then Phobos, the Roadster, the Telescopes, the Treasures, the Fleet, the Binoculars and the Genesis items, each filed under its own designation', () => {
+  it('is a hundred and ninety-five cards in thirteen families, the Almanac after the objects, then Phobos, the Roadster, the Telescopes, the Treasures, the Fleet, the Binoculars and the Genesis items, each filed under its own designation', () => {
     expect(SET_001.name).toBe('Genesis');
-    expect(seeds.length).toBe(197);
-    expect(objects).toHaveLength(189);
+    expect(seeds.length).toBe(195);
+    expect(objects).toHaveLength(187);
     expect(almanac).toHaveLength(8);
     // The original 105 keep their numbers: 97 objects, then the Almanac; Phobos was added after, as No. 106.
     expect(SET_001_CARDS.slice(0, 97)).toEqual(objects.slice(0, 97));
@@ -48,15 +48,15 @@ describe('First Light', () => {
     expect(plateFor('BINO-8X21')!.num).toBe('138');
     expect(SET_001_CARDS[141].seed.designation).toBe('LANDSCOUT-8X40');
     expect(plateFor('LANDSCOUT-8X40')!.num).toBe('142');
-    // The Genesis items came after, as Nos. 143–197: stones and meteorites, planet models, vintage.
+    // The Genesis items came after, as Nos. 143–195: stones and meteorites, planet models, vintage.
     expect(SET_001_CARDS[142].seed.designation).toBe('CAUCASUS-OBSIDIAN');
     expect(plateFor('CAUCASUS-OBSIDIAN')!.num).toBe('143');
-    expect(SET_001_CARDS[196].seed.designation).toBe('VINTAGE-KI-13');
-    expect(plateFor('VINTAGE-KI-13')!.num).toBe('197');
+    expect(SET_001_CARDS[194].seed.designation).toBe('VINTAGE-KI-13');
+    expect(plateFor('VINTAGE-KI-13')!.num).toBe('195');
     // Shown things-you-can-hold first: Fleet, planet models, Treasures, vintage, Telescopes, Binoculars, then the sky.
     const families = SET_GROUPS.map((g) => groupCards(SET_001_CARDS, g.key).length);
-    expect(families).toEqual([13, 12, 46, 8, 6, 5, 41, 16, 17, 12, 5, 8, 8]);
-    expect(SET_GROUPS.flatMap((g) => groupCards(SET_001_CARDS, g.key))).toHaveLength(197);
+    expect(families).toEqual([13, 12, 46, 6, 6, 5, 41, 16, 17, 12, 5, 8, 8]);
+    expect(SET_GROUPS.flatMap((g) => groupCards(SET_001_CARDS, g.key))).toHaveLength(195);
     expect(new Set(seeds.map((c) => c.designation)).size).toBe(seeds.length);
     for (const c of seeds) expect(c.designation).toMatch(/^[A-Z0-9-]+$/);
   });
@@ -98,17 +98,23 @@ describe('First Light', () => {
     });
   });
 
-  it('counts the tiers: 7 legendary, 31 epic, 61 rare, 98 common in the set; 7, 23, 49 and 21 in the paid capsules', () => {
+  it('counts the tiers: 7 legendary, 30 epic, 60 rare, 98 common in the set; 7, 22, 48 and 21 in the paid capsules', () => {
     const count = (cards: typeof SET_001_CARDS, r: string) => cards.filter((c) => c.seed.rarity === r).length;
-    expect(RARITIES.map((r) => count(SET_001_CARDS, r)).reverse()).toEqual([7, 31, 61, 98]);
+    expect(RARITIES.map((r) => count(SET_001_CARDS, r)).reverse()).toEqual([7, 30, 60, 98]);
     const pool = SET_001_CARDS.filter((c) => c.record.pool === 'capsule');
-    expect(RARITIES.map((r) => count(pool, r)).reverse()).toEqual([7, 23, 49, 21]);
+    expect(RARITIES.map((r) => count(pool, r)).reverse()).toEqual([7, 22, 48, 21]);
   });
 
   it('fills the paid capsules with real items and the fifteen telescope-chase cards, and nothing else', () => {
     const pool = SET_001_CARDS.filter((c) => c.record.pool === 'capsule');
-    expect(pool).toHaveLength(100);
-    expect(pool.filter((c) => c.record.physical)).toHaveLength(85);
+    expect(pool).toHaveLength(98);
+    expect(pool.filter((c) => c.record.physical)).toHaveLength(83);
+    // No telescopes, binoculars or monoculars in a capsule (Rezi, 2026-12-22): only stones, meteorites,
+    // metal models, small vintage and the telescope-chase tickets.
+    for (const c of pool) {
+      expect(['instruments', 'binoculars'], c.seed.designation).not.toContain(c.record.family);
+      expect(c.seed.objectType, c.seed.designation).not.toMatch(/telescope(?! *$)|refractor|reflector|newtonian|binocular|monocular|spyglass|cassegrain|maksutov/i);
+    }
     const chase = pool.filter((c) => !c.record.physical);
     expect(chase.map((c) => c.seed.designation).sort()).toEqual(
       ['BETELGEUSE', 'JUPITER', 'M13', 'M16', 'M42', 'M45', 'M57', 'MARS', 'MOON', 'POLARIS', 'SATURN', 'SIRIUS', 'TYCHO', 'VALLES-MARINERIS', 'VENUS'],
@@ -185,7 +191,7 @@ describe('First Light', () => {
     const physical = SET_001_CARDS.filter((c) => c.record.physical && c.record.pool !== 'retired').map((c) => c.seed.designation);
     expect(physical.slice(0, 7)).toEqual(['IMILAC', 'LUNAR-FRAGMENT', 'CANYON-DIABLO', 'GIBEON', 'CAMPO-DEL-CIELO', 'MUONIONALUSTA', 'ALLENDE']);
     expect(physical.filter((d) => d.startsWith('FLEET-'))).toEqual(FLEET);
-    expect(physical).toHaveLength(85);
+    expect(physical).toHaveLength(83);
   });
 
   it('prints three figures and a line on every card, in the logbook’s voice', () => {

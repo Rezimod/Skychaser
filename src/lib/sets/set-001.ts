@@ -1,7 +1,7 @@
 /**
  * First Light.
  *
- * A hundred and ninety-seven cards in thirteen families, numbered outward from Earth: the Solar
+ * A hundred and ninety-five cards in thirteen families, numbered outward from Earth: the Solar
  * System (from the observatory's own first frame and two fragments held in
  * the hand, out to a visitor from another star), the Stars, the Deep Sky, the
  * Galaxies and the Extremes are real things, every one of them well known;
@@ -14,7 +14,7 @@
  * and the Treasures, two shelves of their own, came after (Nos. 108–124), and
  * the Fleet, Skychaser's metal spacecraft models, after them (Nos. 125–137),
  * then the Binoculars (Nos. 138–142), then on 2026-12-19 the Genesis items: more stones and
- * meteorites, die-cast planet models and space vintage (Nos. 143–197). On the same day the paid
+ * meteorites, die-cast planet models and space vintage (Nos. 143–195). On the same day the paid
  * capsules were narrowed to real items and the telescope-chase cards (see shelve(), below).
  *
  * Rarity is a decision made here and stored; it has nothing to do with whether
@@ -388,7 +388,7 @@ const ORDER = [
   'FLEET-HUBBLE', 'FLEET-ISS', 'FLEET-FALCON-9', 'FLEET-ROVER', 'FLEET-ARTEMIS', 'FLEET-STARLINER', 'FLEET-WEBB',
   // The Binoculars, Nos. 138–142, pocket pair to waterproof Porro.
   'BINO-8X21', 'NATGEO-10X25', 'FORESEEN-10X50', 'NATGEO-8X42', 'LANDSCOUT-8X40',
-  // Genesis items (2026-12-19), Nos. 143–197: more stones and meteorites, cheapest first,
+  // Genesis items (2026-12-19), Nos. 143–195: more stones and meteorites, cheapest first,
   'CAUCASUS-OBSIDIAN', 'HEMATITE', 'BLACK-TOURMALINE', 'CARNELIAN', 'LAPIS-NIGHT-SKY', 'PYRITE-CUBE', 'RHODONITE',
   'ROSE-QUARTZ', 'STARDUST-VIAL', 'TIGERS-EYE', 'FLUORITE', 'GARNET', 'LABRADORITE', 'MALACHITE', 'TEKTITE',
   'CAMPO-SHARD', 'SAHARA-CHONDRITE', 'BLUE-TOPAZ', 'ALETAI', 'BLACK-STAR-DIOPSIDE', 'CHELYABINSK', 'ETHIOPIAN-OPAL',
@@ -398,8 +398,8 @@ const ORDER = [
   'MODEL-MERCURY', 'MODEL-VENUS', 'MODEL-EARTH', 'MODEL-MOON', 'MODEL-MARS', 'MODEL-JUPITER', 'MODEL-SATURN',
   'MODEL-URANUS', 'MODEL-NEPTUNE', 'MODEL-PLUTO', 'MODEL-MOON-BASE', 'MODEL-ORRERY',
   // and small space vintage.
-  'VINTAGE-GAGARIN-BADGE', 'VINTAGE-TOURIST-COMPASS', 'VINTAGE-TOURIST-2', 'VINTAGE-BRASS-MONOCULAR',
-  'VINTAGE-ADRIANOV', 'VINTAGE-SOKOL', 'VINTAGE-KOMZ-MONOCULAR', 'VINTAGE-KI-13',
+  'VINTAGE-GAGARIN-BADGE', 'VINTAGE-TOURIST-COMPASS', 'VINTAGE-TOURIST-2',
+  'VINTAGE-ADRIANOV', 'VINTAGE-SOKOL', 'VINTAGE-KI-13',
 ];
 
 const AUTHORED = new Map(

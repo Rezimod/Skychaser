@@ -1,9 +1,11 @@
 /**
- * The Genesis items added on 2026-12-19, after the Binoculars (Nos. 143–197),
+ * The Genesis items added on 2026-12-19, after the Binoculars (Nos. 143–195),
  * so every card before them keeps its number: thirty-five more stones and
  * meteorites, a line of twelve die-cast planet models beside the Fleet, and
- * eight small pieces of space vintage. Every one is a real thing that fits in
- * a padded envelope or a small box, and every edition redeems for it.
+ * six small pieces of space vintage (compasses and a badge; no optics, since
+ * 2026-12-22 the capsules hold no telescopes, binoculars or monoculars). Every
+ * one is a real thing that fits in a padded envelope or a small box, and every
+ * edition redeems for it.
  *
  * Market values (economics.ts, MARKET_VALUE_USD) are rounded from public
  * listings and dealer prices, December 2026, and need a sold-listings check
@@ -450,14 +452,6 @@ export const VINTAGE_CARDS: AuthoredCard[] = [
     glow: '#8f9a6a',
   }),
   vintage({
-    designation: 'VINTAGE-BRASS-MONOCULAR', name: 'Brass Pocket Monocular', objectType: 'brass monocular', rarity: 'rare',
-    catalogRef: 'Pocket spyglass',
-    stats: [['BODY', 'Brass'], ['DRAWS', 'Sliding tube'], ['SIZE', 'Pocket']],
-    line: 'A little brass spyglass that slides open in your hand.',
-    story: ['Sailors carried spyglasses like it for centuries.', 'Point it at the Moon and the big craters come out.'],
-    glow: '#d4a54a',
-  }),
-  vintage({
     designation: 'VINTAGE-ADRIANOV', name: 'Adrianov Compass', objectType: 'Soviet army compass', rarity: 'rare',
     catalogRef: 'USSR, 1907 design',
     stats: [['DESIGN', '1907'], ['BODY', 'Metal'], ['DIAL', 'Luminous']],
@@ -472,14 +466,6 @@ export const VINTAGE_CARDS: AuthoredCard[] = [
     line: 'A liquid-filled compass whose dial floats steady.',
     story: ['The liquid damps the dial so it settles fast.', 'Liquid compasses guided ships and aircraft before radio.'],
     glow: '#b88b46',
-  }),
-  vintage({
-    designation: 'VINTAGE-KOMZ-MONOCULAR', name: 'KOMZ 8x30 Monocular', objectType: 'Soviet monocular', rarity: 'epic',
-    catalogRef: 'Kazan, USSR',
-    stats: [['MADE', 'Kazan, USSR'], ['POWER', '8x30'], ['GLASS', 'Coated optics']],
-    line: 'Soviet optics from the Kazan works, eight times closer.',
-    story: ['The Kazan plant made optics for the Soviet army and navy.', 'Eight times is enough to see Jupiter’s moons as dots.'],
-    glow: '#6f7a74',
   }),
   vintage({
     designation: 'VINTAGE-KI-13', name: 'KI-13 Aircraft Compass', objectType: 'Soviet cockpit compass', rarity: 'legendary',
