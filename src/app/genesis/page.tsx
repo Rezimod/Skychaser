@@ -23,23 +23,19 @@ export const revalidate = 60;
 /** Tiles in the page's HTML; the rest are drawn in the browser (ShelfRest). */
 const FIRST_ROWS = 24;
 
-type Shelf = 'fleet' | 'stones' | 'telescopes' | 'binoculars' | 'sky';
+type Shelf = 'fleet' | 'stones' | 'sky';
 
 /** The shelves, in the order the page shows them: the things you can hold, then the sky. */
 const SHELVES: { key: Shelf; title: string; line: string }[] = [
   { key: 'fleet', title: 'Spaceship models', line: 'Metal spacecraft models. Each card redeems for the metal model it shows.' },
   { key: 'stones', title: 'Meteorites and stones', line: 'Real meteorites, moon rock, gems and metals.' },
-  { key: 'telescopes', title: 'Telescopes', line: 'Instruments from the Astroman shop, from a first refractor to a GoTo.' },
-  { key: 'binoculars', title: 'Binoculars', line: 'From a pocket pair to the classic 10x50 for the night sky.' },
-  { key: 'sky', title: 'What the telescope sees', line: 'Planets, stars, nebulae and galaxies: the sky these instruments point at.' },
+  { key: 'sky', title: 'What the telescope sees', line: 'Planets, stars, nebulae and galaxies: the sky the Live Telescope points at.' },
 ];
 
 function shelfOf(c: (typeof SET_001_CARDS)[number]): Shelf {
   const { family, physical } = c.record;
   if (family === 'fleet') return 'fleet';
   if (family === 'treasures' || physical) return 'stones';
-  if (family === 'instruments') return 'telescopes';
-  if (family === 'binoculars') return 'binoculars';
   return 'sky';
 }
 

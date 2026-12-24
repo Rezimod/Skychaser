@@ -28,16 +28,16 @@ export const CARDS_PER_CAPSULE = 1;
  * PROVISIONAL (Gate 2). Chance of each rarity on a single draw, in parts per
  * ten thousand. Integers so the draw is exact arithmetic that any verifier,
  * in any language, reproduces bit for bit. Set to Genesis's supply mix:
- * 24,600 common / 3,300 rare / 540 epic / 40 legendary editions since the
- * Binoculars joined (2026-12-18; was 24,000 / 3,100 / 510 / 40 and
- * 8679/1121/184/16 after the Fleet joined on 2026-12-17), nudged by a part in
- * ten thousand so the fractions sum to exactly one in floating point.
+ * 23,400 common / 2,800 rare / 480 epic / 40 legendary editions after the
+ * Telescopes and the Binoculars left (2026-12-24; was 24,600 / 3,300 / 540 / 40
+ * and 8637/1159/190/14 while those shelves were in the set), nudged by a part
+ * in ten thousand so the fractions sum to exactly one in floating point.
  */
 export const RARITY_ODDS_BPS: Record<Rarity, number> = {
-  common: 8637,
-  rare: 1159,
-  epic: 190,
-  legendary: 14,
+  common: 8757,
+  rare: 1048,
+  epic: 180,
+  legendary: 15,
 };
 
 /** The same odds as fractions of one. They sum to exactly 1. */
@@ -58,7 +58,10 @@ export const ORDER_WINDOW_MINUTES = 15;
 /** PROVISIONAL (Gate 2). What one capsule costs, in US dollars. Paid in SOL at the live rate. */
 export const CAPSULE_PRICE_USD = 15;
 
-/** PROVISIONAL (Gate 2). What one card costs bought on its own, in US dollars. */
+/**
+ * PROVISIONAL (Gate 2). What a sky card, or an item with no listed value,
+ * costs bought on its own. Stones, meteorites and models use ITEM_PRICE_USD.
+ */
 export const DIRECT_CARD_PRICE_USD: Record<Rarity, number> = {
   common: 3,
   rare: 8,
@@ -81,14 +84,49 @@ export const SPECIMEN_PRICE_USD: Record<string, number> = {
   ALLENDE: 85, // 1.5 g crusted fragment (1.48 g listing)
 };
 
+/**
+ * What the stone or model behind a card sells for, in US dollars. Meteorites
+ * keep the October 2026 dealer listings above. Treasures and Fleet models use
+ * the December 2026 figures already recorded on the unmerged genesis-items
+ * branch (MARKET_VALUE_USD): public listings for the stones, and Skychaser's
+ * own store price for the metal models. The Bronze Mirror has no listing in
+ * the repo, so it stays on the common rarity price.
+ */
+export const ITEM_PRICE_USD: Record<string, number> = {
+  ...SPECIMEN_PRICE_USD,
+  'MOUNTAIN-CRYSTAL': 4,
+  AMETHYST: 5,
+  MOONSTONE: 15,
+  RUBY: 20,
+  SAPPHIRE: 20,
+  'SILVER-BAR': 25,
+  MOLDAVITE: 30,
+  EMERALD: 50,
+  'GOLD-NUGGET': 60,
+  DIAMOND: 80,
+  'FLEET-APOLLO-CSM': 24,
+  'FLEET-LUNAR-ROVER': 24,
+  'FLEET-FALCON-9': 24,
+  'FLEET-STARLINER': 24,
+  'FLEET-LUNAR-MODULE': 30,
+  'FLEET-SHUTTLE': 30,
+  'FLEET-HUBBLE': 30,
+  'FLEET-ARTEMIS': 30,
+  'FLEET-SATURN-V': 40,
+  'FLEET-VOYAGER': 40,
+  'FLEET-ISS': 40,
+  'FLEET-ROVER': 40,
+  'FLEET-WEBB': 150,
+};
+
 /** PROVISIONAL. Limited cards are priced on their own, not by their rarity. */
 export const LIMITED_PRICE_USD: Record<string, number> = {
   ROADSTER: 55,
 };
 
-/** What one card costs bought on its own: its specimen's price, a limited card's own price, or its rarity's. */
+/** What one card costs bought on its own: its item's listed value, a limited card's own price, or its rarity's. */
 export function cardPriceUsd(designation: string, rarity: Rarity): number {
-  return SPECIMEN_PRICE_USD[designation] ?? LIMITED_PRICE_USD[designation] ?? DIRECT_CARD_PRICE_USD[rarity];
+  return ITEM_PRICE_USD[designation] ?? LIMITED_PRICE_USD[designation] ?? DIRECT_CARD_PRICE_USD[rarity];
 }
 
 /** The cost base Gate 2 needs, per capsule sold, in US dollars. Unknowns are zero until supplied. */
@@ -124,8 +162,8 @@ export const UNKNOWN_COSTS: CapsuleCosts = {
  * bought one at a time; contribution margin is what one capsule leaves after
  * the costs that scale with it.
  */
-export function capsuleEconomics(costs: CapsuleCosts, price = CAPSULE_PRICE_USD) {
-  const valuePerDraw = RARITIES.reduce((sum, r) => sum + RARITY_ODDS[r] * DIRECT_CARD_PRICE_USD[r], 0);
+export function capsuleEconomics(costs: CapsuleCosts, price = CAPSULE_PRICE_USD, rarityValueUsd: Record<Rarity, number> = DIRECT_CARD_PRICE_USD) {
+  const valuePerDraw = RARITIES.reduce((sum, r) => sum + RARITY_ODDS[r] * rarityValueUsd[r], 0);
   const expectedContentsValueUsd = CARDS_PER_CAPSULE * valuePerDraw;
   const variableCostUsd =
     price * (costs.paymentFeeRate + costs.returnsRate) +

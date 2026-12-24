@@ -1,7 +1,7 @@
 /**
  * First Light.
  *
- * A hundred and forty-two cards in eleven families, numbered outward from Earth: the Solar
+ * A hundred and thirty-one cards in nine families, numbered outward from Earth: the Solar
  * System (from the observatory's own first frame and two fragments held in
  * the hand, out to a visitor from another star), the Stars, the Deep Sky, the
  * Galaxies and the Extremes are real things, every one of them well known;
@@ -10,10 +10,10 @@
  * ends, then sealed. Twenty-three are written here; the rest by
  * family in ./first-light/. Phobos, the special card, came last of all and
  * is numbered after the Almanac (No. 106) so no card that came before moved;
- * the Roadster, the first limited card, follows it (No. 107). The Telescopes
- * and the Treasures, two shelves of their own, came after (Nos. 108–124), and
- * the Fleet, Skychaser's metal spacecraft models, after them (Nos. 125–137),
- * then the Binoculars (Nos. 138–142).
+ * the Roadster, the first limited card, follows it (No. 107). The Treasures
+ * follow the Roadster, and the Fleet, Skychaser's metal spacecraft models,
+ * closes the set. The Telescopes and the Binoculars were taken out on
+ * 2026-12-24; cards that stood after the Telescopes moved up to fill the gap.
  *
  * Rarity is a decision made here and stored; it has nothing to do with whether
  * Live Telescope V1 can photograph the object — that is judged from the instrument and
@@ -33,7 +33,7 @@ import { NEAR_CARDS } from './first-light/near';
 import { NO_POSITION, OFF_MOON, body, deepSky } from './first-light/shared';
 import { STAR_CARDS } from './first-light/stars';
 import { FLEET_CARDS } from './first-light/fleet';
-import { BINOCULAR_CARDS, TELESCOPE_CARDS, TREASURE_CARDS } from './first-light/vault';
+import { TREASURE_CARDS } from './first-light/vault';
 
 export const SET_001 = {
   code: 'SET001',
@@ -374,20 +374,16 @@ const ORDER = [
   'PHOBOS',
   // The first limited card, after Phobos: No. 107. On the Solar System shelf; never in a capsule.
   'ROADSTER',
-  // The Telescopes, Nos. 108–113, smallest first: instruments from the Astroman shop.
-  'FORESEEN-70', 'BRESSER-VENUS', 'NATGEO-90', 'ASTROMASTER-114', 'NEXSTAR-90', 'NEXSTAR-6',
-  // The Treasures, Nos. 114–124, bronze to diamond.
+  // The Treasures, bronze to diamond. They follow the Roadster now that the Telescopes are gone.
   'BRONZE-MIRROR', 'MOUNTAIN-CRYSTAL', 'MOONSTONE', 'SILVER-BAR', 'AMETHYST', 'RUBY', 'SAPPHIRE', 'MOLDAVITE',
   'EMERALD', 'GOLD-NUGGET', 'DIAMOND',
-  // The Fleet, Nos. 125–137, in the order they flew: each card redeemable for its metal model.
+  // The Fleet, in the order they flew: each card redeemable for its metal model.
   'FLEET-SATURN-V', 'FLEET-APOLLO-CSM', 'FLEET-LUNAR-MODULE', 'FLEET-LUNAR-ROVER', 'FLEET-VOYAGER', 'FLEET-SHUTTLE',
   'FLEET-HUBBLE', 'FLEET-ISS', 'FLEET-FALCON-9', 'FLEET-ROVER', 'FLEET-ARTEMIS', 'FLEET-STARLINER', 'FLEET-WEBB',
-  // The Binoculars, Nos. 138–142, pocket pair to waterproof Porro.
-  'BINO-8X21', 'NATGEO-10X25', 'FORESEEN-10X50', 'NATGEO-8X42', 'LANDSCOUT-8X40',
 ];
 
 const AUTHORED = new Map(
-  [...FIRST_24, ...NEAR_CARDS, ...STAR_CARDS, ...DEEP_CARDS, ...GALAXY_CARDS, ...EXTREME_CARDS, ...FAMOUS_CARDS, ...SPECIMENS, ...LIMITED, ...TELESCOPE_CARDS, ...TREASURE_CARDS, ...FLEET_CARDS, ...BINOCULAR_CARDS].map((c) => [c.seed.designation, c]),
+  [...FIRST_24, ...NEAR_CARDS, ...STAR_CARDS, ...DEEP_CARDS, ...GALAXY_CARDS, ...EXTREME_CARDS, ...FAMOUS_CARDS, ...SPECIMENS, ...LIMITED, ...TREASURE_CARDS, ...FLEET_CARDS].map((c) => [c.seed.designation, c]),
 );
 if (AUTHORED.size !== ORDER.length || ORDER.some((d) => !AUTHORED.has(d))) {
   throw new Error('First Light: ORDER and the authored cards disagree');
