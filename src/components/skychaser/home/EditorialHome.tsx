@@ -61,7 +61,7 @@ type Props = {
 };
 
 const RARITY: Record<Rarity, string> = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
-const art = (designation: string, small = false) => `/cards/plate/${designation}/card${small ? '-sm' : ''}.webp?v=specimen12`;
+const art = (designation: string, small = false) => `/cards/plate/${designation}/card${small ? '-sm' : ''}.webp?v=items13`;
 const hhmm = (h: number, m: number) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -550,7 +550,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                     <em>the cosmos.</em>
                   </Mask>
                 </h1>
-                <p>Spaceship models, meteorites, telescopes and binoculars, and the sky they point at: {setSize} numbered cards. Capsules from {fromPrice}.</p>
+                <p>Spaceship models, meteorites and stones, and the sky they point at: {setSize} numbered cards. Capsules from {fromPrice}.</p>
               </div>
               <div className="ln">
                 <h2 className="xl">
@@ -755,7 +755,7 @@ export default function EditorialHome({ fontClass, setSize, fromPrice, feature, 
                 <li className="rise">
                   <span className="when">Now</span>
                   <b>Real objects, shipped</b>
-                  <p>Spaceship models, meteorites, stones, telescopes and binoculars.</p>
+                  <p>Spaceship models, meteorites and stones.</p>
                 </li>
                 <li className="rise next">
                   <span className="when">Next</span>

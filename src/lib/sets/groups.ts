@@ -4,8 +4,6 @@ import type { AuthoredCard, Family } from './build';
 export const SET_GROUPS: Array<{ key: Family; title: string; short: string }> = [
   { key: 'fleet', title: 'The Fleet', short: 'Fleet' },
   { key: 'treasures', title: 'The Treasures', short: 'Treasures' },
-  { key: 'instruments', title: 'The Telescopes', short: 'Telescopes' },
-  { key: 'binoculars', title: 'The Binoculars', short: 'Binoculars' },
   { key: 'near', title: 'The Solar System', short: 'Solar System' },
   { key: 'stars', title: 'The Stars', short: 'Stars' },
   { key: 'deep', title: 'The Deep Sky', short: 'Deep Sky' },

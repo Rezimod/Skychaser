@@ -21,10 +21,10 @@ const FLEET = ['FLEET-SATURN-V', 'FLEET-APOLLO-CSM', 'FLEET-LUNAR-MODULE', 'FLEE
 const MOVING = new Set(['moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'halley']);
 
 describe('First Light', () => {
-  it('is a hundred and forty-two cards in eleven families, the Almanac after the objects, then Phobos, the Roadster, the Telescopes, the Treasures, the Fleet and the Binoculars, each filed under its own designation', () => {
+  it('is a hundred and thirty-one cards in nine families, the Almanac after the objects, then Phobos, the Roadster, the Treasures and the Fleet, each filed under its own designation', () => {
     expect(SET_001.name).toBe('Genesis');
-    expect(seeds.length).toBe(142);
-    expect(objects).toHaveLength(134);
+    expect(seeds.length).toBe(131);
+    expect(objects).toHaveLength(123);
     expect(almanac).toHaveLength(8);
     // The original 105 keep their numbers: 97 objects, then the Almanac; Phobos was added after, as No. 106.
     expect(SET_001_CARDS.slice(0, 97)).toEqual(objects.slice(0, 97));
@@ -33,25 +33,24 @@ describe('First Light', () => {
     expect(plateFor('PHOBOS')!.num).toBe('106');
     expect(SET_001_CARDS[106].seed.designation).toBe('ROADSTER');
     expect(plateFor('ROADSTER')!.num).toBe('107');
-    // The Telescopes and the Treasures came after, as Nos. 108–124.
-    expect(SET_001_CARDS[107].seed.designation).toBe('FORESEEN-70');
-    expect(plateFor('FORESEEN-70')!.num).toBe('108');
-    expect(SET_001_CARDS[123].seed.designation).toBe('DIAMOND');
-    expect(plateFor('DIAMOND')!.num).toBe('124');
-    // The Fleet came after them, as Nos. 125–137.
-    expect(SET_001_CARDS[124].seed.designation).toBe('FLEET-SATURN-V');
-    expect(plateFor('FLEET-SATURN-V')!.num).toBe('125');
-    expect(SET_001_CARDS[136].seed.designation).toBe('FLEET-WEBB');
-    expect(plateFor('FLEET-WEBB')!.num).toBe('137');
-    // The Binoculars came last, as Nos. 138–142.
-    expect(SET_001_CARDS[137].seed.designation).toBe('BINO-8X21');
-    expect(plateFor('BINO-8X21')!.num).toBe('138');
-    expect(SET_001_CARDS[141].seed.designation).toBe('LANDSCOUT-8X40');
-    expect(plateFor('LANDSCOUT-8X40')!.num).toBe('142');
-    // Shown things-you-can-hold first: Fleet, Treasures, Telescopes, Binoculars, then the sky.
+    // The Treasures follow the Roadster, as Nos. 108–118, now that the Telescopes are gone.
+    expect(SET_001_CARDS[107].seed.designation).toBe('BRONZE-MIRROR');
+    expect(plateFor('BRONZE-MIRROR')!.num).toBe('108');
+    expect(SET_001_CARDS[117].seed.designation).toBe('DIAMOND');
+    expect(plateFor('DIAMOND')!.num).toBe('118');
+    // The Fleet closes the set, as Nos. 119–131.
+    expect(SET_001_CARDS[118].seed.designation).toBe('FLEET-SATURN-V');
+    expect(plateFor('FLEET-SATURN-V')!.num).toBe('119');
+    expect(SET_001_CARDS[130].seed.designation).toBe('FLEET-WEBB');
+    expect(plateFor('FLEET-WEBB')!.num).toBe('131');
+    expect(SET_001_CARD_BY_DESIGNATION.has('FORESEEN-70')).toBe(false);
+    expect(SET_001_CARD_BY_DESIGNATION.has('BINO-8X21')).toBe(false);
+    expect(SET_001_CARD_BY_DESIGNATION.has('NEXSTAR-6')).toBe(false);
+    expect(SET_001_CARD_BY_DESIGNATION.has('LANDSCOUT-8X40')).toBe(false);
+    // Shown things-you-can-hold first: Fleet, Treasures, then the sky.
     const families = SET_GROUPS.map((g) => groupCards(SET_001_CARDS, g.key).length);
-    expect(families).toEqual([13, 11, 6, 5, 41, 16, 17, 12, 5, 8, 8]);
-    expect(SET_GROUPS.flatMap((g) => groupCards(SET_001_CARDS, g.key))).toHaveLength(142);
+    expect(families).toEqual([13, 11, 41, 16, 17, 12, 5, 8, 8]);
+    expect(SET_GROUPS.flatMap((g) => groupCards(SET_001_CARDS, g.key))).toHaveLength(131);
     expect(new Set(seeds.map((c) => c.designation)).size).toBe(seeds.length);
     for (const c of seeds) expect(c.designation).toMatch(/^[A-Z0-9-]+$/);
   });
@@ -93,9 +92,9 @@ describe('First Light', () => {
     });
   });
 
-  it('counts the tiers as the perks say: 8 legendary, 19 epic, 33 rare, 82 common', () => {
+  it('counts the tiers as the perks say: 8 legendary, 17 epic, 28 rare, 78 common', () => {
     const count = (r: string) => seeds.filter((c) => c.rarity === r).length;
-    expect([count('legendary'), count('epic'), count('rare'), count('common')]).toEqual([8, 19, 33, 82]);
+    expect([count('legendary'), count('epic'), count('rare'), count('common')]).toEqual([8, 17, 28, 78]);
   });
 
   it('never offers the telescope what it cannot point at, and says why', () => {

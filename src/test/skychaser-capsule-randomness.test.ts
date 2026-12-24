@@ -46,9 +46,11 @@ describe('the odds and prices', () => {
     expect(CARDS_PER_CAPSULE).toBeGreaterThan(0);
   });
 
-  it('computes Gate 2’s contents value and margin from the constants', () => {
-    const e = capsuleEconomics(UNKNOWN_COSTS);
-    const perDraw = RARITIES.reduce((s, r) => s + RARITY_ODDS[r] * DIRECT_CARD_PRICE_USD[r], 0);
+  it('computes Gate 2’s contents value and margin from the constants', async () => {
+    const { meanCapsuleCardPriceUsd } = await import('@/lib/skychaser/capsule-value');
+    const rarityValue = Object.fromEntries(RARITIES.map((r) => [r, meanCapsuleCardPriceUsd(r)])) as Record<Rarity, number>;
+    const e = capsuleEconomics(UNKNOWN_COSTS, undefined, rarityValue);
+    const perDraw = RARITIES.reduce((s, r) => s + RARITY_ODDS[r] * rarityValue[r], 0);
     expect(e.expectedContentsValueUsd).toBeCloseTo(CARDS_PER_CAPSULE * perDraw, 10);
     expect(e.contributionMarginUsd).toBe(CAPSULE_PRICE_USD);
 
