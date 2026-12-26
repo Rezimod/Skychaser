@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']; priority: number }> = [
     { path: '/', changeFrequency: 'daily', priority: 1.0 },
     { path: '/genesis', changeFrequency: 'weekly', priority: 0.9 },
-    ...SET_001_CARDS.map((c) => ({ path: `/card/${c.seed.designation}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
+    ...SET_001_CARDS.filter((c) => c.record.pool !== 'retired').map((c) => ({ path: `/card/${c.seed.designation}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...(site.features.vote ? [{ path: '/vote', changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
     { path: '/capsules/log', changeFrequency: 'daily', priority: 0.5 },
     { path: '/about', changeFrequency: 'monthly', priority: 0.4 },

@@ -35,7 +35,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { designation } = await params;
   const card = SET_001_CARD_BY_DESIGNATION.get(designation.toUpperCase());
-  if (!card) return { title: 'Card not found — Skychaser' };
+  if (!card || card.record.pool === 'retired') return { title: 'Card not found — Skychaser' };
   return { title: `${card.seed.name} — Genesis · Skychaser`, description: card.seed.blurb, alternates: { canonical: `/card/${card.seed.designation}` } };
 }
 
@@ -45,7 +45,8 @@ const degrees = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}°
 export default async function CardPage({ params }: { params: Promise<{ designation: string }> }) {
   const { designation } = await params;
   const card = SET_001_CARD_BY_DESIGNATION.get(designation.toUpperCase());
-  if (!card) notFound();
+  // A retired card (the Telescopes, the Binoculars, the Bronze Mirror) is off the site: none was ever drawn.
+  if (!card || card.record.pool === 'retired') notFound();
 
   const { seed, record } = card;
   const rarity = seed.rarity as Rarity;

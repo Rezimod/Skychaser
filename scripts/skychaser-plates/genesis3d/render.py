@@ -68,6 +68,9 @@ def main():
     cutout = '--cutout' in args
     if cutout:
         args.remove('--cutout')
+    photo = '--photo' in args
+    if photo:
+        args.remove('--photo')
     if '--samples' in args:
         i = args.index('--samples'); samples = int(args[i + 1]); del args[i:i + 2]
     os.makedirs(out, exist_ok=True)
@@ -85,6 +88,16 @@ def main():
         h = hi.z - lo.z
         target = Vector(((lo.x + hi.x) / 2, 0, lo.z + h * 0.5))
         studio_accent = accent
+        if photo:
+            # The product-photo look: a lit graphite sweep, rim light, the model measured into frame.
+            s.render.resolution_percentage = 125
+            # Painted planet globes take less light than bare metal, or their colours wash out.
+            studio.photo_studio(accent=studio.hexc(glows().get(d, '#9fb0d0')), key=440.0 if d.startswith('MODEL-') else 800.0)
+            studio.frame_photo(allobjs)
+            png = os.path.join(out, f'{d}.png')
+            studio.render(png)
+            print('rendered', d, flush=True)
+            continue
         studio.studio(accent=accent, backlight=items_backlight(d))
         if cutout:
             # A clean cut-out: backdrop and floor unseen by the camera (the floor still lights the item), the rest transparent.

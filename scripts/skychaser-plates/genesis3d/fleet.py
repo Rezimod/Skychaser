@@ -335,16 +335,45 @@ def lunar_module():
     # Descent stage: an octagon in gold foil, with black panels.
     parts.append(cyl(0.34, 0.26, 0.28, gold, verts=8, bevel=0.01, name='descent'))
     parts.append(cyl(0.12, 0.08, 0.2, metal('#5b5a58', 'de', 0.4), r2=0.08, name='engine'))
-    # Ascent stage: angular, grey and black.
-    a = box(0.46, 0.38, 0.3, loc=(0, 0, 0.7), material=alu, bevel=0.012)
-    b = box(0.3, 0.2, 0.22, loc=(0, -0.24, 0.66), material=black, bevel=0.01, rot=(rad(-12), 0, 0))
-    c = cyl(0.16, 0.18, 0.55, metal('#cfd2d5', 'tank', 0.3), y=0.1, verts=24, bevel=0.01)
-    parts += [a, b, c]
-    parts.append(cyl(0.05, 0.08, 0.85, alu, verts=24, name='hatch'))
-    parts.append(box(0.08, 0.02, 0.08, loc=(-0.1, -0.35, 0.72), material=mat('win', (0.02, 0.02, 0.025), rough=0.05)))
-    parts.append(box(0.08, 0.02, 0.08, loc=(0.1, -0.35, 0.72), material=mat('win2', (0.02, 0.02, 0.025), rough=0.05)))
-    parts.append(rod((0.18, 0.1, 0.85), (0.24, 0.12, 1.02), 0.008, alu))
-    parts.append(cyl(0.07, 0.02, 1.02, metal('#e2e3e5', 'dish', 0.2), x=0.24, y=0.12, r2=0.01))
+    # Ascent stage: the faceted crew cabin in front, two triangular windows, the hatch below them,
+    # the dark equipment bay behind, fuel tanks bulging at the sides, thruster quads at the corners.
+    cabin_m = panel_lines(metal('#c2c6cc', 'lm-cabin', 0.34), 0.06, 0.25, 6)
+    cab = [(-0.24, 0.56), (0.24, 0.56), (0.28, 0.70), (0.21, 0.86), (-0.21, 0.86), (-0.28, 0.70)]
+    parts.append(slab(cab, 0.30, cabin_m, axis='Y', offset=-0.30, name='cabin', bevel=0.008))
+    win = mat('lm-win', (0.01, 0.01, 0.012), rough=0.04, coat=1.0)
+    for sx in (-1, 1):
+        tri = [(sx * 0.04, 0.72), (sx * 0.17, 0.72), (sx * 0.04, 0.83)]
+        if sx < 0:
+            tri = tri[::-1]
+        parts.append(slab(tri, 0.01, win, axis='Y', offset=-0.308, name='window', bevel=0.0))
+    parts.append(box(0.13, 0.02, 0.13, loc=(0, -0.31, 0.63), material=enamel('#3b3d40', 'lm-hatch', 0.45), bevel=0.004))
+    parts.append(box(0.42, 0.26, 0.26, loc=(0, 0.13, 0.69), material=bumped(enamel('#1c1c1e', 'lm-bay', 0.55), scale=30, strength=0.2), bevel=0.01))
+    for sx in (-1, 1):
+        t = cyl(0.075, 0.24, 0.0, metal('#d4d6d9', 'lm-tank', 0.28), verts=32, rot=(rad(90), 0, 0))
+        t.location = (sx * 0.31, -0.02, 0.66)
+        parts.append(t)
+    parts.append(cyl(0.075, 0.07, 0.86, metal('#d0d3d6', 'lm-tunnel', 0.3), verts=32))
+    parts.append(torus(0.075, 0.008, (0, 0, 0.93), metal('#e2e4e6', 'lm-ring', 0.2)))
+    quad = metal('#9ea2a7', 'lm-rcs', 0.35)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = sx * 0.27, sy * 0.17 - 0.06
+            parts.append(rod((sx * 0.2, cy, 0.8), (cx, cy, 0.82), 0.008, quad))
+            parts.append(box(0.05, 0.05, 0.05, loc=(cx, cy, 0.82), material=quad, bevel=0.004))
+            for dx, dy, dz in ((sx, 0, 0), (0, 0, 1), (0, 0, -1)):
+                n = cyl(0.012, 0.03, 0.0, metal('#5d5f62', 'lm-noz', 0.4), r2=0.006, verts=12)
+                n.location = (cx + dx * 0.04, cy + dy * 0.04, 0.82 + dz * 0.04 - (0.015 if dz else 0))
+                if dx:
+                    n.rotation_euler = (0, rad(90) * dx, 0)
+                elif dz < 0:
+                    n.rotation_euler = (rad(180), 0, 0)
+                parts.append(n)
+    parts.append(rod((0.16, -0.2, 0.86), (0.2, -0.24, 1.0), 0.007, alu))
+    dish = cyl(0.06, 0.03, 0.0, metal('#e6e7e9', 'lm-radar', 0.25), r2=0.01, verts=24, cap=False)
+    dish.location = (0.2, -0.25, 1.0)
+    dish.rotation_euler = (rad(-60), 0, 0)
+    parts.append(dish)
+    parts.append(rod((-0.14, 0.1, 0.86), (-0.2, 0.12, 1.08), 0.005, alu))
     # Four legs with footpads.
     for i in range(4):
         ang = math.pi / 4 + i * math.pi / 2

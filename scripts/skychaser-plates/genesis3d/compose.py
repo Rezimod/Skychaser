@@ -4,6 +4,7 @@ near-black, a soft glow in the item's own colour behind it, faint star dust,
 the item centred in the part of the card above the caption, and a faint mirror
 reflection under it. Writes public/cards/art/<D>.webp, art/sm/<D>.webp and photo/<D>.webp.
   python3 compose.py <cutout dir> <D> [...]
+  python3 compose.py --photo <photo dir> <D> [...]   (models rendered with render.py --photo)
 """
 import os
 import random
@@ -140,5 +141,51 @@ def main():
         print('composed', d)
 
 
+
+
+def finish_photo(src, d):
+    """A studio photograph of a model (render.py --photo): sized to the card, the corners and the floor
+    near the lens taken down, so the eye goes to the lit model and the caption has dark ground."""
+    im = Image.open(os.path.join(src, f'{d}.png')).convert('RGB')
+    if d.startswith('MODEL-'):
+        # A globe on its stand: closer in, and its painted colours given back from the softbox glare.
+        from PIL import ImageEnhance
+        sw, sh = im.size
+        cw, ch = sw / 1.16, sh / 1.16
+        cx, cy = sw * 0.5, sh * 0.44
+        im = im.crop((int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2)))
+        im = ImageEnhance.Color(im).enhance(1.4)
+        im = ImageEnhance.Contrast(im).enhance(1.08)
+    im = im.resize((W, H), Image.LANCZOS)
+    shade = Image.new('L', (W, H), 0)
+    px = shade.load()
+    for y in range(H):
+        ty = y / H
+        bottom = max(0.0, (ty - 0.70) / 0.30)
+        for x in range(0, W, 4):
+            tx = (x / W - 0.5) * 2
+            r = (tx * tx * 0.9 + ((ty - 0.42) * 2) ** 2 * 0.6) ** 0.5
+            v = min(1.0, max(0.0, (r - 0.55) * 0.9) + bottom * 0.75)
+            for k in range(4):
+                if x + k < W:
+                    px[x + k, y] = int(255 * v)
+    shade = shade.filter(ImageFilter.GaussianBlur(18))
+    black = Image.new('RGB', (W, H), (5, 5, 7))
+    return Image.composite(black, im, shade)
+
+
+def main_photo():
+    src, names = sys.argv[2], sys.argv[3:]
+    for d in names:
+        im = finish_photo(src, d)
+        im.save(os.path.join(ROOT, 'public/cards/art', f'{d}.webp'), quality=90, method=6)
+        im.save(os.path.join(ROOT, 'public/cards/photo', f'{d}.webp'), quality=88, method=6)
+        im.resize((440, 584), Image.LANCZOS).save(os.path.join(ROOT, 'public/cards/art/sm', f'{d}.webp'), quality=76, method=6)
+        print('finished', d)
+
+
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:2] == ['--photo']:
+        main_photo()
+    else:
+        main()

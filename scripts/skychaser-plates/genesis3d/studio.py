@@ -457,3 +457,118 @@ def panel_lines(m, spacing=0.09, depth=0.35, vertical=8):
     nt.links.new(inv.outputs[0], bump.inputs['Height'])
     nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
     return m
+
+
+# ─── The product-photo studio (Fleet and planet models) ───────────────────────
+
+def _sweep(material, width=40.0, depth_front=10.0, wall_y=6.0, radius=3.0, height=16.0, segs=24):
+    """A seamless paper sweep: floor running back into a curve and up a wall, as in a product studio."""
+    import bmesh
+    prof = [(-depth_front, 0.0), (wall_y - radius, 0.0)]
+    for i in range(1, segs + 1):
+        a = (math.pi / 2) * i / segs
+        prof.append((wall_y - radius + radius * math.sin(a), radius - radius * math.cos(a)))
+    prof.append((wall_y, height))
+    me = bpy.data.meshes.new('sweep')
+    bm = bmesh.new()
+    rows = []
+    for x in (-width / 2, width / 2):
+        rows.append([bm.verts.new((x, y, z)) for y, z in prof])
+    for i in range(len(prof) - 1):
+        bm.faces.new((rows[0][i], rows[1][i], rows[1][i + 1], rows[0][i + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    o = bpy.data.objects.new('sweep', me)
+    bpy.context.collection.objects.link(o)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    o.data.materials.append(material)
+    return o
+
+
+def photo_studio(accent=(0.55, 0.62, 0.8), key=800.0):
+    """A dark graphite sweep with a soft pool of light on the wall behind the model, big softboxes for
+    long reflections on the metal, and two rim strips that draw its outline against the dark."""
+    w = bpy.data.worlds.new('w')
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    bg = w.node_tree.nodes['Background']
+    bg.inputs['Color'].default_value = (0.012, 0.012, 0.014, 1)
+    bg.inputs['Strength'].default_value = 1.0
+
+    tint = tuple(0.82 + 0.18 * c for c in accent)
+    paper = mat('paper', (0.0065 * tint[0], 0.0068 * tint[1], 0.0078 * tint[2]), rough=0.62, spec=0.18)
+    _sweep(paper)
+
+    def light(name, loc, target, size, energy, color=(1, 1, 1), size_y=None):
+        o = area(name, loc, target, size, energy, color, size_y)
+        o.visible_camera = False
+        return o
+
+    k = light('key', (-3.4, -4.6, 5.2), (0, 0, 1.2), 3.2, key, (1.0, 0.97, 0.92))
+    k.data.spread = math.radians(55)
+    f = light('fill', (4.4, -3.6, 2.0), (0, 0, 1.0), 2.6, key * 0.22, (0.88, 0.92, 1.0))
+    f.data.spread = math.radians(60)
+    light('rimL', (-2.6, 2.2, 2.6), (0, 0, 1.3), 0.45, key * 0.9, (0.9, 0.94, 1.0), size_y=4.2)
+    light('rimR', (2.6, 2.2, 2.6), (0, 0, 1.3), 0.45, key * 0.9, (1.0, 0.95, 0.88), size_y=4.2)
+    light('top', (0, -0.4, 6.2), (0, 0, 0.8), 1.2, key * 0.45, size_y=4.0)
+    # The pool of light on the wall behind: a soft spot, faintly in the model's own colour.
+    sp = bpy.data.lights.new('pool', 'SPOT')
+    sp.energy = key * 3.0
+    sp.spot_size = math.radians(42)
+    sp.spot_blend = 1.0
+    sp.shadow_soft_size = 1.5
+    sp.color = tuple(0.65 + 0.35 * c for c in accent)
+    o = bpy.data.objects.new('pool', sp)
+    bpy.context.collection.objects.link(o)
+    o.location = (0, -1.0, 1.0)
+    o.rotation_euler = (Vector((0, 6.0, 2.6)) - Vector(o.location)).to_track_quat('-Z', 'Y').to_euler()
+    o.visible_camera = False
+
+
+def frame_photo(objs, lens=85, center_y=0.60, height_frac=0.56, width_frac=0.80, elev=0.16, fstop=4.0):
+    """A camera on the model: long lens, slightly above, the model standing in the upper part of the
+    portrait frame, measured on screen from its real vertices, the wall behind falling out of focus."""
+    from bpy_extras.object_utils import world_to_camera_view
+    scene = bpy.context.scene
+    lo, hi = bounds(objs)
+    target = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2))
+    if (hi.z - lo.z) > 2.2 * max(hi.x - lo.x, hi.y - lo.y):
+        height_frac = max(height_frac, 0.66)  # a slim rocket stands taller in the frame
+    c = bpy.data.cameras.new('cam')
+    c.lens = lens
+    c.sensor_fit = 'VERTICAL'
+    c.sensor_height = 24
+    cam = bpy.data.objects.new('cam', c)
+    bpy.context.collection.objects.link(cam)
+    scene.camera = cam
+    dist = 10.0
+    pts = []
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in objs:
+        if o.type in {'MESH', 'CURVE', 'FONT'}:
+            ev = o.evaluated_get(dg)
+            me = ev.to_mesh()
+            step = max(1, len(me.vertices) // 4000)
+            pts += [o.matrix_world @ me.vertices[i].co for i in range(0, len(me.vertices), step)]
+            ev.to_mesh_clear()
+    aspect = scene.render.resolution_x / scene.render.resolution_y
+    for _ in range(4):
+        cam.location = target + Vector((0, -dist, dist * elev))
+        cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        c.shift_x = c.shift_y = 0.0
+        bpy.context.view_layer.update()
+        v = [world_to_camera_view(scene, cam, p) for p in pts]
+        xs, ys = [p.x for p in v], [p.y for p in v]
+        s = max((max(ys) - min(ys)) / height_frac, (max(xs) - min(xs)) / width_frac)
+        dist *= s
+    bpy.context.view_layer.update()
+    v = [world_to_camera_view(scene, cam, p) for p in pts]
+    xs, ys = [p.x for p in v], [p.y for p in v]
+    xc, yc = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    c.shift_x = (xc - 0.5) * aspect
+    c.shift_y = (yc - center_y)
+    c.dof.use_dof = True
+    c.dof.aperture_fstop = fstop
+    c.dof.focus_distance = (target - cam.location).length
+    return cam
