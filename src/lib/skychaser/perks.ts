@@ -136,6 +136,6 @@ export function perkLine(rarity: Rarity, name = 'the stone it shows', designatio
 export const TIER_PERKS: { rarity: Rarity; title: string; line: string; soon: boolean }[] = [
   { rarity: 'common', title: 'A real stone', line: 'A polished stone, a crystal, a meteorite shard or a small vintage piece, yours to ship.', soon: false },
   { rarity: 'rare', title: 'Gems, irons, models', line: 'A gem, a meteorite, a metal spacecraft or planet model, or a telescope hunt.', soon: false },
-  { rarity: 'epic', title: 'Rare meteorites', line: 'A pallasite, a piece of Vesta, a large model, Soviet optics or a planet hunt.', soon: false },
+  { rarity: 'epic', title: 'Rare meteorites', line: 'A pallasite, a piece of Vesta, a large model, a Soviet compass or a planet hunt.', soon: false },
   { rarity: 'legendary', title: 'Grail pieces', line: 'Moon rock, Mars rock, a Brenham slice, the gold Webb, the orrery or a cockpit compass.', soon: false },
 ];
