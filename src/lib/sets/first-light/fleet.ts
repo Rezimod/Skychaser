@@ -63,7 +63,7 @@ export const FLEET_CARDS: AuthoredCard[] = [
   }),
   fleet({
     designation: 'FLEET-APOLLO-CSM', name: 'Apollo Spacecraft Model', objectType: 'metal model spacecraft', rarity: 'rare', no: 2,
-    year: '1968', finish: 'Steel, yellow lander', kit: 'MMS168',
+    year: '1968', finish: 'Steel and yellow', kit: 'MMS168',
     line: 'The command ship and the lander, docked nose to nose.',
     story: ['Three astronauts rode in the cone-shaped command module.', 'Only the command module came home; the rest was left in space.'],
     glow: '#ffd27a',
@@ -105,7 +105,7 @@ export const FLEET_CARDS: AuthoredCard[] = [
   }),
   fleet({
     designation: 'FLEET-ISS', name: 'Space Station Model', objectType: 'metal model station', rarity: 'epic', no: 8,
-    year: 'Since 1998', finish: 'Steel, bronze wings', kit: 'ICX140',
+    year: 'Since 1998', finish: 'Steel and bronze', kit: 'ICX140',
     line: 'The station, wings out, with its modules strung along the truss.',
     story: ['Its first piece went up in November 1998.', 'People have lived aboard without a break since November 2000.'],
     glow: '#c8b8ff',
@@ -140,7 +140,7 @@ export const FLEET_CARDS: AuthoredCard[] = [
   }),
   fleet({
     designation: 'FLEET-WEBB', name: 'James Webb Model', objectType: 'metal model telescope', rarity: 'legendary', no: 13,
-    year: '2021', finish: 'Steel, gold mirror', kit: 'MMS497',
+    year: '2021', finish: 'Steel and gold', kit: 'MMS497',
     line: 'Eighteen gold mirrors over a sunshield of five layers.',
     story: ['It launched on 25 December 2021 and works 1.5 million km from Earth.', 'Its 6.5 m mirror sees the heat of the first galaxies.'],
     glow: '#ffd27a',
