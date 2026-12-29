@@ -353,8 +353,9 @@ html body .skychaser .sd-buybar .sd-btn.sd-btn--primary { border-radius: 12px; b
 .skychaser .sn-after .sd-pay__actions .sd-btn { min-height: 50px; padding: 10px 14px; border-radius: 14px; font: 600 15px/1.2 var(--sd-sans); letter-spacing: 0; text-transform: none; }
 .skychaser .sn-provenance { font-family: var(--sd-sans); }
 @media (max-width: 1023px) { .skychaser .sn-after .sd-pay__actions .sd-btn { min-height: 46px; } }
-.skychaser .sn-after .sd-pay__actions > :first-child:nth-last-child(even) { grid-column: auto; }
-.skychaser .sn-after .sd-pay__actions > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+/* Share is two buttons in one child: an even count of children is an odd count of buttons. */
+.skychaser .sn-after .sd-pay__actions > :first-child:nth-last-child(odd) { grid-column: auto; }
+.skychaser .sn-after .sd-pay__actions > :first-child:nth-last-child(even) { grid-column: 1 / -1; }
 
 /* Narrow phones: the same words in less room. */
 @media (max-width: 389px) {
