@@ -378,3 +378,8 @@ html body .skychaser .sd-buybar .sd-btn.sd-btn--primary { border-radius: 12px; b
   .gx-stage { aspect-ratio: 16 / 11; }
   .gx-stage__item { width: auto; object-fit: contain; -webkit-mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 }
+
+/* The buying sheet and the Collection, in the same two typefaces as the shelf. */
+.skychaser :is(.sd-sheet__name, .sd-coll__title) { font-family: var(--font-archivo), var(--sd-sans); font-weight: 700; font-stretch: 116%; letter-spacing: -0.01em; text-transform: none; }
+.skychaser .sd-sheet :is(.sd-label, .sd-odds *, .sd-sheet__lot), .skychaser .sd-coll__title + * { font-family: var(--sd-sans); letter-spacing: 0; text-transform: none; }
+.skychaser .sd-sheet .sd-btn--primary, .skychaser .sd-page .sd-btn--primary { border-radius: 14px; font-family: var(--sd-sans); font-weight: 650; font-size: 16px; letter-spacing: 0; text-transform: none; }
