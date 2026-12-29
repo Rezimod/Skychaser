@@ -96,7 +96,7 @@ const CAPSULE = '00000000-0000-4000-8000-000000000001';
 
 beforeEach(() => {
   state.cards = [
-    { id: 'c-SUN', designation: 'SUN', name: 'The Sun', rarity: 'common', edition_size: 300, status: 'released' },
+    { id: 'c-HEMATITE', designation: 'HEMATITE', name: 'Hematite', rarity: 'common', edition_size: 300, status: 'released' },
     { id: 'c-FIRST-LIGHT', designation: 'FIRST-LIGHT', name: 'First Light', rarity: 'common', edition_size: 300, status: 'released' },
     { id: 'c-SATURN', designation: 'SATURN', name: 'Saturn', rarity: 'epic', edition_size: 30, status: 'released' },
   ];
@@ -122,14 +122,14 @@ describe('an invitation code', () => {
 describe("the inviter's card", () => {
   it('is one common, not a welcome card, when the guest opens a first capsule', async () => {
     const reward = await rewardReferrer(db, { inviteePrivyId: 'guest', inviteeWallet: 'guest-wallet', capsuleId: CAPSULE });
-    expect(reward).toMatchObject({ code: 'ABCDEFGH', referrerWallet: 'host-wallet', edition: { designation: 'SUN', editionNumber: 1 } });
+    expect(reward).toMatchObject({ code: 'ABCDEFGH', referrerWallet: 'host-wallet', edition: { designation: 'HEMATITE', editionNumber: 1 } });
     expect(state.editions[0].owner_wallet).toBe('host-wallet');
-    expect(state.rewards[0].edition_id).toBe('e-c-SUN-1');
+    expect(state.rewards[0].edition_id).toBe('e-c-HEMATITE-1');
     expect(state.events).toEqual(['referral_rewarded']);
 
     const stats = await inviteStats(db, { privyId: 'host', wallet: 'host-wallet' });
     expect(stats).toMatchObject({ code: 'ABCDEFGH', arrived: 1, converted: 1, cap: REFERRAL_REWARD_CAP });
-    expect(stats.cards).toEqual([{ designation: 'SUN', name: 'The Sun', rarity: 'common', editionNumber: 1, editionSize: 300 }]);
+    expect(stats.cards).toEqual([{ designation: 'HEMATITE', name: 'Hematite', rarity: 'common', editionNumber: 1, editionSize: 300 }]);
   });
 
   it('is allocated as a grant for the guest, under the set’s capsule reserve', async () => {

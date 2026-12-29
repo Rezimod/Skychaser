@@ -62,14 +62,11 @@ export type Perk = {
   soon: boolean;
 };
 
-/** A Fleet card: one of Skychaser's metal spacecraft models, redeemable for the metal model. */
+/** A Fleet card: a Metal Earth spacecraft model, redeemable for the kit it names. */
 export const isFleet = (designation: string) => designation.startsWith('FLEET-');
 
-/** The Fleet's one line: what every Fleet card redeems for. */
-const FLEET_LINE =
-  site.redemption.shippingOpens === 'now'
-    ? 'Redeems for the metal model it shows. Reserved model, ready to ship now.'
-    : `Redeems for the metal model it shows. Reserved model, shipping opens ${site.redemption.shippingOpens}.`;
+/** The Fleet's one line. The picture shows the model built; what ships is the kit. */
+const FLEET_LINE = 'Redeems for the Metal Earth model it shows, sent as a steel kit you build yourself. Ages 14 and up.';
 
 /** A card that carries a real item: a stone, a meteorite, a metal model or a piece of space vintage. */
 export const isItem = (designation: string) => SHELF_BY_DESIGNATION.get(designation)?.record.physical ?? false;

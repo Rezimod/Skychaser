@@ -70,7 +70,7 @@ it('says what the card unlocks, and offers Share', () => {
   const real = render([card('M31', 'rare', 0)]);
   expect(real).toContain('You’re in the draw for a seat at a live session — after first light.');
   expect(real).toContain('Share');
-  expect(real).toContain('Detonate another');
+  expect(real).toContain('Open another');
 });
 
 it('plays without sound for now, and offers no sound toggle', () => {

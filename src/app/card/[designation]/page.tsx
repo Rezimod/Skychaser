@@ -15,7 +15,7 @@ import { rarityInfo, type Rarity } from '@/lib/rarity';
 import { SET_001_CARD_BY_DESIGNATION, SET_001_CARDS } from '@/lib/sets/set-001';
 import { cardStatus } from '@/lib/skychaser/almanac';
 import { cardPriceUsd } from '@/lib/skychaser/economics';
-import { perkFor } from '@/lib/skychaser/perks';
+import { isFleet, perkFor } from '@/lib/skychaser/perks';
 import { cardAvailability } from '@/lib/skychaser/orders';
 import { photoFor } from '@/lib/skychaser/photos';
 import { capsulesFor } from '@/lib/skychaser/pool';
@@ -129,7 +129,7 @@ export default async function CardPage({ params }: { params: Promise<{ designati
           <CardStage
             designation={seed.designation}
             name={seed.name}
-            itemCaption={drawn ? 'Studio render' : undefined}
+            itemCaption={drawn ? 'Studio render' : isFleet(seed.designation) ? 'Metal Earth model, shown built' : undefined}
             photo={photo && !drawn ? { file: photo.file, alt: photo.kind === 'impression' ? `An artist’s impression of ${seed.name}` : `${seed.name}, photographed by ${photo.source}`, caption: `${photo.kind === 'impression' ? 'Artist’s impression' : 'Photograph'} · ${photo.credit}`, url: photo.url || undefined } : undefined}
           />
 
