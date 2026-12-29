@@ -243,3 +243,24 @@ export async function readEdition(db: Db, designation: string, editionNumber: nu
     latest: night ? summary(night) : null,
   }
 }
+
+export type CardMove = { editionNumber: number; at: string; kind: 'capsule' | 'outright' | 'given'; sequence: number | null; capsuleId: string | null }
+
+/** Every time an edition of a card found its holder, newest first: the card page's activity. */
+export async function readCardMoves(db: Db, designation: string, limit = 20): Promise<CardMove[]> {
+  const { rows } = (await db.execute(sql`
+    SELECT e.edition_number, e.acquired_at, e.capsule_id, e.order_id,
+      (SELECT cp.sequence FROM capsule cp WHERE cp.id = e.capsule_id) AS sequence
+    FROM edition e JOIN card c ON c.id = e.card_id
+    WHERE c.designation = ${designation}
+    ORDER BY e.acquired_at DESC, e.edition_number DESC
+    LIMIT ${limit}
+  `)) as { rows: Array<{ edition_number: number | string; acquired_at: string | Date; capsule_id: string | null; order_id: string | null; sequence: number | string | null }> }
+  return rows.map((r) => ({
+    editionNumber: Number(r.edition_number),
+    at: new Date(r.acquired_at).toISOString(),
+    kind: r.capsule_id ? 'capsule' : r.order_id ? 'outright' : 'given',
+    sequence: r.sequence === null ? null : Number(r.sequence),
+    capsuleId: r.capsule_id,
+  }))
+}

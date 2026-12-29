@@ -18,68 +18,53 @@
   --card-accent: #939393; --rarity: #939393;
   position: relative; width: 100%; aspect-ratio: 630 / 880; container-type: inline-size;
   overflow: hidden; isolation: isolate; border-radius: 5.5% / 3.9%; background: #050505;
-  color: #f5f5f3; box-shadow: 0 0 0 1px #000, 0 0 18px -4px color-mix(in srgb, var(--card-accent) 55%, transparent), 0 10px 30px #0007;
+  color: #f5f5f3; box-shadow: 0 0 0 1px #000, 0 14px 34px -8px #000c, 0 0 7cqw -3cqw color-mix(in srgb, var(--rarity) 70%, transparent);
 }
-/* The rim: one hairline in the object's own light, brighter at two corners, with a soft bleed inward. */
-.sdc-card::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; padding: max(1.5px, .55cqw); background: linear-gradient(155deg, color-mix(in srgb, var(--card-accent) 55%, #fff) 0%, var(--card-accent) 22%, color-mix(in srgb, var(--card-accent) 55%, #000) 50%, var(--card-accent) 78%, color-mix(in srgb, var(--card-accent) 55%, #fff) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.sdc-card::before { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 4cqw -1cqw color-mix(in srgb, var(--card-accent) 45%, transparent); }
-.sdc-card--front { display: flex; flex-direction: column; padding: 4.2% 4.2% 4.6%; background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--card-accent) 9%, #070707), #050505 70%); }
-.sdc-top { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; height: 10.6cqw; padding: 0 1cqw; flex: none; }
-.sdc-no { color: color-mix(in srgb, var(--card-accent) 70%, #fff); font: 600 max(9px, 3.5cqw)/1 var(--font-mono), monospace; letter-spacing: .24em; text-transform: uppercase; }
-.sdc-tier {
-  position: relative; overflow: hidden; isolation: isolate; padding: 1.9cqw 3.8cqw 1.7cqw; border-radius: 1.6cqw;
-  --t-hi: color-mix(in srgb, var(--rarity) 30%, #fff); --t-up: color-mix(in srgb, var(--rarity) 60%, #fff); --t-mid: var(--rarity); --t-lo: color-mix(in srgb, var(--rarity) 70%, #000); --t-edge: color-mix(in srgb, var(--rarity) 45%, #000); --t-ink: color-mix(in srgb, var(--rarity) 20%, #000);
-  background: linear-gradient(180deg, var(--t-hi) 0%, var(--t-up) 34%, var(--t-mid) 72%, var(--t-lo) 100%);
-  color: var(--t-ink); font: 400 max(10px, 4.9cqw)/1 var(--font-anton), sans-serif; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 .25cqw 0 color-mix(in srgb, var(--t-hi) 55%, transparent);
-  box-shadow: inset 0 1px 0 #ffffffcc, inset 0 -1px 0 #0000004d, 0 0 0 1px var(--t-edge), 0 .8cqw 2cqw -.6cqw #000, 0 0 4cqw -.6cqw color-mix(in srgb, var(--rarity) 80%, transparent);
-}
-/* Each rarity is a star's colour by temperature, cool to hot — ember red, solar yellow, white-cyan, blue giant — polished, and lettered in its darkest shade so the name reads. */
-.sdc-card[data-rarity='common'] .sdc-tier { --t-hi: #fff0eb; --t-up: #ffb3a1; --t-mid: #ff6a4d; --t-lo: #d8432a; --t-edge: #6e1a0c; --t-ink: #2b0803; }
-.sdc-card[data-rarity='rare'] .sdc-tier { --t-hi: #fffbea; --t-up: #ffe59a; --t-mid: #ffc94a; --t-lo: #d99a17; --t-edge: #6e4a05; --t-ink: #2b1c00; }
-.sdc-card[data-rarity='epic'] .sdc-tier { --t-hi: #f4fdff; --t-up: #cbf2ff; --t-mid: #8fe3ff; --t-lo: #4fb6da; --t-edge: #1a5a73; --t-ink: #04222e; }
-/* Legendary: a blue giant, the hottest light, with a white corona. */
-.sdc-card[data-rarity='legendary'] .sdc-tier {
-  --t-hi: #eef2ff; --t-up: #b1c2ff; --t-mid: #5b7cff; --t-lo: #3a55d8; --t-edge: #172670; --t-ink: #040a2c;
-  box-shadow: inset 0 1px 0 #ffffffcc, inset 0 -1px 0 #0000004d, 0 0 0 1px var(--t-edge), 0 .8cqw 2cqw -.6cqw #000, 0 0 3cqw -.4cqw #ffffffb3, 0 0 6cqw -.6cqw color-mix(in srgb, var(--rarity) 90%, transparent);
-}
-/* The gloss: a wet highlight on the upper half, and a glint that crosses now and then. */
-.sdc-tier::before { content: ''; position: absolute; inset: 0 0 50%; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, #ffffff59, #ffffff00); }
-.sdc-tier i { position: absolute; top: -50%; bottom: -50%; left: -60%; width: 40%; rotate: 20deg; background: linear-gradient(90deg, transparent, #ffffffd9 50%, transparent); opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .sdc-tier i { animation: sdc-glint 5.5s ease-in-out infinite; }
-  .sdc-card[data-rarity='legendary'] .sdc-tier i { animation-duration: 3.4s; }
-}
-@keyframes sdc-glint { 0%, 72% { translate: 0 0; opacity: 0; } 75% { opacity: 1; } 100% { translate: 440% 0; opacity: 0; } }
-.sdc-panel { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 2.2cqw; overflow: hidden; border-radius: 3.6cqw; border: 1px solid color-mix(in srgb, var(--card-accent) 34%, #ffffff14); background: #060606; box-shadow: inset 0 0 0 1px #0009; }
-.sdc-art { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #000; }
+/* The rim: brushed metal in the rarity's colour, one thin edge that catches light at two corners. */
+.sdc-card::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; padding: max(1.5px, .75cqw); background: conic-gradient(from 210deg at 50% 50%, var(--m-lo), var(--m-mid) 9%, var(--m-hi) 14%, var(--m-mid) 20%, var(--m-lo) 36%, var(--m-lo) 52%, var(--m-mid) 60%, var(--m-hi) 65%, var(--m-mid) 72%, var(--m-lo) 88%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.sdc-card { --m-hi: #f4f4f2; --m-mid: #9b9b9d; --m-lo: #3b3b3f; }
+.sdc-card[data-rarity='common'] { --m-hi: #ffe3da; --m-mid: #b06a58; --m-lo: #45251d; }
+.sdc-card[data-rarity='rare'] { --m-hi: #fff6d8; --m-mid: #d9a531; --m-lo: #5a3d0a; }
+.sdc-card[data-rarity='epic'] { --m-hi: #f4fdff; --m-mid: #7ccbe5; --m-lo: #1c4757; }
+.sdc-card[data-rarity='legendary'] { --m-hi: #f1f3ff; --m-mid: #6f8bff; --m-lo: #1d2a78; }
+/* The picture runs edge to edge; the words sit on its dark end. */
+.sdc-card--front { background: #070709; }
+.sdc-top { position: absolute; z-index: 2; inset: 4.6cqw 4.8cqw auto; display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
+.sdc-no { color: #ffffffc7; font: 550 max(8.5px, 3.7cqw)/1 var(--font-geist), sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px #000; }
+.sdc-tier { padding: 1.7cqw 2.7cqw; border-radius: 1.9cqw; background: var(--rarity); color: color-mix(in srgb, var(--rarity) 14%, #000); font: 700 max(8.5px, 3.7cqw)/1 var(--font-geist), sans-serif; }
+.sdc-card[data-rarity='legendary'] .sdc-tier { color: #fff; }
+.sdc-tier i { display: none; }
+.sdc-panel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.sdc-art { position: absolute; inset: 0; overflow: hidden; }
 .sdc-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-/* The scene sinks into the black the words sit on. */
-.sdc-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #0004, transparent 14%, transparent 62%, #060606cc 88%, #060606); }
-.sdc-caption { position: relative; display: flex; flex-direction: column; flex: none; margin-top: -9cqw; padding: 0 4.4cqw 4cqw; }
-.sdc-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 3cqw; }
-.sdc-name { min-width: 0; font: 400 var(--card-name-size, 10.5cqw)/1 var(--font-anton), Impact, sans-serif; letter-spacing: .015em; text-transform: uppercase; text-wrap: balance; text-shadow: 0 2px 12px #000; }
-.sdc-price { flex: none; padding-bottom: .4cqw; font: 400 6.4cqw/1 var(--font-anton), sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px #000; }
-.sdc-kind { margin-top: 1.8cqw; color: #e4e3de; font: 500 max(8.5px, 3.2cqw)/1.3 var(--font-mono), monospace; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sdc-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqw; margin-top: 3.6cqw; padding-top: 3.4cqw; border-top: 1px solid #ffffff2b; }
-.sdc-perk { min-width: 0; color: color-mix(in srgb, var(--card-accent) 72%, #fff); font: 600 max(8.5px, 3.2cqw)/1.2 var(--font-mono), monospace; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sdc-left { flex: none; color: #f0efea; font: 500 max(9px, 3.5cqw)/1.2 var(--font-geist), sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Small shelf tiles on a phone: the floors above outgrow the card, so the small print tightens instead of cutting off. */
-@container (max-width: 240px) {
-  .sdc-kind, .sdc-perk { font-size: 7px; letter-spacing: .06em; }
-  .sdc-left { font-size: 8px; }
+.sdc-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #000000a8 0, transparent 20%, transparent 56%, #070709d9 78%, #070709 92%); }
+.sdc-caption { position: relative; display: flex; flex-direction: column; padding: 0 6cqw 5.6cqw; }
+.sdc-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 4cqw; }
+.sdc-name { min-width: 0; color: #fff; font: 700 var(--card-name-size, 7.6cqw)/1.08 var(--font-archivo), var(--font-geist), sans-serif; font-stretch: 116%; letter-spacing: -.01em; text-wrap: balance; }
+.sdc-price { flex: none; color: #fff; font: 700 7.4cqw/1.08 var(--font-geist), sans-serif; font-variant-numeric: tabular-nums; }
+.sdc-kind { margin-top: 1.7cqw; color: #ffffffb3; font: 450 max(8.5px, 3.9cqw)/1.25 var(--font-geist), sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdc-kind::first-letter { text-transform: uppercase; }
+.sdc-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqw; margin-top: 3.8cqw; padding-top: 3.4cqw; border-top: 1px solid #ffffff24; }
+.sdc-perk { min-width: 0; color: color-mix(in srgb, var(--rarity) 62%, #fff); font: 600 max(8.5px, 3.6cqw)/1.2 var(--font-geist), sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdc-left { flex: none; color: #ffffffb3; font: 500 max(8.5px, 3.6cqw)/1.2 var(--font-geist), sans-serif; white-space: nowrap; }
+/* Drawn very small, the floors above outgrow the card, so the small print tightens instead of cutting off. */
+@container (max-width: 200px) {
+  .sdc-no, .sdc-tier, .sdc-kind, .sdc-perk, .sdc-left { font-size: 7px; }
 }
 .sdc-glare { position: absolute; inset: -50%; pointer-events: none; opacity: .4; background: radial-gradient(closest-side, #ffffff15, transparent); translate: calc((var(--px, .5) - .5) * 50%) calc((var(--py, .5) - .5) * 50%); }
-.sdc-card--back { background: linear-gradient(145deg, #1b1a17, #0c0c0b 65%); }
+.sdc-card--back { background: linear-gradient(160deg, #1a1a1f, #0b0b0d 60%); }
 .sdc-notes { position: absolute; inset: 6%; display: flex; flex-direction: column; }
-.sdc-notes__head, .sdc-notes__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 400 3.5cqw/1.3 var(--font-mono), monospace; text-transform: uppercase; letter-spacing: .08em; }
+.sdc-notes__head, .sdc-notes__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 400 3.5cqw/1.3 var(--font-geist), sans-serif;  }
 .sdc-notes__head { color: var(--card-accent); }
 .sdc-notes__head span:last-child { color: #dcdbd6; }
 .sdc-notes__image { position: relative; height: 17%; flex: none; overflow: hidden; margin-top: 4%; border-radius: 4cqw; background: #000; }
 .sdc-notes__image img { width: 100%; height: 100%; object-fit: cover; }
-.sdc-notes__name { margin-top: 5%; font: 400 9cqw/1.1 var(--font-anton), Impact, sans-serif; text-transform: uppercase; }
+.sdc-notes__name { margin-top: 5%; font: 700 7.6cqw/1.1 var(--font-archivo), var(--font-geist), sans-serif; }
 .sdc-notes__data { margin: 3% 0 0; }
 .sdc-notes__data > div { display: grid; grid-template-columns: 25% 1fr; align-items: baseline; gap: 3%; padding: 2.5% 0; border-bottom: 1px solid #ffffff1c; }
-.sdc-notes__data dt { color: #cfcec8; font: 500 3.2cqw/1.4 var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; }
+.sdc-notes__data dt { color: #cfcec8; font: 500 3.2cqw/1.4 var(--font-geist), sans-serif;  }
+.sdc-notes__data dt { text-transform: lowercase; }
+.sdc-notes__data dt::first-letter, .sdc-notes__data dd::first-letter { text-transform: uppercase; }
 .sdc-notes__data dd { margin: 0; font: 400 4cqw/1.35 var(--font-geist), sans-serif; overflow-wrap: anywhere; }
 .sdc-notes__story { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 4% 0 0; color: #e2e0da; font: 400 3.9cqw/1.5 var(--font-geist), sans-serif; }
 .sdc-agency { display: inline-flex; align-items: center; gap: 1.6cqw; max-width: 100%; padding: 1.3cqw 2.4cqw 1.3cqw 1.6cqw; border: 1px solid #ffffff2e; border-radius: 99px; background: linear-gradient(180deg, #ffffff12, #ffffff05); color: #e9e8e3; white-space: nowrap; }
@@ -87,9 +72,9 @@
 .sdc-agency svg circle:first-of-type { fill: var(--card-accent); stroke: none; }
 .sdc-agency svg circle:last-of-type { fill: currentColor; stroke: none; }
 .sdc-agency b { font: 700 max(9px, 3.2cqw)/1 var(--font-geist), sans-serif; letter-spacing: .22em; }
-.sdc-agency i { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-left: 1.6cqw; border-left: 1px solid #ffffff30; color: #e0dfd9; font: normal 500 max(8.5px, 3cqw)/1 var(--font-mono), monospace; letter-spacing: .12em; text-transform: uppercase; }
+.sdc-agency i { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-left: 1.6cqw; border-left: 1px solid #ffffff30; color: #e0dfd9; font: normal 500 max(8.5px, 3cqw)/1 var(--font-geist), sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .sdc-notes__agency { align-self: flex-start; margin-top: 3.5%; }
-.sdc-mission { position: absolute; top: 3cqw; left: 3cqw; z-index: 1; background: #050505b8; backdrop-filter: none; }
+.sdc-mission { position: absolute; top: 14cqw; left: 4.8cqw; z-index: 1; background: #050505b8; backdrop-filter: none; }
 .sdc-notes__credit { margin: 3% 0 0; color: #c9c8c2; font: 400 3.1cqw/1.4 var(--font-geist), sans-serif; }
 .sdc-notes__foot { margin-top: auto; padding-top: 4%; color: #d6d5cf; }
 .sdc-notes__foot span:last-child { color: var(--rarity); font-weight: 600; }
@@ -104,34 +89,14 @@
   .sdc-stage.is-live .sdc-tilt { transform: none; }
 }
 
-/* Rarity frames. Static (nothing animates, so a shelf of them costs nothing to scroll):
-   common keeps the object-coloured edge; rare, epic and legendary get a metal edge in their colour. */
-.sdc-card[data-rarity='rare']::after { padding: max(2px, .8cqw); background: linear-gradient(150deg, #fff3c4, #ffc94a 22%, #8a5a08 48%, #ffd76a 72%, #fff3c4); }
-.sdc-card[data-rarity='rare'] { box-shadow: 0 0 5cqw -2cqw #ffc94a80; }
-
-.sdc-card[data-rarity='epic']::after { padding: max(2.5px, 1.1cqw); background: linear-gradient(150deg, #f2fdff, #8fe3ff 20%, #1d6f8c 46%, #8fe3ff 70%, #f2fdff 88%, #5fc2e6); }
-.sdc-card[data-rarity='epic'] { box-shadow: 0 0 7cqw -2cqw #8fe3ff99; }
-.sdc-card[data-rarity='epic']::before { box-shadow: inset 0 0 7cqw -2cqw #8fe3ff66; }
-.sdc-card[data-rarity='epic'] .sdc-panel { border-color: #8fe3ff59; }
-
-.sdc-card[data-rarity='legendary']::after { padding: max(3px, 1.4cqw); background: linear-gradient(150deg, #fff4cf, #ffd36b 16%, #9a6a12 34%, #5b7cff 52%, #1c2470 66%, #ffd36b 84%, #fff4cf); }
-.sdc-card[data-rarity='legendary'] { box-shadow: 0 0 9cqw -2cqw #5b7cffb3, 0 0 3cqw -1cqw #ffd36b80; }
-.sdc-card[data-rarity='legendary']::before { box-shadow: inset 0 0 9cqw -2cqw #5b7cff80; }
-.sdc-card[data-rarity='legendary'] .sdc-panel { border-color: #ffd36b8c; }
-
-/* The stamp on the picture (2026-12-19): what the card is backed by. A real item ships; a hunt is a
-   night on the Live Telescope. A small pill in the card's own light, top left, never over the name. */
-.sdc-stamp { position: absolute; top: 3cqw; left: 3cqw; z-index: 1; display: inline-flex; align-items: center; gap: 1.6cqw; padding: 1.3cqw 2.6cqw 1.2cqw 2cqw; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--card-accent) 45%, #ffffff30); background: linear-gradient(180deg, #0b0b0bd9, #050505c2); color: #f3f1ea; font: 600 max(8px, 2.9cqw)/1 var(--font-mono), monospace; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 .6cqw 2cqw -.6cqw #000; }
-.sdc-stamp i { width: 1.9cqw; height: 1.9cqw; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--card-accent) 60%); box-shadow: 0 0 2cqw var(--card-accent); }
-.sdc-stamp[data-kind='chase'] i { border-radius: 0; background: none; box-shadow: none; border: .45cqw solid #8fe3ff; border-radius: 50%; }
 /* Foil: rare and up catch a thin rainbow that slides as the card leans, like a printed holo card.
    Static where motion is reduced, and soft enough that the picture stays the subject. */
-.sdc-foil { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; mix-blend-mode: color-dodge; opacity: .16;
+.sdc-foil { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; mix-blend-mode: color-dodge; opacity: .07;
   background:
     linear-gradient(115deg, transparent 20%, #ff6a4d55 34%, #ffc94a66 42%, #8fe3ff66 50%, #5b7cff55 58%, transparent 72%),
     repeating-linear-gradient(115deg, #ffffff0d 0 2px, transparent 2px 7px);
   background-size: 260% 260%, 100% 100%;
   background-position: calc(var(--px, .5) * 100%) calc(var(--py, .5) * 100%), 0 0; }
-.sdc-card[data-rarity='epic'] .sdc-foil { opacity: .22; }
-.sdc-card[data-rarity='legendary'] .sdc-foil { opacity: .3; }
+.sdc-card[data-rarity='epic'] .sdc-foil { opacity: .09; }
+.sdc-card[data-rarity='legendary'] .sdc-foil { opacity: .13; }
 @media (prefers-reduced-motion: reduce) { .sdc-foil { background-position: 50% 50%, 0 0; } }

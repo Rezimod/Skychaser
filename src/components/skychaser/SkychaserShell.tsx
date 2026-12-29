@@ -110,7 +110,7 @@ export default function SkychaserShell({
                 ))}
               </nav>
               <SocialLinks className="sd-foot__x" />
-              <span>© {new Date().getFullYear()} Skychaser</span>
+              <span>© {new Date().getFullYear()} Skychaser · Orion Nebula: NASA, ESA, Hubble</span>
             </div>
           </div>
         </footer>

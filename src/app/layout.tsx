@@ -12,6 +12,7 @@ import '../styles/skychaser-home.css';
 import '../styles/skychaser-odyssey.css';
 import '../styles/skychaser-booking.css';
 import '../styles/skychaser-mobile.css';
+import '../styles/skychaser-gacha.css';
 import { AnalyticsBoot } from '@/components/providers/AnalyticsBoot';
 import JsonLd from '@/components/shared/JsonLd';
 import SkychaserAuth from '@/components/skychaser/SkychaserAuth';
@@ -24,6 +25,8 @@ import SkychaserNavProgress from '@/components/skychaser/SkychaserNavProgress';
 // 2026-10-13.
 const geist = localFont({ src: './fonts/geist-latin.woff2', weight: '400 700', variable: '--font-geist', display: 'swap' });
 const anton = localFont({ src: './fonts/anton-latin.woff2', weight: '400', variable: '--font-anton', display: 'swap' });
+// Archivo, the family the wordmark is drawn in, over its width axis: the machine's and the shelf's headings.
+const archivo = localFont({ src: './fonts/archivo-latin.woff2', weight: '100 900', variable: '--font-archivo', display: 'swap', declarations: [{ prop: 'font-stretch', value: '62% 125%' }] });
 const jetbrainsMono = localFont({ src: './fonts/jetbrains-mono-latin.woff2', weight: '400 700', variable: '--font-mono', display: 'swap', preload: false });
 
 export const viewport: Viewport = {
@@ -66,7 +69,7 @@ export const metadata: Metadata = {
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${jetbrainsMono.variable} ${anton.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${jetbrainsMono.variable} ${anton.variable} ${archivo.variable}`}>
       <head>
         <meta name="apple-mobile-web-app-title" content="Skychaser" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

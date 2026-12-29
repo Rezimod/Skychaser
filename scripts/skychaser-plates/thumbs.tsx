@@ -16,18 +16,18 @@ import { plateFor } from '@/lib/skychaser/plate';
 const PUBLIC = path.resolve('public');
 const ORIGIN = 'http://cards.local';
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Anton&family=Oswald:wght@300;400;500;600;700&display=block';
+  'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Anton&family=Archivo:wdth,wght@62..125,100..900&family=Oswald:wght@300;400;500;600;700&display=block';
 const only = process.argv.slice(2);
 const names = only.length ? only : SET_001_CARDS.map((c) => c.seed.designation);
 
 // The shelf's resting state (foil dark, glitter and glare low), on nothing, so the corners stay clear.
 // Drawn at 520px wide so the poster's small type stays crisp in the WebP.
 const style = `
-  :root { --font-geist: 'Geist'; --font-mono: 'JetBrains Mono'; --font-anton: 'Anton'; --font-oswald: 'Oswald'; }
+  :root { --font-geist: 'Geist'; --font-mono: 'JetBrains Mono'; --font-anton: 'Anton'; --font-archivo: 'Archivo'; --font-oswald: 'Oswald'; }
   html, body { margin: 0; background: transparent; }
   .wrap { --px: 0.5; --py: 0.5; width: 520px; }
   ${fs.readFileSync('src/components/skychaser/card/skychaser-card.css', 'utf8')}
-  .sdc-card { box-shadow: inset 0 0 0 max(3px, 1cqw) #0008, inset 0 0 6cqw -1cqw color-mix(in srgb, var(--card-accent) 30%, transparent) !important; }
+  .sdc-card { box-shadow: none !important; }
   .sdc-foil, .sdc-holo, .sdc-breath { opacity: 0 !important; }
   *, *::before, *::after { animation: none !important; }
   .sdc-glitter { opacity: 0.25 !important; }

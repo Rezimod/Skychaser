@@ -12,7 +12,8 @@ import { RARITIES, isRarity, rarityInfo } from '@/lib/rarity';
 import { plateFor } from '@/lib/skychaser/plate';
 import Typed from './reveal/Typed';
 import ShareCard from './ShareCard';
-import { perkLine } from '@/lib/skychaser/perks';
+import { isItem, perkLine } from '@/lib/skychaser/perks';
+import { cardPriceUsd } from '@/lib/skychaser/economics';
 import type { SupernovaHandle } from './supernova/engine';
 
 export type RevealedCard = {
@@ -266,11 +267,16 @@ export default function SkychaserReveal({
   const actions = (
     <div className="sd-pay__actions">
       <a className="sd-btn sd-btn--primary" href="/collection">
-        {outright ? 'See it in your Collection' : 'Add to Collection'}
+        {outright ? 'See it in your Collection' : 'Keep it'}
       </a>
       <a className="sd-btn" href="/genesis">
-        {outright ? 'Back to the set' : 'Detonate another'}
+        {outright ? 'Back to the set' : 'Open another'}
       </a>
+      {isItem(flown.designation) && (
+        <a className="sd-btn" href="/redemption">
+          Have it sent
+        </a>
+      )}
       <ShareCard
         title={`${flown.name} — Skychaser`}
         text={`I detonated a star and pulled ${flown.name} — No. ${pad(flown.editionNumber)} of ${flown.editionSize}.`}
@@ -322,6 +328,7 @@ export default function SkychaserReveal({
         <span className="sn-tag__ed">
           No. {pad(flown.editionNumber)} / {flown.editionSize}
         </span>
+        <span className="sn-tag__usd">${cardPriceUsd(flown.designation, rarity)}</span>
       </a>
       <span className="sn-tag__perk">{perkLine(rarity, flown.name, flown.designation)}</span>
     </p>

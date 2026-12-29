@@ -23,7 +23,7 @@ test.describe('smoke — golden routes', () => {
     await expect(nav.getByRole('link', { name: 'Collection', exact: true })).toHaveAttribute('href', '/collection');
     await expect(nav.getByRole('link', { name: 'Capsules', exact: true })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Observatory', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Aimed at');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Open the capsule');
     await expect(page.getByRole('link', { name: 'Open a capsule' }).first()).toHaveAttribute('href', '/genesis');
 
     expect(errors, `pageerrors on /: ${errors.join('\n')}`).toEqual([]);

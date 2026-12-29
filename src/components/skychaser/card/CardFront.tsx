@@ -1,7 +1,7 @@
 import { memo, type CSSProperties, type ReactNode } from 'react';
 import FadeImg from '../FadeImg';
 import type { Plate } from '@/lib/skychaser/plate';
-import { isChase, isItem, perkFor } from '@/lib/skychaser/perks';
+import { perkFor } from '@/lib/skychaser/perks';
 import { cardPriceUsd } from '@/lib/skychaser/economics';
 import { SHELF_BY_DESIGNATION } from '@/lib/sets/shelf';
 import ACCENTS from '@/lib/skychaser/accents.json';
@@ -49,13 +49,15 @@ export function faceSources(plate: Plate) {
   return [artFor(plate.designation)];
 }
 
+/** Sized so a long name takes two lines, and its longest word leaves the price its room. */
+const nameSize = (name: string) => Math.max(5.6, Math.min(8.6, 118 / name.length, 90 / Math.max(...name.split(' ').map((w) => w.length))));
+
 function CardFront({ plate, capture, priority = false, small = false, price, sub }: Props) {
   const source = capture ?? artFor(plate.designation, small);
   const seed = SHELF_BY_DESIGNATION.get(plate.designation)?.seed;
   const perk = perkFor(plate.designation, plate.rarity);
   const shown = price ?? `$${cardPriceUsd(plate.designation, plate.rarity)}`;
   const foot = sub ?? `${Number(plate.of)} editions`;
-  const stamp = isItem(plate.designation) ? 'Real item' : isChase(plate.designation) ? 'Telescope hunt' : null;
 
   return (
     <div
@@ -71,16 +73,10 @@ function CardFront({ plate, capture, priority = false, small = false, price, sub
         <div className="sdc-art">
           <FadeImg src={source} alt="" priority={priority} />
           {MISSION[plate.designation] && <AgencyBadge agencies={['NASA']} label={MISSION[plate.designation]} className="sdc-mission" />}
-          {stamp && !MISSION[plate.designation] && (
-            <span className="sdc-stamp" data-kind={stamp === 'Real item' ? 'item' : 'chase'}>
-              <i aria-hidden="true" />
-              {stamp}
-            </span>
-          )}
         </div>
         <div className="sdc-caption">
           <div className="sdc-title">
-            <strong className="sdc-name" style={{ '--card-name-size': `${Math.max(7, Math.min(10.5, 150 / plate.name.length))}cqw` } as CSSProperties}>{plate.name}</strong>
+            <strong className="sdc-name" style={{ '--card-name-size': `${nameSize(plate.name)}cqw` } as CSSProperties}>{plate.name}</strong>
             <span className="sdc-price">{shown}</span>
           </div>
           <span className="sdc-kind">{seed?.objectType ?? plate.poster.headline}</span>
