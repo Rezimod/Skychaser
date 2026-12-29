@@ -46,7 +46,7 @@ const fleet = (m: Model): AuthoredCard =>
     {
       family: 'fleet',
       physical: true,
-      stats: [['FLEW', m.year], ['FINISH', m.finish], ['REDEEMS FOR', `Metal Earth ${m.kit}`]],
+      stats: [['FLEW', m.year], ['FINISH', m.finish], ['REDEEMS FOR', `Kit ${m.kit}`]],
       line: m.line,
       story: m.story,
       glow: m.glow,
